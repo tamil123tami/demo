@@ -1,0 +1,142 @@
+[
+  {
+    "id": "auth_otp",
+    "category": "authentication",
+    "tone": "formal",
+    "text": "Your verification code is {otp}. It is valid for {minutes} minutes. Do not share it with anyone.",
+    "sample_vars": { "otp": "482910", "minutes": "10" }
+  },
+  {
+    "id": "auth_login_alert",
+    "category": "authentication",
+    "tone": "formal",
+    "text": "New login detected on your account from {device} in {location}. If this was not you, reset your password immediately.",
+    "sample_vars": { "device": "Chrome on Windows", "location": "Chennai" }
+  },
+  {
+    "id": "auth_password_reset",
+    "category": "authentication",
+    "tone": "formal",
+    "text": "Hi {user_name}, your password has been changed successfully.",
+    "sample_vars": { "user_name": "Arun" }
+  },
+  {
+    "id": "auth_welcome",
+    "category": "authentication",
+    "tone": "friendly",
+    "text": "Welcome to {app_name}, {user_name}! Your account is now verified and ready to use.",
+    "sample_vars": { "app_name": "TamilPay", "user_name": "Priya" }
+  },
+  {
+    "id": "ecom_order_placed",
+    "category": "ecommerce",
+    "tone": "friendly",
+    "text": "Thank you {user_name}! Your order #{order_id} has been placed successfully.",
+    "sample_vars": { "user_name": "Karthik", "order_id": "ORD-1024" }
+  },
+  {
+    "id": "ecom_order_shipped",
+    "category": "ecommerce",
+    "tone": "formal",
+    "text": "Hello {user_name}, your order #{order_id} worth ₹{amount} has been shipped. Expected delivery: {delivery_date}.",
+    "sample_vars": { "user_name": "Divya", "order_id": "ORD-8841", "amount": "1,499", "delivery_date": "Dec 28" }
+  },
+  {
+    "id": "ecom_out_for_delivery",
+    "category": "ecommerce",
+    "tone": "friendly",
+    "text": "Your order #{order_id} is out for delivery today. Share delivery PIN {pin} with the agent.",
+    "sample_vars": { "order_id": "ORD-8841", "pin": "7392" }
+  },
+  {
+    "id": "ecom_order_delivered",
+    "category": "ecommerce",
+    "tone": "friendly",
+    "text": "Your order #{order_id} has been delivered. Thank you for shopping with us!",
+    "sample_vars": { "order_id": "ORD-8841" }
+  },
+  {
+    "id": "ecom_cart_reminder",
+    "category": "ecommerce",
+    "tone": "friendly",
+    "text": "Hi {user_name}, you left {item_count} items in your cart. Complete your purchase before stock runs out.",
+    "sample_vars": { "user_name": "Meena", "item_count": "2" }
+  },
+  {
+    "id": "fintech_payment_success",
+    "category": "fintech",
+    "tone": "formal",
+    "text": "Your payment of ₹{amount} to {merchant} was successful. Transaction ID: {transaction_id}.",
+    "sample_vars": { "amount": "2,500.00", "merchant": "Chennai Metro", "transaction_id": "TXN99812" }
+  },
+  {
+    "id": "fintech_payment_failed",
+    "category": "fintech",
+    "tone": "formal",
+    "text": "Your payment of ₹{amount} failed due to insufficient balance. Any debited amount will be refunded within {days} business days.",
+    "sample_vars": { "amount": "750", "days": "3" }
+  },
+  {
+    "id": "fintech_refund_processed",
+    "category": "fintech",
+    "tone": "formal",
+    "text": "A refund of ₹{amount} for order #{order_id} has been credited to your bank account.",
+    "sample_vars": { "amount": "1,200", "order_id": "ORD-5520" }
+  },
+  {
+    "id": "fintech_bill_due",
+    "category": "fintech",
+    "tone": "formal",
+    "text": "Reminder: Your electricity bill of ₹{amount} is due on {due_date}. Pay now to avoid late fees.",
+    "sample_vars": { "amount": "1,840", "due_date": "Dec 30" }
+  },
+  {
+    "id": "fintech_low_balance",
+    "category": "fintech",
+    "tone": "formal",
+    "text": "Alert: Your account balance ending in {last4} is below ₹{threshold}.",
+    "sample_vars": { "last4": "4321", "threshold": "1,000" }
+  },
+  {
+    "id": "health_appointment_confirmed",
+    "category": "healthcare",
+    "tone": "formal",
+    "text": "Your appointment with Dr. {doctor_name} is confirmed for {date} at {time}.",
+    "sample_vars": { "doctor_name": "Sundar", "date": "Dec 27", "time": "10:30 AM" }
+  },
+  {
+    "id": "health_lab_report",
+    "category": "healthcare",
+    "tone": "formal",
+    "text": "Hello {user_name}, your lab report is ready to download from the patient portal.",
+    "sample_vars": { "user_name": "Lakshmi" }
+  },
+  {
+    "id": "edu_assignment_due",
+    "category": "education",
+    "tone": "friendly",
+    "text": "Reminder: Submit your {course_name} assignment before {deadline}.",
+    "sample_vars": { "course_name": "Python Programming", "deadline": "8:00 PM today" }
+  },
+  {
+    "id": "edu_exam_results",
+    "category": "education",
+    "tone": "formal",
+    "text": "Your {exam_name} results have been published. Log in to view your scorecard.",
+    "sample_vars": { "exam_name": "Semester 4" }
+  },
+  {
+    "id": "sys_maintenance",
+    "category": "system",
+    "tone": "formal",
+    "text": "Scheduled maintenance will take place on {date} from {start_time} to {end_time}. Services may be temporarily unavailable.",
+    "sample_vars": { "date": "Sunday", "start_time": "2:00 AM", "end_time": "4:00 AM" }
+  },
+  {
+    "id": "sys_subscription_expiring",
+    "category": "system",
+    "tone": "friendly",
+    "text": "Your {plan_name} subscription will expire in {days} days. Renew now to continue uninterrupted service.",
+    "sample_vars": { "plan_name": "Pro", "days": "5" }
+  }
+]
