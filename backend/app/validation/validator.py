@@ -19,7 +19,7 @@ SMS_SINGLE_UNICODE_LIMIT = 70
 SMS_CONCAT_UNICODE_LIMIT = 67
 
 _TAMIL_CHAR_RE = re.compile(r"[\u0B80-\u0BFF]")
-_PLACEHOLDER_RE = re.compile(r"\{[a-zA-Z_][a-zA-Z0-9_]*\}")
+_PLACEHOLDER_RE = re.compile(r"\{([a-zA-Z_][a-zA-Z0-9_]*)\}")
 _URL_RE = re.compile(r"https?://[^\s<>\"{}|\\^`]+")
 _EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 _NUMBER_RE = re.compile(r"(?<![A-Za-z0-9_])\d+(?:,\d+)*(?:\.\d+)?(?![A-Za-z0-9_])")
@@ -134,10 +134,11 @@ class TranslationValidator:
         translated_ta: str,
         brand_names: tuple[str, ...] | list[str] = (),
         channel: Literal["sms", "push", "email"] = "sms",
+        sample_vars: dict[str, Any] | None = None,
     ) -> ValidationReport:
         """Run all deterministic validation rules and return errors + warnings separately.
-        SMS length is checked only when `channel == "sms"`.
-        `status` is always `'pending_review'`.
+        SMS length is checked only when `channel == "sms"` (using rendered text when
+        `sample_vars` is provided). `status` is always `'pending_review'`.
         """
         if channel not in ("sms", "push", "email"):
             raise ValueError(f"Unsupported channel: {channel!r}")
@@ -334,8 +335,18 @@ class TranslationValidator:
             )
 
         # 10. Unicode SMS length (only when channel == "sms": 70 chars single, 67/part after)
-        char_count = len(translated_ta)
-        sms_parts = calculate_unicode_sms_parts(translated_ta) if channel == "sms" else None
+        # When `sample_vars` is supplied, measure length on the rendered SMS text.
+        raw_char_count = len(translated_ta)
+        sms_text = translated_ta
+        if channel == "sms" and sample_vars:
+            sms_text = _PLACEHOLDER_RE.sub(
+                lambda m: str(sample_vars[m.group(1)])
+                if m.group(1) in sample_vars and sample_vars[m.group(1)] is not None
+                else m.group(0),
+                translated_ta,
+            )
+        char_count = len(sms_text)
+        sms_parts = calculate_unicode_sms_parts(sms_text) if channel == "sms" else None
         if channel == "sms" and char_count > SMS_SINGLE_UNICODE_LIMIT:
             warnings.append(
                 ValidationIssue(
@@ -346,7 +357,12 @@ class TranslationValidator:
                         f"({SMS_SINGLE_UNICODE_LIMIT}); splits into {sms_parts} parts "
                         f"({SMS_CONCAT_UNICODE_LIMIT} chars/part)."
                     ),
-                    details={"char_count": char_count, "sms_parts": sms_parts},
+                    details={
+                        "char_count": char_count,
+                        "raw_char_count": raw_char_count,
+                        "rendered_with_sample_vars": bool(sample_vars),
+                        "sms_parts": sms_parts,
+                    },
                 )
             )
 
@@ -372,6 +388,8 @@ class TranslationValidator:
             metrics={
                 "channel": channel,
                 "char_count": char_count,
+                "raw_char_count": raw_char_count,
+                "rendered_with_sample_vars": bool(channel == "sms" and sample_vars),
                 "sms_parts": sms_parts,
                 "source_line_breaks": src_nl,
                 "target_line_breaks": tgt_nl,

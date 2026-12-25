@@ -1,0 +1,543 @@
+"""Template CRUD, English version history, stale detection, and translation review service."""
+
+from __future__ import annotations
+
+import hashlib
+from dataclasses import asdict
+from typing import Literal
+
+from sqlalchemy import or_, select, update
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app.database.models import (
+    Template,
+    TemplateVersion,
+    Translation,
+    TranslationReview,
+)
+from app.intelligence.glossary import translate_with_brand_protection
+from app.placeholders import PlaceholderEngine, PlaceholderValidationError
+from app.translation.base import TranslationProvider
+from app.validation import TranslationValidator, ValidationIssue
+
+Channel = Literal["sms", "push", "email"]
+VALID_CHANNELS = ("sms", "push", "email")
+
+
+class DuplicateTemplateError(ValueError):
+    """Raised when creating a template with an existing `template_key`."""
+
+
+class TemplateNotFoundError(LookupError):
+    """Raised when a requested template does not exist."""
+
+
+class TranslationNotFoundError(LookupError):
+    """Raised when a requested translation does not exist."""
+
+
+class ApprovalBlockedError(ValueError):
+    """Raised when trying to approve a stale translation or one with validation errors."""
+
+
+def _hash_content(content: str) -> str:
+    return hashlib.sha256(content.encode("utf-8")).hexdigest()
+
+
+def _serialize_issues(issues: list[ValidationIssue]) -> list[dict]:
+    return [asdict(issue) for issue in issues]
+
+
+class TemplateManager:
+    """Service layer managing versioned templates and validated translations."""
+
+    def __init__(
+        self,
+        session: Session,
+        placeholder_engine: PlaceholderEngine | None = None,
+        validator: TranslationValidator | None = None,
+    ) -> None:
+        self.session = session
+        self.placeholder_engine = placeholder_engine or PlaceholderEngine()
+        self.validator = validator or TranslationValidator(
+            placeholder_engine=self.placeholder_engine
+        )
+
+    @staticmethod
+    def _validate_channel(channel: str) -> str:
+        if channel not in VALID_CHANNELS:
+            raise ValueError(f"Unsupported channel {channel!r}; expected one of {VALID_CHANNELS}")
+        return channel
+
+    def create_template(
+        self,
+        template_key: str,
+        name: str,
+        content: str,
+        category: str = "general",
+        channel: Channel = "sms",
+        brand_names: list[str] | tuple[str, ...] = (),
+        sample_vars: dict[str, str] | None = None,
+        source_language: str = "en",
+    ) -> Template:
+        """Create a new template and record its immutable version 1."""
+        self._validate_channel(channel)
+        # Enforce `{var_name}` placeholder syntax at creation time.
+        self.placeholder_engine.parse(content)
+        content_hash = _hash_content(content)
+
+        template = Template(
+            template_key=template_key,
+            name=name,
+            category=category,
+            channel=channel,
+            source_language=source_language,
+            current_version=1,
+            content=content,
+            content_hash=content_hash,
+            brand_names=list(brand_names),
+            sample_vars=dict(sample_vars or {}),
+        )
+        self.session.add(template)
+        try:
+            self.session.flush()
+        except IntegrityError as exc:
+            self.session.rollback()
+            raise DuplicateTemplateError(
+                f"Template with key {template_key!r} already exists."
+            ) from exc
+
+        version = TemplateVersion(
+            template_id=template.id,
+            version_number=1,
+            content=content,
+            content_hash=content_hash,
+        )
+        self.session.add(version)
+        self.session.commit()
+        self.session.refresh(template)
+        return template
+
+    def get_template(self, identifier: int | str) -> Template:
+        """Fetch a template by numeric primary key or string `template_key`."""
+        stmt = (
+            select(Template).where(Template.id == identifier)
+            if isinstance(identifier, int)
+            else select(Template).where(Template.template_key == identifier)
+        )
+        template = self.session.scalar(stmt)
+        if template is None:
+            raise TemplateNotFoundError(f"Template {identifier!r} not found.")
+        return template
+
+    def get_versions(self, identifier: int | str) -> list[TemplateVersion]:
+        """Return every saved English version of a template in ascending order."""
+        template = self.get_template(identifier)
+        stmt = (
+            select(TemplateVersion)
+            .where(TemplateVersion.template_id == template.id)
+            .order_by(TemplateVersion.version_number.asc())
+        )
+        return list(self.session.scalars(stmt).all())
+
+    def update_template(
+        self,
+        identifier: int | str,
+        *,
+        content: str | None = None,
+        name: str | None = None,
+        category: str | None = None,
+        channel: Channel | None = None,
+        brand_names: list[str] | tuple[str, ...] | None = None,
+        sample_vars: dict[str, str] | None = None,
+    ) -> Template:
+        """Update template metadata and/or English content.
+        - If `content` changes, increments `current_version`, saves a new immutable
+          `TemplateVersion`, and marks all older translations as `is_stale = True`.
+        - If `brand_names` changes, reruns validation on all existing translations and
+          returns them to `pending_review`.
+        """
+        template = self.get_template(identifier)
+        brands_changed = False
+
+        if name is not None:
+            template.name = name
+        if category is not None:
+            template.category = category
+        if channel is not None:
+            template.channel = self._validate_channel(channel)
+        if sample_vars is not None:
+            template.sample_vars = dict(sample_vars)
+        if brand_names is not None:
+            new_brands = list(brand_names)
+            if new_brands != list(template.brand_names):
+                brands_changed = True
+                template.brand_names = new_brands
+
+        if content is not None:
+            self.placeholder_engine.parse(content)
+            new_hash = _hash_content(content)
+            if new_hash != template.content_hash:
+                template.current_version += 1
+                template.content = content
+                template.content_hash = new_hash
+                self.session.add(
+                    TemplateVersion(
+                        template_id=template.id,
+                        version_number=template.current_version,
+                        content=content,
+                        content_hash=new_hash,
+                    )
+                )
+                self.session.execute(
+                    update(Translation)
+                    .where(
+                        Translation.template_id == template.id,
+                        Translation.source_version < template.current_version,
+                    )
+                    .values(is_stale=True)
+                )
+
+        if brands_changed:
+            existing_translations = list(
+                self.session.scalars(
+                    select(Translation).where(Translation.template_id == template.id)
+                ).all()
+            )
+            for tr in existing_translations:
+                ver_row = self._get_version_row(template.id, tr.source_version)
+                report = self.validator.validate(
+                    ver_row.content,
+                    tr.translated_content,
+                    brand_names=template.brand_names,
+                    channel=tr.channel,  # type: ignore[arg-type]
+                    sample_vars=template.sample_vars or None,
+                )
+                tr.validation_passed = report.passed
+                tr.validation_errors = _serialize_issues(report.errors)
+                tr.validation_warnings = _serialize_issues(report.warnings)
+                tr.status = "pending_review"
+                self.session.add(
+                    TranslationReview(
+                        translation_id=tr.id,
+                        action="revalidate",
+                        notes="Brand names updated; returned to pending_review",
+                    )
+                )
+
+        self.session.commit()
+        self.session.refresh(template)
+        return template
+
+    def delete_template(self, identifier: int | str) -> None:
+        """Delete a template along with its versions, translations, and review history."""
+        template = self.get_template(identifier)
+        self.session.delete(template)
+        self.session.commit()
+
+    def list_templates(
+        self,
+        *,
+        query: str | None = None,
+        category: str | None = None,
+        channel: Channel | None = None,
+        stale_only: bool = False,
+    ) -> list[Template]:
+        """List and search templates by text query, category, channel, or stale status."""
+        stmt = select(Template)
+        if query:
+            pattern = f"%{query.strip()}%"
+            stmt = stmt.where(
+                or_(
+                    Template.template_key.ilike(pattern),
+                    Template.name.ilike(pattern),
+                    Template.content.ilike(pattern),
+                )
+            )
+        if category:
+            stmt = stmt.where(Template.category == category)
+        if channel:
+            self._validate_channel(channel)
+            stmt = stmt.where(Template.channel == channel)
+        if stale_only:
+            stale_ids = select(Translation.template_id).where(Translation.is_stale.is_(True))
+            stmt = stmt.where(Template.id.in_(stale_ids))
+
+        stmt = stmt.order_by(Template.id.asc())
+        return list(self.session.scalars(stmt).all())
+
+    def _get_version_row(self, template_id: int, version_number: int) -> TemplateVersion:
+        ver = self.session.scalar(
+            select(TemplateVersion).where(
+                TemplateVersion.template_id == template_id,
+                TemplateVersion.version_number == version_number,
+            )
+        )
+        if ver is None:
+            raise TemplateNotFoundError(
+                f"Version {version_number} not found for template_id={template_id}."
+            )
+        return ver
+
+    def add_translation(
+        self,
+        identifier: int | str,
+        translated_content: str,
+        *,
+        target_language: str = "ta",
+        channel: Channel | None = None,
+        model_name: str = "manual",
+        source_version: int | None = None,
+        sample_vars: dict[str, str] | None = None,
+    ) -> Translation:
+        """Validate and store a Tamil translation with `status='pending_review'`."""
+        template = self.get_template(identifier)
+        effective_channel = self._validate_channel(channel or template.channel)
+        effective_version = source_version or template.current_version
+        effective_sample_vars = sample_vars if sample_vars is not None else (template.sample_vars or None)
+        ver_row = self._get_version_row(template.id, effective_version)
+
+        report = self.validator.validate(
+            ver_row.content,
+            translated_content,
+            brand_names=template.brand_names,
+            channel=effective_channel,  # type: ignore[arg-type]
+            sample_vars=effective_sample_vars,
+        )
+
+        translation = Translation(
+            template_id=template.id,
+            source_version=effective_version,
+            target_language=target_language,
+            channel=effective_channel,
+            translated_content=translated_content,
+            model_name=model_name,
+            status="pending_review",
+            is_stale=effective_version < template.current_version,
+            validation_passed=report.passed,
+            validation_errors=_serialize_issues(report.errors),
+            validation_warnings=_serialize_issues(report.warnings),
+        )
+        self.session.add(translation)
+        self.session.commit()
+        self.session.refresh(translation)
+        return translation
+
+    def translate_and_save(
+        self,
+        identifier: int | str,
+        provider: TranslationProvider,
+        *,
+        target_language: str = "ta",
+        channel: Channel | None = None,
+        strategy: str = "opaque",
+    ) -> Translation:
+        """Translate current English template with brand/static-code protection, validate,
+        and save with `status='pending_review'`.
+        """
+        template = self.get_template(identifier)
+        try:
+            protected = translate_with_brand_protection(
+                template.content,
+                provider,
+                brand_names=template.brand_names,
+                engine=self.placeholder_engine,
+                strategy=strategy,
+            )
+            translated_text = protected.translated_text
+        except PlaceholderValidationError as exc:
+            # Persist failed output so reviewers see the exact validation errors.
+            translated_text = exc.result.restored_text
+
+        model_name = getattr(provider, "model_name", provider.__class__.__name__)
+        return self.add_translation(
+            template.id,
+            translated_text,
+            target_language=target_language,
+            channel=channel,
+            model_name=model_name,
+            source_version=template.current_version,
+        )
+
+    def get_translation(self, translation_id: int) -> Translation:
+        """Fetch a translation by ID."""
+        translation = self.session.scalar(
+            select(Translation).where(Translation.id == translation_id)
+        )
+        if translation is None:
+            raise TranslationNotFoundError(f"Translation {translation_id} not found.")
+        return translation
+
+    def list_translations(
+        self,
+        identifier: int | str,
+        *,
+        include_stale: bool = True,
+    ) -> list[Translation]:
+        """List translations for a template."""
+        template = self.get_template(identifier)
+        stmt = select(Translation).where(Translation.template_id == template.id)
+        if not include_stale:
+            stmt = stmt.where(Translation.is_stale.is_(False))
+        stmt = stmt.order_by(Translation.id.desc())
+        return list(self.session.scalars(stmt).all())
+
+    def edit_translation(
+        self,
+        translation_id: int,
+        new_translated_content: str,
+        *,
+        actor: str | None = None,
+        notes: str | None = None,
+        sample_vars: dict[str, str] | None = None,
+    ) -> Translation:
+        """Edit a translation's Tamil text, rerun validation, and log the edit."""
+        translation = self.get_translation(translation_id)
+        template = self.get_template(translation.template_id)
+        ver_row = self._get_version_row(template.id, translation.source_version)
+        effective_sample_vars = sample_vars if sample_vars is not None else (template.sample_vars or None)
+
+        previous_content = translation.translated_content
+        report = self.validator.validate(
+            ver_row.content,
+            new_translated_content,
+            brand_names=template.brand_names,
+            channel=translation.channel,  # type: ignore[arg-type]
+            sample_vars=effective_sample_vars,
+        )
+
+        translation.translated_content = new_translated_content
+        translation.validation_passed = report.passed
+        translation.validation_errors = _serialize_issues(report.errors)
+        translation.validation_warnings = _serialize_issues(report.warnings)
+        translation.status = "pending_review"
+
+        self.session.add(
+            TranslationReview(
+                translation_id=translation.id,
+                action="edit",
+                previous_content=previous_content,
+                new_content=new_translated_content,
+                actor=actor,
+                notes=notes,
+            )
+        )
+        self.session.commit()
+        self.session.refresh(translation)
+        return translation
+
+    def approve_translation(
+        self,
+        translation_id: int,
+        *,
+        actor: str | None = None,
+        notes: str | None = None,
+    ) -> Translation:
+        """Approve a translation only if it is non-stale and has zero validation errors.
+        Ensures at most one active `approved` translation per (template, version, language, channel)
+        by marking any previously approved one as `superseded`.
+        """
+        translation = self.get_translation(translation_id)
+        if translation.is_stale:
+            raise ApprovalBlockedError(
+                f"Cannot approve stale translation {translation.id} "
+                f"(source_version={translation.source_version})."
+            )
+        if translation.validation_errors or not translation.validation_passed:
+            codes = [e.get("code", "error") for e in translation.validation_errors]
+            raise ApprovalBlockedError(
+                f"Cannot approve translation {translation.id} while validation errors remain: {codes}"
+            )
+
+        prior_approved = list(
+            self.session.scalars(
+                select(Translation).where(
+                    Translation.template_id == translation.template_id,
+                    Translation.source_version == translation.source_version,
+                    Translation.target_language == translation.target_language,
+                    Translation.channel == translation.channel,
+                    Translation.status == "approved",
+                    Translation.id != translation.id,
+                )
+            ).all()
+        )
+        for prev in prior_approved:
+            prev.status = "superseded"
+            self.session.add(
+                TranslationReview(
+                    translation_id=prev.id,
+                    action="supersede",
+                    actor=actor,
+                    notes=f"Superseded by approved translation {translation.id}",
+                )
+            )
+
+        translation.status = "approved"
+        translation.reviewed_by = actor
+        translation.review_notes = notes
+
+        self.session.add(
+            TranslationReview(
+                translation_id=translation.id,
+                action="approve",
+                actor=actor,
+                notes=notes,
+            )
+        )
+        self.session.commit()
+        self.session.refresh(translation)
+        return translation
+
+    def reject_translation(
+        self,
+        translation_id: int,
+        *,
+        actor: str | None = None,
+        notes: str | None = None,
+    ) -> Translation:
+        """Reject a translation and log the review decision."""
+        translation = self.get_translation(translation_id)
+        translation.status = "rejected"
+        translation.reviewed_by = actor
+        translation.review_notes = notes
+
+        self.session.add(
+            TranslationReview(
+                translation_id=translation.id,
+                action="reject",
+                actor=actor,
+                notes=notes,
+            )
+        )
+        self.session.commit()
+        self.session.refresh(translation)
+        return translation
+
+    def get_runtime_translation(
+        self,
+        identifier: int | str,
+        *,
+        target_language: str = "ta",
+        channel: Channel | None = None,
+    ) -> Translation | None:
+        """Fetch an approved, non-stale, error-free translation for the latest English version.
+        Returns `None` if no eligible runtime translation exists.
+        """
+        template = self.get_template(identifier)
+        stmt = (
+            select(Translation)
+            .where(
+                Translation.template_id == template.id,
+                Translation.target_language == target_language,
+                Translation.source_version == template.current_version,
+                Translation.status == "approved",
+                Translation.is_stale.is_(False),
+                Translation.validation_passed.is_(True),
+            )
+            .order_by(Translation.id.desc())
+        )
+        if channel is not None:
+            self._validate_channel(channel)
+            stmt = stmt.where(Translation.channel == channel)
+        return self.session.scalar(stmt)

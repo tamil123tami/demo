@@ -84,6 +84,36 @@ def test_unicode_sms_length_only_checked_for_sms_channel(
     assert email_rep.metrics["sms_parts"] is None
 
 
+def test_unicode_sms_length_uses_rendered_sample_values(
+    validator: TranslationValidator,
+) -> None:
+    src = "Hi {user_name}, your OTP is {otp}."
+    ta = "வணக்கம் {user_name}, உங்கள் OTP {otp}."
+    assert len(ta) <= 70  # raw template is short (35 chars)
+
+    # Short sample value -> stays <= 70 chars -> no warning
+    rep_short = validator.validate(
+        src, ta, channel="sms", sample_vars={"user_name": "Arun", "otp": "482910"}
+    )
+    assert rep_short.warnings == []
+    assert rep_short.metrics["rendered_with_sample_vars"] is True
+    assert rep_short.metrics["sms_parts"] == 1
+
+    # Long sample value -> crosses 70 chars when rendered -> triggers SMS warning
+    rep_long = validator.validate(
+        src,
+        ta,
+        channel="sms",
+        sample_vars={
+            "user_name": "Karthikeyan Balasubramanian Thirumalai Subramanian",
+            "otp": "482910",
+        },
+    )
+    assert any(w.code == "sms_length_exceeded" for w in rep_long.warnings)
+    assert rep_long.metrics["char_count"] > 70
+    assert rep_long.metrics["sms_parts"] == 2
+
+
 def test_urls_emails_numbers_currency_dates_and_line_breaks(
     validator: TranslationValidator,
 ) -> None:

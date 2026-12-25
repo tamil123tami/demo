@@ -6,6 +6,7 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 *.db
+tamil_notify.db
 *.sqlite3
 .env
 dist/

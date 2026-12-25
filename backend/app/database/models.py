@@ -1,0 +1,132 @@
+"""SQLAlchemy ORM models for templates, English version history, translations, and reviews."""
+
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from typing import Any
+
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    DateTime,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+)
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from .session import Base
+
+
+def _utcnow() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+class Template(Base):
+    """Notification template storing current metadata and pointer to latest English version."""
+
+    __tablename__ = "templates"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    template_key: Mapped[str] = mapped_column(String(128), unique=True, nullable=False, index=True)
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    category: Mapped[str] = mapped_column(String(64), nullable=False, default="general", index=True)
+    channel: Mapped[str] = mapped_column(String(32), nullable=False, default="sms", index=True)
+    source_language: Mapped[str] = mapped_column(String(16), nullable=False, default="en")
+    current_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    content_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    brand_names: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    sample_vars: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow, onupdate=_utcnow
+    )
+
+    versions: Mapped[list[TemplateVersion]] = relationship(
+        back_populates="template",
+        cascade="all, delete-orphan",
+        order_by="TemplateVersion.version_number",
+    )
+    translations: Mapped[list[Translation]] = relationship(
+        back_populates="template",
+        cascade="all, delete-orphan",
+        order_by="Translation.id",
+    )
+
+
+class TemplateVersion(Base):
+    """Immutable snapshot of every English version of a template."""
+
+    __tablename__ = "template_versions"
+    __table_args__ = (
+        UniqueConstraint("template_id", "version_number", name="uq_template_version"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    template_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("templates.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    version_number: Mapped[int] = mapped_column(Integer, nullable=False)
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    content_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
+
+    template: Mapped[Template] = relationship(back_populates="versions")
+
+
+class Translation(Base):
+    """Translated notification tied to a specific source version and channel."""
+
+    __tablename__ = "translations"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    template_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("templates.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    source_version: Mapped[int] = mapped_column(Integer, nullable=False)
+    target_language: Mapped[str] = mapped_column(String(16), nullable=False, default="ta", index=True)
+    channel: Mapped[str] = mapped_column(String(32), nullable=False, default="sms")
+    translated_content: Mapped[str] = mapped_column(Text, nullable=False)
+    model_name: Mapped[str] = mapped_column(String(255), nullable=False, default="manual")
+    status: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="pending_review", index=True
+    )
+    is_stale: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, index=True)
+    validation_passed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    validation_errors: Mapped[list[dict[str, Any]]] = mapped_column(JSON, nullable=False, default=list)
+    validation_warnings: Mapped[list[dict[str, Any]]] = mapped_column(JSON, nullable=False, default=list)
+    reviewed_by: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    review_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow, onupdate=_utcnow
+    )
+
+    template: Mapped[Template] = relationship(back_populates="translations")
+    reviews: Mapped[list[TranslationReview]] = relationship(
+        back_populates="translation",
+        cascade="all, delete-orphan",
+        order_by="TranslationReview.id",
+    )
+
+
+class TranslationReview(Base):
+    """Audit log for human approve, edit, and reject actions on translations."""
+
+    __tablename__ = "translation_reviews"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    translation_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("translations.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    action: Mapped[str] = mapped_column(String(32), nullable=False)
+    previous_content: Mapped[str | None] = mapped_column(Text, nullable=True)
+    new_content: Mapped[str | None] = mapped_column(Text, nullable=True)
+    actor: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
+
+    translation: Mapped[Translation] = relationship(back_populates="reviews")
