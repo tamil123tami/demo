@@ -332,6 +332,7 @@ class TemplateManager:
         target_language: str = "ta",
         channel: Channel | None = None,
         strategy: str = "opaque",
+        raise_on_placeholder_error: bool = False,
     ) -> Translation:
         """Translate current English template with brand/static-code protection, validate,
         and save with `status='pending_review'`.
@@ -347,6 +348,8 @@ class TemplateManager:
             )
             translated_text = protected.translated_text
         except PlaceholderValidationError as exc:
+            if raise_on_placeholder_error:
+                raise
             # Persist failed output so reviewers see the exact validation errors.
             translated_text = exc.result.restored_text
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 import time
 from typing import Any
 
@@ -37,28 +38,30 @@ class IndicTrans2Provider(TranslationProvider):
         self._tokenizer = None
         self._model = None
         self._processor = None
+        self._lock = threading.RLock()
         self.load_time_ms: float | None = None
 
     def load(self) -> None:
         """Load tokenizer, model, and IndicProcessor if not already loaded."""
-        if self._model is not None:
-            return
+        with self._lock:
+            if self._model is not None:
+                return
 
-        start = time.perf_counter()
-        dtype = torch.float16 if self.device == "cuda" else torch.float32
+            start = time.perf_counter()
+            dtype = torch.float16 if self.device == "cuda" else torch.float32
 
-        self._tokenizer = AutoTokenizer.from_pretrained(
-            self.model_name,
-            trust_remote_code=True,
-        )
-        self._model = AutoModelForSeq2SeqLM.from_pretrained(
-            self.model_name,
-            trust_remote_code=True,
-            dtype=dtype,
-        ).to(self.device)
-        self._model.eval()
-        self._processor = IndicProcessor(inference=True)
-        self.load_time_ms = (time.perf_counter() - start) * 1000.0
+            self._tokenizer = AutoTokenizer.from_pretrained(
+                self.model_name,
+                trust_remote_code=True,
+            )
+            self._model = AutoModelForSeq2SeqLM.from_pretrained(
+                self.model_name,
+                trust_remote_code=True,
+                dtype=dtype,
+            ).to(self.device)
+            self._model.eval()
+            self._processor = IndicProcessor(inference=True)
+            self.load_time_ms = (time.perf_counter() - start) * 1000.0
 
     def _ensure_loaded(self) -> None:
         if self._model is None:
@@ -86,55 +89,58 @@ class IndicTrans2Provider(TranslationProvider):
         src_lang: str = "eng_Latn",
         tgt_lang: str = "tam_Taml",
     ) -> list[TranslationResult]:
-        """Translate a batch of strings from src_lang to tgt_lang."""
-        self._ensure_loaded()
+        """Translate a batch of strings from src_lang to tgt_lang safely under a lock.
+        Serializes IndicProcessor (which uses an internal Queue) and GPU inference.
+        """
         if not texts:
             return []
 
-        if self.device == "cuda":
-            torch.cuda.synchronize()
-        start = time.perf_counter()
+        with self._lock:
+            self._ensure_loaded()
+            if self.device == "cuda":
+                torch.cuda.synchronize()
+            start = time.perf_counter()
 
-        preprocessed = self._processor.preprocess_batch(
-            texts,
-            src_lang=src_lang,
-            tgt_lang=tgt_lang,
-        )
-        inputs = self._tokenizer(
-            preprocessed,
-            truncation=True,
-            padding="longest",
-            return_tensors="pt",
-            return_attention_mask=True,
-        ).to(self.device)
-
-        with torch.no_grad():
-            generated_tokens = self._model.generate(
-                **inputs,
-                # IndicTrans2 custom modeling_indictrans.py accesses past_key_values[0][0].shape[2],
-                # which fails with transformers>=4.48 EncoderDecoderCache on step 0 when use_cache=True.
-                use_cache=False,
-                min_length=0,
-                max_length=self.max_length,
-                num_beams=self.num_beams,
-                num_return_sequences=1,
+            preprocessed = self._processor.preprocess_batch(
+                texts,
+                src_lang=src_lang,
+                tgt_lang=tgt_lang,
             )
+            inputs = self._tokenizer(
+                preprocessed,
+                truncation=True,
+                padding="longest",
+                return_tensors="pt",
+                return_attention_mask=True,
+            ).to(self.device)
 
-        decoded = self._tokenizer.batch_decode(
-            generated_tokens,
-            skip_special_tokens=True,
-            clean_up_tokenization_spaces=True,
-        )
-        translations = self._processor.postprocess_batch(decoded, lang=tgt_lang)
-        if tgt_lang == "tam_Taml":
-            translations = [
-                normalize_tamil_postprocess(src, tgt)
-                for src, tgt in zip(texts, translations)
-            ]
+            with torch.no_grad():
+                generated_tokens = self._model.generate(
+                    **inputs,
+                    # IndicTrans2 custom modeling_indictrans.py accesses past_key_values[0][0].shape[2],
+                    # which fails with transformers>=4.48 EncoderDecoderCache on step 0 when use_cache=True.
+                    use_cache=False,
+                    min_length=0,
+                    max_length=self.max_length,
+                    num_beams=self.num_beams,
+                    num_return_sequences=1,
+                )
 
-        if self.device == "cuda":
-            torch.cuda.synchronize()
-        elapsed_ms = (time.perf_counter() - start) * 1000.0
+            decoded = self._tokenizer.batch_decode(
+                generated_tokens,
+                skip_special_tokens=True,
+                clean_up_tokenization_spaces=True,
+            )
+            translations = self._processor.postprocess_batch(decoded, lang=tgt_lang)
+            if tgt_lang == "tam_Taml":
+                translations = [
+                    normalize_tamil_postprocess(src, tgt)
+                    for src, tgt in zip(texts, translations)
+                ]
+
+            if self.device == "cuda":
+                torch.cuda.synchronize()
+            elapsed_ms = (time.perf_counter() - start) * 1000.0
         per_item_ms = elapsed_ms / len(texts)
 
         return [
