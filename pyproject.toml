@@ -1,6 +1,10 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "tamil-notify"
-version = "0.1.0"
+version = "0.2.0"
 description = "Open-source Tamil Notification Template Translation Engine for Developers"
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
@@ -12,8 +16,11 @@ dependencies = [
     "accelerate>=0.34.0",
     "IndicTransToolkit",
     "sqlalchemy>=2.0.30",
+    "alembic>=1.14.0",
+    "psycopg[binary]>=3.2.0",
     "fastapi>=0.115.0",
     "uvicorn>=0.32.0",
+    "httpx>=0.27.0",
 ]
 
 [project.optional-dependencies]
@@ -21,3 +28,36 @@ dev = [
     "pytest>=8.0.0",
     "httpx>=0.27.0",
 ]
+eval = [
+    "sacrebleu>=2.6.0",
+    "psutil>=6.0.0",
+]
+
+[project.scripts]
+tamil-notify = "tamil_notify_cli.main:main"
+
+[tool.setuptools]
+packages = [
+    "app",
+    "app.api",
+    "app.core",
+    "app.database",
+    "app.intelligence",
+    "app.placeholders",
+    "app.schemas",
+    "app.templates",
+    "app.translation",
+    "app.validation",
+    "tamil_notify_cli",
+    "tamilnotify",
+    "tamil_notify_sdk",
+]
+
+[tool.setuptools.package-dir]
+app = "backend/app"
+tamil_notify_cli = "cli/tamil_notify_cli"
+tamilnotify = "sdk/python/tamilnotify"
+tamil_notify_sdk = "sdk/python/tamil_notify_sdk"
+
+[tool.setuptools.package-data]
+app = ["ui/*.html"]
