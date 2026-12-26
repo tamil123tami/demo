@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import threading
 import time
 from typing import Any
@@ -16,6 +17,53 @@ except ImportError:
 
 from .base import TranslationProvider, TranslationResult
 from .postprocess_fix import normalize_tamil_postprocess
+
+_COMMA_NUMBER_RE = re.compile(r"\b\d+(?:,\d+)+(?:\.\d+)?\b")
+_EXISTING_TAG_RE = re.compile(r"[<\[]\s*(?:ID|ஐடி)\s*(\d+)\s*[>\]]", re.IGNORECASE)
+
+
+def _protect_comma_numbers(texts: list[str]) -> tuple[list[str], list[dict[int, str]]]:
+    """Mask comma-grouped numbers (e.g. `2,500.00`, `1,00,000.50`) as atomic `<IDk>` tags
+    before `IndicProcessor.preprocess_batch` so its `_URL_PATTERN` cannot split them.
+    """
+    existing_nums = [int(m.group(1)) for t in texts for m in _EXISTING_TAG_RE.finditer(t)]
+    next_id = max(existing_nums, default=0) + 100
+    if next_id < 1500:
+        next_id = 1500
+
+    masked_texts: list[str] = []
+    per_item_maps: list[dict[int, str]] = []
+    for src in texts:
+        tag_map: dict[int, str] = {}
+
+        def _repl(match: re.Match[str]) -> str:
+            nonlocal next_id
+            num = match.group(0)
+            tid = next_id
+            next_id += 1
+            tag_map[tid] = num
+            return f"<ID{tid}>"
+
+        masked_texts.append(_COMMA_NUMBER_RE.sub(_repl, src))
+        per_item_maps.append(tag_map)
+    return masked_texts, per_item_maps
+
+
+def _restore_comma_numbers(
+    sources: list[str], translations: list[str], per_item_maps: list[dict[int, str]]
+) -> list[str]:
+    """Restore atomically masked comma-grouped numbers and preserve tight currency spacing."""
+    restored: list[str] = []
+    for src, tgt, tag_map in zip(sources, translations, per_item_maps):
+        out = tgt
+        for tid, num in tag_map.items():
+            pattern = re.compile(rf"[<\[]\s*(?:ID|ஐடி)\s*{tid}\s*[>\]]", re.IGNORECASE)
+            out = pattern.sub(num, out)
+            for sym in ("₹", "$", "€", "£"):
+                if f"{sym}{num}" in src:
+                    out = re.sub(rf"{re.escape(sym)}\s+{re.escape(num)}", f"{sym}{num}", out)
+        restored.append(out)
+    return restored
 
 
 class IndicTrans2Provider(TranslationProvider):
@@ -101,8 +149,9 @@ class IndicTrans2Provider(TranslationProvider):
                 torch.cuda.synchronize()
             start = time.perf_counter()
 
+            protected_texts, comma_num_maps = _protect_comma_numbers(texts)
             preprocessed = self._processor.preprocess_batch(
-                texts,
+                protected_texts,
                 src_lang=src_lang,
                 tgt_lang=tgt_lang,
             )
@@ -132,6 +181,7 @@ class IndicTrans2Provider(TranslationProvider):
                 clean_up_tokenization_spaces=True,
             )
             translations = self._processor.postprocess_batch(decoded, lang=tgt_lang)
+            translations = _restore_comma_numbers(texts, translations, comma_num_maps)
             if tgt_lang == "tam_Taml":
                 translations = [
                     normalize_tamil_postprocess(src, tgt)

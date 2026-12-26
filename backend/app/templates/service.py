@@ -17,14 +17,20 @@ from app.database.models import (
     TranslationReview,
 )
 from app.intelligence import (
+    DEFAULT_TM_THRESHOLD,
     AnalyzedContext,
     ContextAnalyzer,
     GlossaryManager,
     NotificationContext,
+    TranslationMemory,
     normalize_tone,
     translate_with_brand_protection,
 )
-from app.placeholders import PlaceholderEngine, PlaceholderValidationError
+from app.placeholders import (
+    ALL_PLACEHOLDER_SYNTAXES,
+    PlaceholderEngine,
+    PlaceholderValidationError,
+)
 from app.translation.base import TranslationProvider
 from app.validation import TranslationValidator, ValidationIssue
 
@@ -48,8 +54,9 @@ class ApprovalBlockedError(ValueError):
     """Raised when trying to approve a stale translation or one with validation errors."""
 
 
-def _hash_content(content: str) -> str:
-    return hashlib.sha256(content.encode("utf-8")).hexdigest()
+def _hash_content(content: str, subject: str = "") -> str:
+    payload = content if not subject else f"{subject}\x00{content}"
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
 def _serialize_issues(issues: list[ValidationIssue]) -> list[dict]:
@@ -67,12 +74,15 @@ class TemplateManager:
         context_analyzer: ContextAnalyzer | None = None,
     ) -> None:
         self.session = session
-        self.placeholder_engine = placeholder_engine or PlaceholderEngine()
+        self.placeholder_engine = placeholder_engine or PlaceholderEngine(
+            supported_syntaxes=ALL_PLACEHOLDER_SYNTAXES
+        )
         self.validator = validator or TranslationValidator(
             placeholder_engine=self.placeholder_engine
         )
         self.context_analyzer = context_analyzer or ContextAnalyzer()
         self.glossary_manager = GlossaryManager(session)
+        self.translation_memory = TranslationMemory(session)
 
     @staticmethod
     def _validate_channel(channel: str) -> str:
@@ -93,14 +103,18 @@ class TemplateManager:
         notification_type: str = "general",
         tone: str = "neutral",
         context_description: str = "",
+        subject: str = "",
     ) -> Template:
         """Create a new template and record its immutable version 1."""
         self._validate_channel(channel)
         clean_tone = normalize_tone(tone)
         clean_category = (category or "general").strip().lower() or "general"
-        # Enforce `{var_name}` placeholder syntax at creation time.
+        clean_subject = (subject or "").strip()
+        # Enforce supported placeholder syntax at creation time.
+        if clean_subject:
+            self.placeholder_engine.parse(clean_subject)
         self.placeholder_engine.parse(content)
-        content_hash = _hash_content(content)
+        content_hash = _hash_content(content, clean_subject)
 
         template = Template(
             template_key=template_key,
@@ -112,6 +126,7 @@ class TemplateManager:
             channel=channel,
             source_language=source_language,
             current_version=1,
+            subject=clean_subject,
             content=content,
             content_hash=content_hash,
             brand_names=list(brand_names),
@@ -129,6 +144,7 @@ class TemplateManager:
         version = TemplateVersion(
             template_id=template.id,
             version_number=1,
+            subject=clean_subject,
             content=content,
             content_hash=content_hash,
         )
@@ -164,6 +180,7 @@ class TemplateManager:
         identifier: int | str,
         *,
         content: str | None = None,
+        subject: str | None = None,
         name: str | None = None,
         category: str | None = None,
         channel: Channel | None = None,
@@ -202,18 +219,24 @@ class TemplateManager:
                 brands_changed = True
                 template.brand_names = new_brands
 
-        if content is not None:
-            self.placeholder_engine.parse(content)
-            new_hash = _hash_content(content)
+        if content is not None or subject is not None:
+            next_subject = template.subject if subject is None else subject.strip()
+            next_content = template.content if content is None else content
+            if next_subject:
+                self.placeholder_engine.parse(next_subject)
+            self.placeholder_engine.parse(next_content)
+            new_hash = _hash_content(next_content, next_subject)
             if new_hash != template.content_hash:
                 template.current_version += 1
-                template.content = content
+                template.subject = next_subject
+                template.content = next_content
                 template.content_hash = new_hash
                 self.session.add(
                     TemplateVersion(
                         template_id=template.id,
                         version_number=template.current_version,
-                        content=content,
+                        subject=next_subject,
+                        content=next_content,
                         content_hash=new_hash,
                     )
                 )
@@ -243,6 +266,8 @@ class TemplateManager:
                     sample_vars=template.sample_vars or None,
                     glossary_rules=analyzed.glossary_rules,
                     context=analyzed.to_provider_context(),
+                    source_subject=ver_row.subject,
+                    translated_subject=tr.translated_subject,
                 )
                 tr.validation_passed = report.passed
                 tr.validation_errors = _serialize_issues(report.errors)
@@ -338,12 +363,16 @@ class TemplateManager:
         identifier: int | str,
         translated_content: str,
         *,
+        translated_subject: str = "",
         target_language: str = "ta",
         channel: Channel | None = None,
         model_name: str = "manual",
         source_version: int | None = None,
         sample_vars: dict[str, str] | None = None,
         context: NotificationContext | dict[str, Any] | None = None,
+        tm_hit: bool = False,
+        tm_similarity: float | None = None,
+        tm_source_translation_id: int | None = None,
     ) -> Translation:
         """Validate and store a Tamil translation with `status='pending_review'`."""
         template = self.get_template(identifier)
@@ -362,6 +391,8 @@ class TemplateManager:
             sample_vars=effective_sample_vars,
             glossary_rules=analyzed.glossary_rules,
             context=context_payload,
+            source_subject=ver_row.subject,
+            translated_subject=translated_subject,
         )
 
         translation = Translation(
@@ -369,6 +400,7 @@ class TemplateManager:
             source_version=effective_version,
             target_language=target_language,
             channel=effective_channel,
+            translated_subject=translated_subject,
             translated_content=translated_content,
             model_name=model_name,
             status="pending_review",
@@ -377,6 +409,9 @@ class TemplateManager:
             validation_errors=_serialize_issues(report.errors),
             validation_warnings=_serialize_issues(report.warnings),
             context_used=context_payload,
+            tm_hit=tm_hit,
+            tm_similarity=tm_similarity,
+            tm_source_translation_id=tm_source_translation_id,
         )
         self.session.add(translation)
         self.session.commit()
@@ -393,13 +428,47 @@ class TemplateManager:
         strategy: str = "opaque",
         raise_on_placeholder_error: bool = False,
         context: NotificationContext | dict[str, Any] | None = None,
+        use_tm: bool = True,
+        tm_threshold: float = DEFAULT_TM_THRESHOLD,
     ) -> Translation:
-        """Translate current English template with brand/static-code protection, validate,
-        and save with `status='pending_review'`.
+        """Translate current English template with TM reuse (when eligible) or provider
+        inference with brand/static-code protection, validate, and save as `pending_review`.
         """
         template = self.get_template(identifier)
+        effective_channel = self._validate_channel(channel or template.channel)
         analyzed = self._analyze_context_for_template(template, template.content, context)
         context_payload = analyzed.to_provider_context()
+
+        if use_tm:
+            tm_match = self.translation_memory.find_best_match(
+                template.content,
+                source_subject=template.subject,
+                target_language=target_language,
+                category=analyzed.category,
+                channel=effective_channel,
+                threshold=tm_threshold,
+            )
+            if tm_match is not None:
+                context_payload["tm_match"] = {
+                    "match_type": tm_match.match_type,
+                    "similarity": tm_match.similarity,
+                    "source_translation_id": tm_match.source_translation_id,
+                    "source_template_key": tm_match.source_template_key,
+                }
+                return self.add_translation(
+                    template.id,
+                    tm_match.translated_content,
+                    translated_subject=tm_match.translated_subject,
+                    target_language=target_language,
+                    channel=effective_channel,  # type: ignore[arg-type]
+                    model_name=f"translation_memory ({tm_match.original_model_name})",
+                    source_version=template.current_version,
+                    context=context,
+                    tm_hit=True,
+                    tm_similarity=tm_match.similarity,
+                    tm_source_translation_id=tm_match.source_translation_id,
+                )
+
         try:
             protected = translate_with_brand_protection(
                 template.content,
@@ -416,12 +485,30 @@ class TemplateManager:
             # Persist failed output so reviewers see the exact validation errors.
             translated_text = exc.result.restored_text
 
+        translated_subject = ""
+        if template.subject.strip():
+            try:
+                subj_protected = translate_with_brand_protection(
+                    template.subject,
+                    provider,
+                    brand_names=template.brand_names,
+                    engine=self.placeholder_engine,
+                    strategy=strategy,
+                    context=context_payload,
+                )
+                translated_subject = subj_protected.translated_text
+            except PlaceholderValidationError as exc:
+                if raise_on_placeholder_error:
+                    raise
+                translated_subject = exc.result.restored_text
+
         model_name = getattr(provider, "model_name", provider.__class__.__name__)
         return self.add_translation(
             template.id,
             translated_text,
+            translated_subject=translated_subject,
             target_language=target_language,
-            channel=channel,
+            channel=effective_channel,  # type: ignore[arg-type]
             model_name=model_name,
             source_version=template.current_version,
             context=context,
@@ -455,17 +542,21 @@ class TemplateManager:
         translation_id: int,
         new_translated_content: str,
         *,
+        new_translated_subject: str | None = None,
         actor: str | None = None,
         notes: str | None = None,
         sample_vars: dict[str, str] | None = None,
     ) -> Translation:
-        """Edit a translation's Tamil text, rerun validation, and log the edit."""
+        """Edit a translation's Tamil text/subject, rerun validation, and log the edit."""
         translation = self.get_translation(translation_id)
         template = self.get_template(translation.template_id)
         ver_row = self._get_version_row(template.id, translation.source_version)
         effective_sample_vars = sample_vars if sample_vars is not None else (template.sample_vars or None)
 
         previous_content = translation.translated_content
+        effective_subject = (
+            translation.translated_subject if new_translated_subject is None else new_translated_subject
+        )
         # Preserve tone/notification_type/description from template while re-resolving live DB glossary rules.
         analyzed = self._analyze_context_for_template(template, ver_row.content)
         context_payload = analyzed.to_provider_context()
@@ -477,8 +568,11 @@ class TemplateManager:
             sample_vars=effective_sample_vars,
             glossary_rules=analyzed.glossary_rules,
             context=context_payload,
+            source_subject=ver_row.subject,
+            translated_subject=effective_subject,
         )
 
+        translation.translated_subject = effective_subject
         translation.translated_content = new_translated_content
         translation.validation_passed = report.passed
         translation.validation_errors = _serialize_issues(report.errors)

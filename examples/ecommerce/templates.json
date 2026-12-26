@@ -1,0 +1,26 @@
+{
+  "templates": [
+    {
+      "template_key": "ecom_order_shipped",
+      "name": "Order Shipped",
+      "category": "ecommerce",
+      "notification_type": "order_update",
+      "tone": "formal",
+      "channel": "sms",
+      "brand_names": ["PayFlow"],
+      "content": "Hi {user_name}, your PayFlow order #{order_id} worth ₹{amount} has been shipped.",
+      "sample_vars": {"user_name": "Arun", "order_id": "ORD-1024", "amount": "1,499"}
+    },
+    {
+      "template_key": "ecom_cart_stock",
+      "name": "Low Stock Cart Reminder",
+      "category": "ecommerce",
+      "notification_type": "cart_reminder",
+      "tone": "friendly",
+      "channel": "push",
+      "subject": "Items in your cart are selling fast",
+      "content": "Hi {user_name}, complete your order before stock runs out.",
+      "sample_vars": {"user_name": "Priya"}
+    }
+  ]
+}

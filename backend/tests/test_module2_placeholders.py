@@ -23,13 +23,6 @@ def engine() -> PlaceholderEngine:
     return PlaceholderEngine()
 
 
-@pytest.fixture(scope="module")
-def provider_1b() -> IndicTrans2Provider:
-    p = IndicTrans2Provider()  # default is 1B
-    p.load()
-    return p
-
-
 # ---------------------------------------------------------------------------
 # Unit tests: parsing, masking, non-collision, restoration, validation, suffixes
 # ---------------------------------------------------------------------------

@@ -28,13 +28,6 @@ def validator() -> TranslationValidator:
     return TranslationValidator()
 
 
-@pytest.fixture(scope="module")
-def provider_1b() -> IndicTrans2Provider:
-    p = IndicTrans2Provider()
-    p.load()
-    return p
-
-
 def test_empty_and_missing_tamil_return_errors_and_pending_review(
     validator: TranslationValidator,
 ) -> None:

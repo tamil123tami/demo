@@ -5,6 +5,7 @@
     "source_version": 1,
     "target_language": "ta",
     "channel": "sms",
+    "translated_subject": "",
     "translated_content": "PayFlow, {user_name} க்கு வரவேற்கிறோம்! உங்கள் ஆர்டர் #{order_id} மதிப்பு ₹{amount} அனுப்பப்பட்டுள்ளது.",
     "model_name": "ai4bharat/indictrans2-en-indic-1B",
     "status": "pending_review",
@@ -51,10 +52,13 @@
       },
       "ambiguous_terms": []
     },
+    "tm_hit": false,
+    "tm_similarity": null,
+    "tm_source_translation_id": null,
     "reviewed_by": null,
     "review_notes": null,
-    "created_at": "2026-12-26T08:23:31.128848",
-    "updated_at": "2026-12-26T08:23:31.128848"
+    "created_at": "2026-12-26T09:19:24.347018",
+    "updated_at": "2026-12-26T09:19:24.347018"
   },
   "preview_response": {
     "template_key": "payflow_order_shipped",
@@ -63,12 +67,19 @@
     "channel": "sms",
     "status": "pending_review",
     "is_stale": false,
+    "english_subject": "",
+    "tamil_subject": "",
+    "rendered_english_subject": "",
+    "rendered_tamil_subject": "",
     "english_template": "Welcome to PayFlow, {user_name}! Your order #{order_id} worth ₹{amount} has been shipped.",
     "tamil_template": "PayFlow, {user_name} க்கு வரவேற்கிறோம்! உங்கள் ஆர்டர் #{order_id} மதிப்பு ₹{amount} அனுப்பப்பட்டுள்ளது.",
     "rendered_english": "Welcome to PayFlow, Arun! Your order #ORD-1024 worth ₹1,499 has been shipped.",
     "rendered_tamil": "PayFlow, Arun க்கு வரவேற்கிறோம்! உங்கள் ஆர்டர் #ORD-1024 மதிப்பு ₹1,499 அனுப்பப்பட்டுள்ளது.",
     "char_count": 91,
+    "subject_char_count": 0,
     "sms_parts": 2,
+    "subject_limit": null,
+    "body_limit": 70,
     "validation_passed": true,
     "validation_errors": [],
     "validation_warnings": [
@@ -91,6 +102,8 @@
     "target_language": "ta",
     "channel": "sms",
     "translation_id": 1,
+    "translated_subject": "",
+    "rendered_subject": "",
     "translated_content": "PayFlow, {user_name} க்கு வரவேற்கிறோம்! உங்கள் ஆர்டர் #{order_id} மதிப்பு ₹{amount} அனுப்பப்பட்டுள்ளது.",
     "rendered_content": "PayFlow, Arun க்கு வரவேற்கிறோம்! உங்கள் ஆர்டர் #ORD-1024 மதிப்பு ₹1,499 அனுப்பப்பட்டுள்ளது."
   }

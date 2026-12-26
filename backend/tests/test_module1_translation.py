@@ -18,10 +18,8 @@ TAMIL_UNICODE_RE = re.compile(r"[\u0B80-\u0BFF]")
 
 
 @pytest.fixture(scope="module")
-def provider() -> IndicTrans2Provider:
-    engine = IndicTrans2Provider()
-    engine.load()
-    return engine
+def provider(provider_1b: IndicTrans2Provider) -> IndicTrans2Provider:
+    return provider_1b
 
 
 def test_model_loads_and_reports_device(provider: IndicTrans2Provider) -> None:
@@ -69,4 +67,22 @@ def test_lakh_currency_and_multiple_colons_through_provider(
     assert "1,00,000.50" in res.translated_text
     assert "ஃ" not in res.translated_text
     assert ":" in res.translated_text
+
+
+def test_fin05_comma_number_with_static_code_and_placeholder_stays_intact(
+    provider: IndicTrans2Provider,
+) -> None:
+    from app.intelligence import translate_with_brand_protection
+    from app.placeholders import ALL_PLACEHOLDER_SYNTAXES, PlaceholderEngine
+    from app.validation import TranslationValidator
+
+    src = "Transaction TXN99812 of ₹2,500.00 debited from account {acct_last4}."
+    engine = PlaceholderEngine(supported_syntaxes=ALL_PLACEHOLDER_SYNTAXES)
+    prot = translate_with_brand_protection(src, provider, engine=engine)
+    assert "TXN99812" in prot.translated_text
+    assert "₹2,500.00" in prot.translated_text
+    assert "{acct_last4}" in prot.translated_text
+
+    rep = TranslationValidator(placeholder_engine=engine).validate(src, prot.translated_text)
+    assert rep.passed is True
 

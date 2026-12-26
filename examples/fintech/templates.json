@@ -1,0 +1,27 @@
+{
+  "templates": [
+    {
+      "template_key": "fintech_payment_success",
+      "name": "Payment Receipt",
+      "category": "fintech",
+      "notification_type": "transaction_success",
+      "tone": "formal",
+      "context_description": "Outgoing bank transfer to merchant",
+      "channel": "sms",
+      "brand_names": ["PayFlow"],
+      "content": "PayFlow: Payment of ₹{amount} to {merchant} succeeded. Ref: TXN99812.",
+      "sample_vars": {"amount": "2,500.00", "merchant": "FreshMart"}
+    },
+    {
+      "template_key": "fintech_refund_credited",
+      "name": "Refund Credited",
+      "category": "fintech",
+      "notification_type": "refund_success",
+      "tone": "formal",
+      "channel": "email",
+      "subject": "Refund credited for order #{order_id}",
+      "content": "Your refund of ₹{amount} for order #{order_id} has been credited.",
+      "sample_vars": {"amount": "850", "order_id": "ORD-778"}
+    }
+  ]
+}

@@ -2,7 +2,16 @@
 
 from __future__ import annotations
 
-from .models import GlossaryTerm, Template, TemplateVersion, Translation, TranslationReview
+from .models import (
+    GlossaryTerm,
+    Project,
+    Template,
+    TemplateVersion,
+    Translation,
+    TranslationJob,
+    TranslationReview,
+    User,
+)
 from .session import (
     DEFAULT_SQLITE_URL,
     Base,
@@ -16,10 +25,13 @@ __all__ = [
     "DEFAULT_SQLITE_URL",
     "Base",
     "GlossaryTerm",
+    "Project",
     "Template",
     "TemplateVersion",
     "Translation",
+    "TranslationJob",
     "TranslationReview",
+    "User",
     "create_db_engine",
     "create_session_factory",
     "get_database_url",

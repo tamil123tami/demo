@@ -110,6 +110,41 @@
       min-height: 76px;
       white-space: pre-wrap;
     }
+    .channel-card {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      min-height: 92px;
+    }
+    .channel-card.push { border-left: 4px solid var(--accent); }
+    .channel-card.email { border-left: 4px solid var(--ok); }
+    .channel-card.sms { border-left: 4px solid var(--warn); }
+    .channel-card-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .channel-card-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+    .channel-card-body {
+      white-space: pre-wrap;
+      font-size: 14px;
+    }
+    .channel-card-footer {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+      font-size: 11px;
+      color: var(--muted);
+    }
     .issue { padding: 6px 8px; border-radius: 6px; margin-bottom: 6px; font-size: 13px; }
     .issue.error { background: rgba(239,68,68,.15); border: 1px solid rgba(239,68,68,.4); }
     .issue.warning { background: rgba(245,158,11,.15); border: 1px solid rgba(245,158,11,.4); }
@@ -196,7 +231,11 @@
           <input id="newBrands" type="text" placeholder="PayFlow" />
         </div>
         <div class="col">
-          <label for="newContent">English Content ({var_name})</label>
+          <label for="newSubject">Push Title / Email Subject (optional)</label>
+          <input id="newSubject" type="text" placeholder="e.g. Order #{order_id} Shipped!" />
+        </div>
+        <div class="col">
+          <label for="newContent">English Content ({var}, {{var}}, ${var}, or %(var)s)</label>
           <textarea id="newContent" rows="3" placeholder="Hello {user_name}, your order #{order_id} worth ₹{amount} shipped."></textarea>
         </div>
         <div class="col">
@@ -218,12 +257,15 @@
               <span id="selMeta" class="badge b-info"></span>
               <span id="selVersion" class="badge b-info"></span>
             </div>
-            <div class="row" style="margin:0;">
+            <div class="row" style="margin:0; align-items:center;">
+              <label><input id="useTmChk" type="checkbox" checked /> Use TM</label>
               <button id="translateBtn" type="button">Translate to Tamil</button>
             </div>
           </div>
 
           <div class="col" style="margin-top:10px;">
+            <label for="editEnglishSubject">Push Title / Email Subject (English, optional)</label>
+            <input id="editEnglishSubject" type="text" placeholder="Push title or Email subject (optional)" />
             <label for="editEnglish">English Source (saving changes bumps version &amp; marks older translations stale)</label>
             <textarea id="editEnglish" rows="2"></textarea>
             <div class="row">
@@ -279,6 +321,8 @@
           </div>
 
           <div class="col" style="margin-top:8px;">
+            <label for="editTamilSubject">Tamil Push Title / Email Subject (editable)</label>
+            <input id="editTamilSubject" type="text" placeholder="Translated Push title or Email subject (if applicable)" />
             <label for="editTamil">Tamil Template (editable)</label>
             <textarea id="editTamil" rows="3"></textarea>
           </div>
@@ -357,10 +401,11 @@
 
     function extractVars(text) {
       const seen = [];
-      const re = /\{([a-zA-Z_][a-zA-Z0-9_]*)\}/g;
+      const re = /\$\{([a-zA-Z_][a-zA-Z0-9_]*)\}|\{\{([a-zA-Z_][a-zA-Z0-9_]*)\}\}|%\(([a-zA-Z_][a-zA-Z0-9_]*)\)s|\{([a-zA-Z_][a-zA-Z0-9_]*)\}/g;
       let m;
-      while ((m = re.exec(text)) !== null) {
-        if (!seen.includes(m[1])) seen.push(m[1]);
+      while ((m = re.exec(text || "")) !== null) {
+        const name = m[1] || m[2] || m[3] || m[4];
+        if (name && !seen.includes(name)) seen.push(name);
       }
       return seen;
     }
@@ -376,7 +421,7 @@
     function renderSampleVarInputs(tpl) {
       const container = $("sampleVarsInputs");
       container.replaceChildren();
-      const names = extractVars(tpl.content);
+      const names = extractVars(`${tpl.subject || ""}\n${tpl.content || ""}`);
       const defaults = tpl.sample_vars || {};
       if (!names.length) {
         const span = document.createElement("span");
@@ -423,6 +468,7 @@
       const badges = $("trBadges");
       badges.replaceChildren();
       if (!tr) {
+        $("editTamilSubject").value = "";
         $("editTamil").value = "";
         $("renderedTa").textContent = "(No translation yet — click Translate to Tamil)";
         $("smsMetrics").textContent = "";
@@ -439,10 +485,12 @@
       addBadge(`v${tr.source_version}`, "b-info");
       addBadge(tr.channel, "b-info");
       if (tr.is_stale) addBadge("STALE", "b-err");
+      if (tr.tm_hit) addBadge(`TM ${Math.round((tr.tm_similarity || 1) * 100)}%`, "b-ok");
       if (!tr.validation_passed) addBadge("ERRORS", "b-err");
       else if ((tr.validation_warnings || []).length) addBadge(`${tr.validation_warnings.length} WARN`, "b-warn");
       else addBadge("VALID", "b-ok");
 
+      $("editTamilSubject").value = tr.translated_subject || "";
       $("editTamil").value = tr.translated_content;
       renderValidationBox(tr);
       const cu = tr.context_used || {};
@@ -505,6 +553,7 @@
       $("selKey").textContent = tpl.template_key;
       $("selMeta").textContent = `${tpl.category} · ${tpl.notification_type || "general"} · ${tpl.tone || "neutral"} · ${tpl.channel}`;
       $("selVersion").textContent = `v${tpl.current_version}`;
+      $("editEnglishSubject").value = tpl.subject || "";
       $("editEnglish").value = tpl.content;
       $("editNotifType").value = tpl.notification_type || "general";
       $("editTone").value = tpl.tone || "neutral";
@@ -528,10 +577,46 @@
       renderSelectedTranslation();
       if (state.selectedTranslation) {
         const vars = collectSampleVars();
-        if (extractVars(state.selectedTemplate.content).every((v) => vars[v] !== undefined)) {
+        if (extractVars(`${state.selectedTemplate.subject || ""}\n${state.selectedTemplate.content || ""}`).every((v) => vars[v] !== undefined)) {
           await runPreview();
         }
       }
+    }
+
+    function renderChannelPreviewCard(container, opts) {
+      container.replaceChildren();
+      const card = document.createElement("div");
+      card.className = `channel-card ${opts.channel}`;
+
+      const hdr = document.createElement("div");
+      hdr.className = "channel-card-header";
+      const left = document.createElement("span");
+      left.textContent = opts.channel === "push" ? "Push Notification" : opts.channel === "email" ? "Email Message" : "SMS Message";
+      const right = document.createElement("span");
+      right.textContent = opts.label || "";
+      hdr.append(left, right);
+      card.appendChild(hdr);
+
+      if (opts.channel === "push" || opts.channel === "email") {
+        const titleEl = document.createElement("div");
+        titleEl.className = "channel-card-title";
+        const prefix = opts.channel === "email" ? "Subject: " : "";
+        titleEl.textContent = opts.subject ? `${prefix}${opts.subject}` : `${prefix}(no title/subject)`;
+        card.appendChild(titleEl);
+      }
+
+      const bodyEl = document.createElement("div");
+      bodyEl.className = "channel-card-body";
+      bodyEl.textContent = opts.body || "";
+      card.appendChild(bodyEl);
+
+      if (opts.footer) {
+        const foot = document.createElement("div");
+        foot.className = "channel-card-footer";
+        foot.textContent = opts.footer;
+        card.appendChild(foot);
+      }
+      container.appendChild(card);
     }
 
     async function runPreview() {
@@ -544,11 +629,32 @@
         method: "POST",
         body: JSON.stringify(body),
       });
-      $("renderedEn").textContent = prev.rendered_english;
-      $("renderedTa").textContent = prev.rendered_tamil;
+      const subjLimit = prev.subject_limit;
+      const bodyLimit = prev.body_limit;
+      const enFooter = prev.channel === "sms"
+        ? `${(prev.rendered_english || "").length} chars`
+        : `${(prev.rendered_english_subject || "").length} title/subj chars · ${(prev.rendered_english || "").length} body chars`;
+      const taFooter = prev.sms_parts !== null
+        ? `${prev.char_count} / ${bodyLimit || 70} chars · ${prev.sms_parts} Unicode SMS part(s)`
+        : `${prev.subject_char_count}${subjLimit ? `/${subjLimit}` : ""} title/subj chars · ${prev.char_count}${bodyLimit ? `/${bodyLimit}` : ""} body chars`;
+
+      renderChannelPreviewCard($("renderedEn"), {
+        channel: prev.channel,
+        label: "English",
+        subject: prev.rendered_english_subject,
+        body: prev.rendered_english,
+        footer: enFooter,
+      });
+      renderChannelPreviewCard($("renderedTa"), {
+        channel: prev.channel,
+        label: `Tamil (${prev.status})`,
+        subject: prev.rendered_tamil_subject,
+        body: prev.rendered_tamil,
+        footer: taFooter,
+      });
       $("smsMetrics").textContent = prev.sms_parts !== null
         ? `(${prev.char_count} chars · ${prev.sms_parts} Unicode SMS part(s))`
-        : `(${prev.char_count} chars · ${prev.channel})`;
+        : `(${prev.char_count} body chars · ${prev.subject_char_count} subj chars · ${prev.channel})`;
       setStatus("Preview rendered.");
     }
 
@@ -578,6 +684,7 @@
             context_description: $("newContextDesc").value.trim(),
             channel: $("newChannel").value,
             brand_names: brands,
+            subject: $("newSubject").value.trim(),
             content: $("newContent").value,
             sample_vars,
           }),
@@ -598,6 +705,7 @@
           method: "POST",
           body: JSON.stringify({
             channel: state.selectedTemplate.channel,
+            use_tm: $("useTmChk").checked,
             context: {
               category: state.selectedTemplate.category,
               notification_type: $("editNotifType").value.trim() || "general",
@@ -619,6 +727,7 @@
         const updated = await apiFetch(`/api/v1/templates/${encodeURIComponent(state.selectedTemplate.template_key)}`, {
           method: "PUT",
           body: JSON.stringify({
+            subject: $("editEnglishSubject").value.trim(),
             content: $("editEnglish").value,
             notification_type: $("editNotifType").value.trim() || "general",
             tone: $("editTone").value || "neutral",
@@ -646,7 +755,11 @@
       try {
         const updated = await apiFetch(`/api/v1/translations/${state.selectedTranslation.id}`, {
           method: "PUT",
-          body: JSON.stringify({ translated_content: $("editTamil").value, actor: "web_ui" }),
+          body: JSON.stringify({
+            translated_content: $("editTamil").value,
+            translated_subject: $("editTamilSubject").value,
+            actor: "web_ui",
+          }),
         });
         await loadTranslations(state.selectedTemplate.template_key);
         state.selectedTranslation = updated;

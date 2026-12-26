@@ -97,3 +97,18 @@ def test_combined_normalize_handles_lakh_and_several_colons() -> None:
         normalize_tamil_postprocess(src, broken)
         == "சுருக்கம்: தொகை: ₹1,00,000.50. நிலை: வரவு வைக்கப்பட்டது."
     )
+
+
+def test_protect_and_restore_comma_numbers_avoids_fin05_split() -> None:
+    from app.translation.indictrans2 import _protect_comma_numbers, _restore_comma_numbers
+
+    src = "Transaction <ID901> of ₹2,500.00 debited from account <ID902>. Salary ₹1,00,000.50."
+    masked, maps = _protect_comma_numbers([src])
+    assert "2,500.00" not in masked[0]
+    assert "1,00,000.50" not in masked[0]
+    assert "<ID901>" in masked[0] and "<ID902>" in masked[0]
+    assert "<ID1500>" in masked[0] and "<ID1501>" in masked[0]
+
+    simulated = "<ID902> கணக்கிலிருந்து ₹ <ID1500> இன் பரிவர்த்தனை <ID901>. சம்பளம் ₹ <ID1501>."
+    restored = _restore_comma_numbers([src], [simulated], maps)[0]
+    assert restored == "<ID902> கணக்கிலிருந்து ₹2,500.00 இன் பரிவர்த்தனை <ID901>. சம்பளம் ₹1,00,000.50."

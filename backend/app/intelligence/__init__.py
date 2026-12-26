@@ -29,11 +29,17 @@ from .glossary_service import (
     GlossaryManager,
     GlossaryTermNotFoundError,
 )
+from .translation_memory import (
+    DEFAULT_TM_THRESHOLD,
+    TranslationMemory,
+    TranslationMemoryMatch,
+)
 
 __all__ = [
     "AMBIGUOUS_TERMS",
     "DEFAULT_BRAND_NAMES",
     "DEFAULT_GLOSSARY_RULES",
+    "DEFAULT_TM_THRESHOLD",
     "TONE_GUIDANCE",
     "VALID_TONES",
     "AnalyzedContext",
@@ -46,6 +52,8 @@ __all__ = [
     "GlossaryTermNotFoundError",
     "NotificationContext",
     "ToneType",
+    "TranslationMemory",
+    "TranslationMemoryMatch",
     "check_glossary",
     "coerce_notification_context",
     "extract_static_codes",

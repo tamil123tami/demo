@@ -14,13 +14,23 @@ from app.intelligence.glossary import (
     check_glossary,
     extract_static_codes,
 )
-from app.placeholders import PlaceholderEngine
+from app.placeholders import (
+    ALL_PLACEHOLDER_SYNTAXES,
+    MULTI_SYNTAX_PLACEHOLDER_RE,
+    PlaceholderEngine,
+    replace_placeholders,
+    strip_placeholders,
+)
 
 SMS_SINGLE_UNICODE_LIMIT = 70
 SMS_CONCAT_UNICODE_LIMIT = 67
+PUSH_TITLE_LIMIT = 50
+PUSH_BODY_LIMIT = 150
+EMAIL_SUBJECT_LIMIT = 78
+EMAIL_BODY_LIMIT = 2000
 
 _TAMIL_CHAR_RE = re.compile(r"[\u0B80-\u0BFF]")
-_PLACEHOLDER_RE = re.compile(r"\{([a-zA-Z_][a-zA-Z0-9_]*)\}")
+_PLACEHOLDER_RE = MULTI_SYNTAX_PLACEHOLDER_RE
 _URL_RE = re.compile(r"https?://[^\s<>\"{}|\\^`]+")
 _EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 _NUMBER_RE = re.compile(r"(?<![A-Za-z0-9_])\d+(?:,\d+)*(?:\.\d+)?(?![A-Za-z0-9_])")
@@ -106,8 +116,8 @@ def calculate_unicode_sms_parts(text: str) -> int:
 
 
 def _strip_dynamic_spans(text: str) -> str:
-    """Remove `{var_name}`, URLs, emails, and `hh:mm` time strings before scanning static numbers."""
-    s = _PLACEHOLDER_RE.sub(" ", text)
+    """Remove placeholders, URLs, emails, and `hh:mm` time strings before scanning static numbers."""
+    s = strip_placeholders(text, " ")
     s = _URL_RE.sub(" ", s)
     s = _EMAIL_RE.sub(" ", s)
     s = _TIME_RE.sub(" ", s)
@@ -131,7 +141,9 @@ class TranslationValidator:
         placeholder_engine: PlaceholderEngine | None = None,
         glossary_rules: tuple[GlossaryRule, ...] | list[GlossaryRule] = DEFAULT_GLOSSARY_RULES,
     ) -> None:
-        self.placeholder_engine = placeholder_engine or PlaceholderEngine()
+        self.placeholder_engine = placeholder_engine or PlaceholderEngine(
+            supported_syntaxes=ALL_PLACEHOLDER_SYNTAXES
+        )
         self.glossary_rules = tuple(glossary_rules)
 
     def validate(
@@ -143,6 +155,8 @@ class TranslationValidator:
         sample_vars: dict[str, Any] | None = None,
         glossary_rules: tuple[GlossaryRule, ...] | list[GlossaryRule] | None = None,
         context: dict[str, Any] | Any | None = None,
+        source_subject: str = "",
+        translated_subject: str = "",
     ) -> ValidationReport:
         """Run all deterministic validation rules and return errors + warnings separately.
         SMS length is checked only when `channel == "sms"` (using rendered text when
@@ -342,19 +356,24 @@ class TranslationValidator:
                 )
             )
 
-        # 10. Unicode SMS length (only when channel == "sms": 70 chars single, 67/part after)
-        # When `sample_vars` is supplied, measure length on the rendered SMS text.
-        raw_char_count = len(translated_ta)
-        sms_text = translated_ta
-        if channel == "sms" and sample_vars:
-            sms_text = _PLACEHOLDER_RE.sub(
-                lambda m: str(sample_vars[m.group(1)])
-                if m.group(1) in sample_vars and sample_vars[m.group(1)] is not None
-                else m.group(0),
-                translated_ta,
+        # 10. Channel-specific length checks (rendered with `sample_vars` when supplied)
+        def _render_for_len(text_val: str) -> str:
+            if not sample_vars:
+                return text_val
+            return replace_placeholders(
+                text_val,
+                lambda name, raw: str(sample_vars[name])
+                if name in sample_vars and sample_vars[name] is not None
+                else raw,
             )
-        char_count = len(sms_text)
-        sms_parts = calculate_unicode_sms_parts(sms_text) if channel == "sms" else None
+
+        raw_char_count = len(translated_ta)
+        rendered_body = _render_for_len(translated_ta)
+        char_count = len(rendered_body)
+        rendered_subject = _render_for_len(translated_subject) if translated_subject else ""
+        subject_char_count = len(rendered_subject)
+        sms_parts = calculate_unicode_sms_parts(rendered_body) if channel == "sms" else None
+
         if channel == "sms" and char_count > SMS_SINGLE_UNICODE_LIMIT:
             warnings.append(
                 ValidationIssue(
@@ -373,6 +392,131 @@ class TranslationValidator:
                     },
                 )
             )
+        elif channel == "push":
+            if rendered_subject and subject_char_count > PUSH_TITLE_LIMIT:
+                warnings.append(
+                    ValidationIssue(
+                        code="push_title_length_exceeded",
+                        severity="warning",
+                        message=(
+                            f"Push title length {subject_char_count} chars exceeds recommended "
+                            f"limit ({PUSH_TITLE_LIMIT} chars)."
+                        ),
+                        details={
+                            "subject_char_count": subject_char_count,
+                            "limit": PUSH_TITLE_LIMIT,
+                            "rendered_with_sample_vars": bool(sample_vars),
+                        },
+                    )
+                )
+            if char_count > PUSH_BODY_LIMIT:
+                warnings.append(
+                    ValidationIssue(
+                        code="push_body_length_exceeded",
+                        severity="warning",
+                        message=(
+                            f"Push body length {char_count} chars exceeds recommended "
+                            f"limit ({PUSH_BODY_LIMIT} chars)."
+                        ),
+                        details={
+                            "char_count": char_count,
+                            "raw_char_count": raw_char_count,
+                            "limit": PUSH_BODY_LIMIT,
+                            "rendered_with_sample_vars": bool(sample_vars),
+                        },
+                    )
+                )
+        elif channel == "email":
+            if rendered_subject and subject_char_count > EMAIL_SUBJECT_LIMIT:
+                warnings.append(
+                    ValidationIssue(
+                        code="email_subject_length_exceeded",
+                        severity="warning",
+                        message=(
+                            f"Email subject length {subject_char_count} chars exceeds recommended "
+                            f"limit ({EMAIL_SUBJECT_LIMIT} chars)."
+                        ),
+                        details={
+                            "subject_char_count": subject_char_count,
+                            "limit": EMAIL_SUBJECT_LIMIT,
+                            "rendered_with_sample_vars": bool(sample_vars),
+                        },
+                    )
+                )
+            if char_count > EMAIL_BODY_LIMIT:
+                warnings.append(
+                    ValidationIssue(
+                        code="email_body_length_exceeded",
+                        severity="warning",
+                        message=(
+                            f"Email body length {char_count} chars exceeds recommended "
+                            f"limit ({EMAIL_BODY_LIMIT} chars)."
+                        ),
+                        details={
+                            "char_count": char_count,
+                            "raw_char_count": raw_char_count,
+                            "limit": EMAIL_BODY_LIMIT,
+                            "rendered_with_sample_vars": bool(sample_vars),
+                        },
+                    )
+                )
+
+        # 10b. Optional subject/title integrity validation (when source_subject is supplied)
+        if source_subject and source_subject.strip():
+            subj_no_ph = strip_placeholders(source_subject, " ")
+            if not translated_subject or not translated_subject.strip():
+                errors.append(
+                    ValidationIssue(
+                        code="empty_subject",
+                        severity="error",
+                        message="Translated subject/title is empty while source subject is set.",
+                    )
+                )
+            else:
+                if re.search(r"[A-Za-z]", subj_no_ph) and not _TAMIL_CHAR_RE.search(translated_subject):
+                    errors.append(
+                        ValidationIssue(
+                            code="missing_tamil_unicode_subject",
+                            severity="error",
+                            message="Translated subject/title contains no Tamil script characters.",
+                        )
+                    )
+                subj_masked = self.placeholder_engine.mask(source_subject)
+                subj_ph = self.placeholder_engine.validate(subj_masked, translated_subject)
+                if not subj_ph.valid:
+                    errors.append(
+                        ValidationIssue(
+                            code="subject_placeholder_integrity",
+                            severity="error",
+                            message="Subject/title placeholder integrity check failed.",
+                            details={
+                                "missing": subj_ph.missing,
+                                "duplicated": subj_ph.duplicated,
+                                "unexpected": subj_ph.unexpected,
+                                "unrestored_tags": subj_ph.unrestored_tags,
+                            },
+                        )
+                    )
+                for brand in brand_names:
+                    if re.search(rf"\b{re.escape(brand)}\b", subj_no_ph) and brand not in translated_subject:
+                        errors.append(
+                            ValidationIssue(
+                                code="subject_brand_name_altered",
+                                severity="error",
+                                message=f"Brand name '{brand}' was altered in subject/title.",
+                                details={"brand": brand},
+                            )
+                        )
+                for code in extract_static_codes(source_subject):
+                    if code not in translated_subject:
+                        errors.append(
+                            ValidationIssue(
+                                code="subject_static_code_altered",
+                                severity="error",
+                                message=f"Static code '{code}' missing or altered in subject/title.",
+                                details={"code": code},
+                            )
+                        )
 
         # 11. Required glossary terms (flag only; never auto-replace)
         effective_glossary = (
@@ -420,7 +564,8 @@ class TranslationValidator:
                 "channel": channel,
                 "char_count": char_count,
                 "raw_char_count": raw_char_count,
-                "rendered_with_sample_vars": bool(channel == "sms" and sample_vars),
+                "subject_char_count": subject_char_count,
+                "rendered_with_sample_vars": bool(sample_vars),
                 "sms_parts": sms_parts,
                 "source_line_breaks": src_nl,
                 "target_line_breaks": tgt_nl,

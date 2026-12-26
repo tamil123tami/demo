@@ -302,13 +302,14 @@ def test_runtime_and_preview_reject_missing_variables(api_setup) -> None:
 
 
 def test_1b_real_end_to_end_api_request(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    provider_1b: IndicTrans2Provider,
 ) -> None:
     """Real end-to-end API flow using IndicTrans2-1B loaded once in lifespan."""
     monkeypatch.setenv("TAMIL_NOTIFY_API_KEY", "e2e-1b-secret")
     db_url = f"sqlite:///{tmp_path / 'e2e_1b.db'}"
-    real_provider = IndicTrans2Provider()
-    app = create_app(database_url=db_url, provider=real_provider)
+    app = create_app(database_url=db_url, provider=provider_1b)
     headers = {"X-API-Key": "e2e-1b-secret"}
 
     with TestClient(app) as client:
@@ -426,12 +427,13 @@ def test_translate_returns_422_when_model_drops_or_changes_placeholder(
 
 
 def test_1b_five_parallel_translate_requests_thread_safe(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    provider_1b: IndicTrans2Provider,
 ) -> None:
     monkeypatch.setenv("TAMIL_NOTIFY_API_KEY", "parallel-1b-key")
     db_url = f"sqlite:///{tmp_path / 'parallel_1b.db'}"
-    real_provider = IndicTrans2Provider()
-    app = create_app(database_url=db_url, provider=real_provider)
+    app = create_app(database_url=db_url, provider=provider_1b)
     headers = {"X-API-Key": "parallel-1b-key"}
 
     templates = [

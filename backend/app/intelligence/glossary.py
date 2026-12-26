@@ -45,8 +45,9 @@ DEFAULT_BRAND_NAMES: tuple[str, ...] = ("PayFlow",)
 STATIC_CODE_RE = re.compile(
     r"(?<![A-Za-z0-9_{./:])(?=[A-Z0-9_-]*[A-Z])(?=[A-Z0-9_-]*\d)[A-Z0-9][A-Z0-9_-]{2,}(?![A-Za-z0-9_}])"
 )
+_ANY_PLACEHOLDER_SPAN = r"\$\{[^${}]*\}|\{\{[^{}]*\}\}|%\([^()]*\)s|\{[^{}]*\}"
 _URL_EMAIL_PLACEHOLDER_RE = re.compile(
-    r"\{[^{}]*\}|https?://[^\s<>\"{}|\\^`]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
+    rf"{_ANY_PLACEHOLDER_SPAN}|https?://[^\s<>\"{{}}|\\^`]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{{2,}}"
 )
 
 # Small required glossary from Module 3 covering the 3 known 200M/1B vocabulary gaps.
@@ -144,7 +145,7 @@ def translate_with_brand_protection(
     if protected_literals:
         lit_alt = "|".join(re.escape(lit) for lit in protected_literals)
         scan_re = re.compile(
-            rf"(\{{[^{{}}]*\}}|https?://[^\s<>\"{{}}|\\^`]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{{2,}})|(?<![A-Za-z0-9_])({lit_alt})(?![A-Za-z0-9_])"
+            rf"({_ANY_PLACEHOLDER_SPAN}|https?://[^\s<>\"{{}}|\\^`]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{{2,}})|(?<![A-Za-z0-9_])({lit_alt})(?![A-Za-z0-9_])"
         )
 
         def _replace(m: re.Match[str]) -> str:

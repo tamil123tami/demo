@@ -1,0 +1,26 @@
+{
+  "templates": [
+    {
+      "template_key": "auth_otp_sms",
+      "name": "OTP Verification",
+      "category": "authentication",
+      "notification_type": "otp_alert",
+      "tone": "formal",
+      "channel": "sms",
+      "brand_names": ["PayFlow"],
+      "content": "Your PayFlow OTP is {otp}. Valid for 10 minutes. Do not share with anyone.",
+      "sample_vars": {"otp": "482910"}
+    },
+    {
+      "template_key": "auth_new_login",
+      "name": "New Device Login",
+      "category": "authentication",
+      "notification_type": "security_alert",
+      "tone": "formal",
+      "channel": "push",
+      "subject": "New login on PayFlow",
+      "content": "Login detected from {device} in {location}.",
+      "sample_vars": {"device": "Chrome", "location": "Chennai"}
+    }
+  ]
+}

@@ -1,15 +1,14 @@
-"""Safe runtime template rendering using single-pass variable substitution."""
+"""Safe runtime template rendering using single-pass multi-syntax substitution."""
 
 from __future__ import annotations
 
-import re
 from typing import Any
 
-_PLACEHOLDER_RE = re.compile(r"\{([a-zA-Z_][a-zA-Z0-9_]*)\}")
+from app.placeholders import extract_variable_names, replace_placeholders
 
 
 class MissingVariableError(ValueError):
-    """Raised when required `{var_name}` values are missing during render."""
+    """Raised when required template variable values are missing during render."""
 
     def __init__(self, missing: list[str]) -> None:
         self.missing = missing
@@ -17,13 +16,8 @@ class MissingVariableError(ValueError):
 
 
 def extract_variables(template_text: str) -> list[str]:
-    """Return unique variable names in order of first appearance."""
-    seen: list[str] = []
-    for match in _PLACEHOLDER_RE.finditer(template_text):
-        name = match.group(1)
-        if name not in seen:
-            seen.append(name)
-    return seen
+    """Return unique variable names in order of first appearance across supported syntaxes."""
+    return extract_variable_names(template_text)
 
 
 def render_template(
@@ -32,9 +26,9 @@ def render_template(
     *,
     strict: bool = True,
 ) -> str:
-    """Safely substitute `{var_name}` placeholders without eval or `.format()`.
-
-    When `strict=True`, raises `MissingVariableError` if any required variable is missing.
+    """Safely substitute `{var_name}`, `{{var_name}}`, `${var_name}`, and `%(var_name)s`
+    without eval or `.format()`. Raises `MissingVariableError` if `strict=True` and any
+    required variable is missing.
     """
     provided = variables or {}
     required = extract_variables(template_text)
@@ -42,10 +36,9 @@ def render_template(
     if strict and missing:
         raise MissingVariableError(missing)
 
-    def _replace(match: re.Match[str]) -> str:
-        name = match.group(1)
+    def _replace(name: str, raw: str) -> str:
         if name in provided and provided[name] is not None:
             return str(provided[name])
-        return match.group(0)
+        return raw
 
-    return _PLACEHOLDER_RE.sub(_replace, template_text)
+    return replace_placeholders(template_text, _replace)

@@ -61,6 +61,7 @@ class ValidationIssueSchema(BaseModel):
 class TemplateCreateRequest(BaseModel):
     template_key: str = Field(..., min_length=1, max_length=128)
     name: str = Field(..., min_length=1, max_length=255)
+    subject: str = ""
     content: str = Field(..., min_length=1)
     category: str = Field(default="general", min_length=1, max_length=64)
     notification_type: str = Field(default="general", min_length=1, max_length=64)
@@ -73,6 +74,7 @@ class TemplateCreateRequest(BaseModel):
 
 class TemplateUpdateRequest(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=255)
+    subject: str | None = None
     content: str | None = Field(default=None, min_length=1)
     category: str | None = Field(default=None, min_length=1, max_length=64)
     notification_type: str | None = Field(default=None, min_length=1, max_length=64)
@@ -88,6 +90,7 @@ class TemplateVersionResponse(BaseModel):
 
     id: int
     version_number: int
+    subject: str = ""
     content: str
     content_hash: str
     created_at: datetime
@@ -106,6 +109,7 @@ class TemplateResponse(BaseModel):
     channel: str
     source_language: str
     current_version: int
+    subject: str = ""
     content: str
     content_hash: str
     brand_names: list[str]
@@ -118,11 +122,14 @@ class TranslateRequest(BaseModel):
     target_language: str = "ta"
     channel: ChannelType | None = None
     strategy: Literal["opaque", "hinted"] = "opaque"
+    use_tm: bool = True
+    tm_threshold: float = Field(default=0.85, ge=0.0, le=1.0)
     context: NotificationContextSchema | None = None
 
 
 class EditTranslationRequest(BaseModel):
     translated_content: str = Field(..., min_length=1)
+    translated_subject: str | None = None
     actor: str | None = None
     notes: str | None = None
 
@@ -140,6 +147,7 @@ class TranslationResponse(BaseModel):
     source_version: int
     target_language: str
     channel: str
+    translated_subject: str = ""
     translated_content: str
     model_name: str
     status: str
@@ -148,6 +156,9 @@ class TranslationResponse(BaseModel):
     validation_errors: list[ValidationIssueSchema]
     validation_warnings: list[ValidationIssueSchema]
     context_used: dict[str, Any] = Field(default_factory=dict)
+    tm_hit: bool = False
+    tm_similarity: float | None = None
+    tm_source_translation_id: int | None = None
     reviewed_by: str | None
     review_notes: str | None
     created_at: datetime
@@ -166,6 +177,8 @@ class RuntimeFetchResponse(BaseModel):
     target_language: str
     channel: str
     translation_id: int
+    translated_subject: str = ""
+    rendered_subject: str = ""
     translated_content: str
     rendered_content: str
 
@@ -183,15 +196,93 @@ class PreviewResponse(BaseModel):
     channel: str
     status: str
     is_stale: bool
+    english_subject: str = ""
+    tamil_subject: str = ""
+    rendered_english_subject: str = ""
+    rendered_tamil_subject: str = ""
     english_template: str
     tamil_template: str
     rendered_english: str
     rendered_tamil: str
     char_count: int
+    subject_char_count: int = 0
     sms_parts: int | None
+    subject_limit: int | None = None
+    body_limit: int | None = None
     validation_passed: bool
     validation_errors: list[ValidationIssueSchema]
     validation_warnings: list[ValidationIssueSchema]
+
+
+class TranslationMemorySearchRequest(BaseModel):
+    source_content: str = Field(..., min_length=1)
+    source_subject: str = ""
+    target_language: str = "ta"
+    category: str | None = None
+    channel: ChannelType | None = None
+    min_similarity: float = Field(default=0.6, ge=0.0, le=1.0)
+    limit: int = Field(default=5, ge=1, le=20)
+
+
+class TranslationMemoryMatchResponse(BaseModel):
+    source_translation_id: int
+    source_template_key: str
+    source_version: int
+    source_english: str
+    source_subject: str
+    translated_content: str
+    translated_subject: str
+    original_model_name: str
+    similarity: float
+    match_type: Literal["exact", "fuzzy"]
+    same_category: bool
+    same_channel: bool
+
+
+class ProjectCreateRequest(BaseModel):
+    project_key: str = Field(..., min_length=1, max_length=128)
+    name: str = Field(..., min_length=1, max_length=255)
+    description: str = ""
+
+
+class ProjectResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    project_key: str
+    name: str
+    description: str
+    owner_id: int | None = None
+    created_at: datetime
+
+
+class TranslationJobResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    template_id: int
+    translation_id: int | None = None
+    target_language: str
+    channel: str
+    status: str
+    model_name: str
+    error_message: str
+    latency_ms: float | None = None
+    created_at: datetime
+    completed_at: datetime | None = None
+
+
+class DashboardStatsResponse(BaseModel):
+    total_templates: int
+    total_translations: int
+    approved_translations: int
+    pending_review: int
+    rejected_translations: int
+    stale_translations: int
+    tm_hits: int
+    glossary_terms: int
+    jobs_total: int
+    jobs_completed: int
 
 
 class HealthResponse(BaseModel):

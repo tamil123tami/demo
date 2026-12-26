@@ -2,6 +2,7 @@
 
 from .api import (
     ApproveRejectRequest,
+    DashboardStatsResponse,
     EditTranslationRequest,
     GlossaryTermCreateRequest,
     GlossaryTermResponse,
@@ -10,6 +11,8 @@ from .api import (
     NotificationContextSchema,
     PreviewRequest,
     PreviewResponse,
+    ProjectCreateRequest,
+    ProjectResponse,
     RuntimeFetchRequest,
     RuntimeFetchResponse,
     TemplateCreateRequest,
@@ -17,12 +20,16 @@ from .api import (
     TemplateUpdateRequest,
     TemplateVersionResponse,
     TranslateRequest,
+    TranslationJobResponse,
+    TranslationMemoryMatchResponse,
+    TranslationMemorySearchRequest,
     TranslationResponse,
     ValidationIssueSchema,
 )
 
 __all__ = [
     "ApproveRejectRequest",
+    "DashboardStatsResponse",
     "EditTranslationRequest",
     "GlossaryTermCreateRequest",
     "GlossaryTermResponse",
@@ -31,6 +38,8 @@ __all__ = [
     "NotificationContextSchema",
     "PreviewRequest",
     "PreviewResponse",
+    "ProjectCreateRequest",
+    "ProjectResponse",
     "RuntimeFetchRequest",
     "RuntimeFetchResponse",
     "TemplateCreateRequest",
@@ -38,6 +47,9 @@ __all__ = [
     "TemplateUpdateRequest",
     "TemplateVersionResponse",
     "TranslateRequest",
+    "TranslationJobResponse",
+    "TranslationMemoryMatchResponse",
+    "TranslationMemorySearchRequest",
     "TranslationResponse",
     "ValidationIssueSchema",
 ]

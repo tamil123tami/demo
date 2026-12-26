@@ -46,6 +46,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_create = sub.add_parser("create", help="Create a new notification template")
     p_create.add_argument("--key", required=True, help="Unique template_key")
     p_create.add_argument("--name", required=True, help="Human-readable template name")
+    p_create.add_argument("--subject", default="", help="Optional Push title or Email subject")
     p_create.add_argument("--content", required=True, help="English source template")
     p_create.add_argument("--category", default="general")
     p_create.add_argument("--notification-type", default="general")
@@ -73,6 +74,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_tr.add_argument("--tone", default=None, choices=["neutral", "formal", "friendly"])
     p_tr.add_argument("--context-desc", default=None)
     p_tr.add_argument("--glossary", default=None, help="JSON object mapping term -> list of Tamil stems")
+    p_tr.add_argument("--no-tm", action="store_true", help="Bypass Translation Memory and force model inference")
+    p_tr.add_argument("--tm-threshold", type=float, default=0.85, help="Minimum TM fuzzy similarity (0.0-1.0)")
 
     # approve
     p_app = sub.add_parser("approve", help="Approve a translation by translation ID")
@@ -111,7 +114,39 @@ def build_parser() -> argparse.ArgumentParser:
     p_gl_del = gl_sub.add_parser("delete", help="Delete a glossary term by ID")
     p_gl_del.add_argument("term_id", type=int)
 
+    # sync (CI)
+    p_sync = sub.add_parser("sync", help="Sync templates from a JSON manifest file")
+    p_sync.add_argument("--file", required=True, help="Path to JSON template manifest")
+    p_sync.add_argument(
+        "--translate",
+        action="store_true",
+        help="Automatically translate newly created or updated templates",
+    )
+
+    # check (CI gate)
+    p_check = sub.add_parser(
+        "check",
+        help="CI check: exit non-zero if any template lacks an approved non-stale translation",
+    )
+    p_check.add_argument("--file", default=None, help="Optional JSON template manifest to check")
+    p_check.add_argument("--channel", default=None, choices=["sms", "push", "email"])
+
     return parser
+
+
+def _load_manifest_templates(file_path: str) -> list[dict[str, Any]]:
+    with open(file_path, "r", encoding="utf-8") as fh:
+        data = json.load(fh)
+    if isinstance(data, dict) and isinstance(data.get("templates"), list):
+        items = data["templates"]
+    elif isinstance(data, list):
+        items = data
+    else:
+        raise ValueError("Manifest must be a JSON list of templates or {'templates': [...]}.")
+    for item in items:
+        if not isinstance(item, dict) or not item.get("template_key") or not item.get("content"):
+            raise ValueError("Each manifest item must be an object with 'template_key' and 'content'.")
+    return items
 
 
 def run_cli(
@@ -146,6 +181,7 @@ def run_cli(
                 json={
                     "template_key": args.key,
                     "name": args.name,
+                    "subject": args.subject,
                     "content": args.content,
                     "category": args.category,
                     "notification_type": args.notification_type,
@@ -188,6 +224,8 @@ def run_cli(
                 "target_language": args.language,
                 "channel": args.channel,
                 "strategy": args.strategy,
+                "use_tm": not args.no_tm,
+                "tm_threshold": args.tm_threshold,
             }
             if ctx_payload:
                 req_body["context"] = ctx_payload
@@ -253,6 +291,135 @@ def run_cli(
             else:
                 print(f"Unknown glossary command: {args.glossary_command}", file=err)
                 return 2
+        elif args.command == "sync":
+            items = _load_manifest_templates(args.file)
+            summary: dict[str, list[str]] = {"created": [], "updated": [], "unchanged": [], "translated": []}
+            for item in items:
+                key = str(item["template_key"])
+                ident = quote(key, safe="")
+                get_r = http.get(f"/api/v1/templates/{ident}", headers=headers)
+                payload = {
+                    "template_key": key,
+                    "name": item.get("name", key),
+                    "subject": item.get("subject", ""),
+                    "content": item["content"],
+                    "category": item.get("category", "general"),
+                    "notification_type": item.get("notification_type", "general"),
+                    "tone": item.get("tone", "neutral"),
+                    "context_description": item.get("context_description", ""),
+                    "channel": item.get("channel", "sms"),
+                    "brand_names": item.get("brand_names", []),
+                    "sample_vars": item.get("sample_vars", {}),
+                }
+                needs_translate = False
+                if get_r.status_code == 404:
+                    cr = http.post("/api/v1/templates", headers=headers, json=payload)
+                    if cr.status_code >= 400:
+                        print(f"Error creating {key} ({cr.status_code}): {cr.text}", file=err)
+                        return 1
+                    summary["created"].append(key)
+                    needs_translate = True
+                elif get_r.status_code >= 400:
+                    print(f"Error fetching {key} ({get_r.status_code}): {get_r.text}", file=err)
+                    return 1
+                else:
+                    cur = get_r.json()
+                    changed = any(
+                        [
+                            cur.get("name") != payload["name"],
+                            (cur.get("subject") or "") != payload["subject"],
+                            cur.get("content") != payload["content"],
+                            cur.get("category") != payload["category"],
+                            cur.get("channel") != payload["channel"],
+                            cur.get("tone") != payload["tone"],
+                            cur.get("notification_type") != payload["notification_type"],
+                            cur.get("context_description", "") != payload["context_description"],
+                            cur.get("brand_names", []) != payload["brand_names"],
+                            cur.get("sample_vars", {}) != payload["sample_vars"],
+                        ]
+                    )
+                    if changed:
+                        upd_payload = {k: v for k, v in payload.items() if k != "template_key"}
+                        ur = http.put(f"/api/v1/templates/{ident}", headers=headers, json=upd_payload)
+                        if ur.status_code >= 400:
+                            print(f"Error updating {key} ({ur.status_code}): {ur.text}", file=err)
+                            return 1
+                        summary["updated"].append(key)
+                        needs_translate = ur.json().get("current_version", 0) > cur.get("current_version", 0)
+                    else:
+                        summary["unchanged"].append(key)
+
+                if args.translate and needs_translate:
+                    tr_r = http.post(f"/api/v1/templates/{ident}/translate", headers=headers, json={})
+                    if tr_r.status_code >= 400:
+                        print(f"Error translating {key} ({tr_r.status_code}): {tr_r.text}", file=err)
+                        return 1
+                    summary["translated"].append(key)
+
+            print(json.dumps(summary, ensure_ascii=False, indent=2), file=out)
+            return 0
+        elif args.command == "check":
+            keys_to_check: list[str]
+            if args.file:
+                keys_to_check = [str(item["template_key"]) for item in _load_manifest_templates(args.file)]
+            else:
+                list_r = http.get(
+                    "/api/v1/templates",
+                    headers=headers,
+                    params={"channel": args.channel} if args.channel else {},
+                )
+                if list_r.status_code >= 400:
+                    print(f"Error ({list_r.status_code}): {list_r.text}", file=err)
+                    return 1
+                keys_to_check = [t["template_key"] for t in list_r.json()]
+
+            passed_keys: list[str] = []
+            issues: list[dict[str, str]] = []
+            for key in keys_to_check:
+                ident = quote(key, safe="")
+                tpl_r = http.get(f"/api/v1/templates/{ident}", headers=headers)
+                if tpl_r.status_code == 404:
+                    issues.append({"template_key": key, "reason": "missing_on_server"})
+                    continue
+                if tpl_r.status_code >= 400:
+                    print(f"Error ({tpl_r.status_code}): {tpl_r.text}", file=err)
+                    return 1
+                tpl = tpl_r.json()
+                target_channel = args.channel or tpl.get("channel")
+                trs_r = http.get(
+                    f"/api/v1/templates/{ident}/translations",
+                    headers=headers,
+                    params={"include_stale": "true"},
+                )
+                if trs_r.status_code >= 400:
+                    print(f"Error ({trs_r.status_code}): {trs_r.text}", file=err)
+                    return 1
+                trs = trs_r.json()
+                has_ready = any(
+                    t.get("status") == "approved"
+                    and not t.get("is_stale")
+                    and t.get("validation_passed")
+                    and t.get("source_version") == tpl.get("current_version")
+                    and (target_channel is None or t.get("channel") == target_channel)
+                    for t in trs
+                )
+                if has_ready:
+                    passed_keys.append(key)
+                elif not trs:
+                    issues.append({"template_key": key, "reason": "untranslated"})
+                elif all(t.get("is_stale") for t in trs):
+                    issues.append({"template_key": key, "reason": "stale_only"})
+                else:
+                    issues.append({"template_key": key, "reason": "not_approved"})
+
+            report = {
+                "ok": len(issues) == 0,
+                "checked": len(keys_to_check),
+                "passed": passed_keys,
+                "issues": issues,
+            }
+            print(json.dumps(report, ensure_ascii=False, indent=2), file=out)
+            return 0 if not issues else 1
         else:
             print(f"Unknown command: {args.command}", file=err)
             return 2

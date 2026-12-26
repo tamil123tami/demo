@@ -9,6 +9,7 @@ from sqlalchemy import (
     JSON,
     Boolean,
     DateTime,
+    Float,
     ForeignKey,
     Integer,
     String,
@@ -24,12 +25,42 @@ def _utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
 
+class User(Base):
+    """Developer or reviewer account for multi-project ownership."""
+
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False, index=True)
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    role: Mapped[str] = mapped_column(String(32), nullable=False, default="developer")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
+
+
+class Project(Base):
+    """Application/product workspace grouping notification templates and glossary rules."""
+
+    __tablename__ = "projects"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    project_key: Mapped[str] = mapped_column(String(128), unique=True, nullable=False, index=True)
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    owner_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
+
+
 class Template(Base):
     """Notification template storing current metadata and pointer to latest English version."""
 
     __tablename__ = "templates"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    project_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("projects.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     template_key: Mapped[str] = mapped_column(String(128), unique=True, nullable=False, index=True)
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     category: Mapped[str] = mapped_column(String(64), nullable=False, default="general", index=True)
@@ -39,6 +70,7 @@ class Template(Base):
     channel: Mapped[str] = mapped_column(String(32), nullable=False, default="sms", index=True)
     source_language: Mapped[str] = mapped_column(String(16), nullable=False, default="en")
     current_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    subject: Mapped[str] = mapped_column(Text, nullable=False, default="")
     content: Mapped[str] = mapped_column(Text, nullable=False)
     content_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     brand_names: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
@@ -73,6 +105,7 @@ class TemplateVersion(Base):
         Integer, ForeignKey("templates.id", ondelete="CASCADE"), nullable=False, index=True
     )
     version_number: Mapped[int] = mapped_column(Integer, nullable=False)
+    subject: Mapped[str] = mapped_column(Text, nullable=False, default="")
     content: Mapped[str] = mapped_column(Text, nullable=False)
     content_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
@@ -92,6 +125,7 @@ class Translation(Base):
     source_version: Mapped[int] = mapped_column(Integer, nullable=False)
     target_language: Mapped[str] = mapped_column(String(16), nullable=False, default="ta", index=True)
     channel: Mapped[str] = mapped_column(String(32), nullable=False, default="sms")
+    translated_subject: Mapped[str] = mapped_column(Text, nullable=False, default="")
     translated_content: Mapped[str] = mapped_column(Text, nullable=False)
     model_name: Mapped[str] = mapped_column(String(255), nullable=False, default="manual")
     status: Mapped[str] = mapped_column(
@@ -102,6 +136,9 @@ class Translation(Base):
     validation_errors: Mapped[list[dict[str, Any]]] = mapped_column(JSON, nullable=False, default=list)
     validation_warnings: Mapped[list[dict[str, Any]]] = mapped_column(JSON, nullable=False, default=list)
     context_used: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
+    tm_hit: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    tm_similarity: Mapped[float | None] = mapped_column(Float, nullable=True)
+    tm_source_translation_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     reviewed_by: Mapped[str | None] = mapped_column(String(128), nullable=True)
     review_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
@@ -145,6 +182,9 @@ class GlossaryTerm(Base):
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    project_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("projects.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     source_term: Mapped[str] = mapped_column(String(128), nullable=False)
     source_term_lower: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
     category: Mapped[str] = mapped_column(String(64), nullable=False, default="global", index=True)
@@ -156,3 +196,25 @@ class GlossaryTerm(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=_utcnow, onupdate=_utcnow
     )
+
+
+class TranslationJob(Base):
+    """Tracked async or batch translation job."""
+
+    __tablename__ = "translation_jobs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    template_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("templates.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    translation_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("translations.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    target_language: Mapped[str] = mapped_column(String(16), nullable=False, default="ta")
+    channel: Mapped[str] = mapped_column(String(32), nullable=False, default="sms")
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="queued", index=True)
+    model_name: Mapped[str] = mapped_column(String(255), nullable=False, default="")
+    error_message: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    latency_ms: Mapped[float | None] = mapped_column(Float, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

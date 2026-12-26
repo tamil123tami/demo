@@ -66,6 +66,7 @@ def init_db(engine: Engine, *, seed_defaults: bool = True) -> None:
     inspector = inspect(engine)
     existing_tables = set(inspector.get_table_names())
     had_glossary_table = "glossary_terms" in existing_tables
+    had_projects_table = "projects" in existing_tables
 
     Base.metadata.create_all(bind=engine)
 
@@ -73,24 +74,43 @@ def init_db(engine: Engine, *, seed_defaults: bool = True) -> None:
         _ensure_column(engine, "templates", "notification_type", "VARCHAR(64) NOT NULL DEFAULT 'general'")
         _ensure_column(engine, "templates", "tone", "VARCHAR(32) NOT NULL DEFAULT 'neutral'")
         _ensure_column(engine, "templates", "context_description", "TEXT NOT NULL DEFAULT ''")
+        _ensure_column(engine, "templates", "subject", "TEXT NOT NULL DEFAULT ''")
+        _ensure_column(engine, "templates", "project_id", "INTEGER")
+    if "glossary_terms" in existing_tables:
+        _ensure_column(engine, "glossary_terms", "project_id", "INTEGER")
+    if "template_versions" in existing_tables:
+        _ensure_column(engine, "template_versions", "subject", "TEXT NOT NULL DEFAULT ''")
     if "translations" in existing_tables:
         json_default = "'{}'" if engine.dialect.name == "sqlite" else "'{}'::json"
         _ensure_column(engine, "translations", "context_used", f"JSON NOT NULL DEFAULT {json_default}")
+        _ensure_column(engine, "translations", "translated_subject", "TEXT NOT NULL DEFAULT ''")
+        _ensure_column(engine, "translations", "tm_hit", "BOOLEAN NOT NULL DEFAULT 0")
+        _ensure_column(engine, "translations", "tm_similarity", "FLOAT")
+        _ensure_column(engine, "translations", "tm_source_translation_id", "INTEGER")
 
-    if seed_defaults and not had_glossary_table:
+    if seed_defaults and (not had_glossary_table or not had_projects_table):
         session_factory = create_session_factory(engine)
         with session_factory() as session:
-            for rule in DEFAULT_GLOSSARY_RULES:
-                term_clean = rule.source_term.strip()
+            if not had_projects_table:
                 session.add(
-                    models.GlossaryTerm(
-                        source_term=term_clean,
-                        source_term_lower=term_clean.lower(),
-                        category="global",
-                        allowed_tamil_stems=list(rule.allowed_tamil_stems),
-                        preferred_tamil=rule.allowed_tamil_stems[0] if rule.allowed_tamil_stems else None,
-                        note=rule.note,
-                        is_active=True,
+                    models.Project(
+                        project_key="default",
+                        name="Default Workspace",
+                        description="Default TamilNotify localization workspace.",
                     )
                 )
+            if not had_glossary_table:
+                for rule in DEFAULT_GLOSSARY_RULES:
+                    term_clean = rule.source_term.strip()
+                    session.add(
+                        models.GlossaryTerm(
+                            source_term=term_clean,
+                            source_term_lower=term_clean.lower(),
+                            category="global",
+                            allowed_tamil_stems=list(rule.allowed_tamil_stems),
+                            preferred_tamil=rule.allowed_tamil_stems[0] if rule.allowed_tamil_stems else None,
+                            note=rule.note,
+                            is_active=True,
+                        )
+                    )
             session.commit()

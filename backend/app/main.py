@@ -8,6 +8,7 @@ from pathlib import Path
 
 from fastapi import Depends, FastAPI
 from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.api import router as api_router
 from app.core import require_api_key
@@ -16,6 +17,7 @@ from app.translation.base import TranslationProvider
 from app.translation.indictrans2 import IndicTrans2Provider
 
 _UI_HTML_PATH = Path(__file__).resolve().parent / "ui" / "index.html"
+_FRONTEND_DIST_DIR = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 
 
 def create_app(
@@ -55,6 +57,13 @@ def create_app(
     def serve_preview_ui() -> HTMLResponse:
         # Static HTML/JS shell only; user enters API key in browser, never embedded in code.
         return HTMLResponse(content=_UI_HTML_PATH.read_text(encoding="utf-8"))
+
+    if (_FRONTEND_DIST_DIR / "index.html").exists():
+        application.mount(
+            "/app",
+            StaticFiles(directory=str(_FRONTEND_DIST_DIR), html=True),
+            name="react_dashboard",
+        )
 
     application.include_router(api_router, dependencies=[Depends(require_api_key)])
     return application

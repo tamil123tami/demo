@@ -42,13 +42,6 @@ def db_session(tmp_path: Path):
     engine.dispose()
 
 
-@pytest.fixture(scope="module")
-def provider_1b() -> IndicTrans2Provider:
-    p = IndicTrans2Provider()
-    p.load()
-    return p
-
-
 def test_database_url_resolution_and_engine_config(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
