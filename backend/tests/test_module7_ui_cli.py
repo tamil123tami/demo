@@ -118,7 +118,7 @@ def test_cli_create_list_translate_approve_preview_and_fetch(
                 "--channel",
                 "sms",
                 "--brands",
-                "TamilPay",
+                "PayFlow",
             ]
         )
         assert code == 0, err

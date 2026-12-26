@@ -37,7 +37,7 @@ class BrandProtectedTranslation:
     placeholder_validation: PlaceholderValidationResult
 
 
-DEFAULT_BRAND_NAMES: tuple[str, ...] = ("TamilPay",)
+DEFAULT_BRAND_NAMES: tuple[str, ...] = ("PayFlow",)
 
 # Matches static alphanumeric codes such as `TXN99812`, `ORD-5520`, `REF_01`.
 # Requires at least one uppercase ASCII letter AND at least one digit, only uppercase/digits/`-`/`_`.
@@ -128,7 +128,7 @@ def translate_with_brand_protection(
     strategy: str = "opaque",
     protect_static_codes: bool = True,
 ) -> BrandProtectedTranslation:
-    """Mask `{var_name}` placeholders, brand names (like `TamilPay`), and static
+    """Mask `{var_name}` placeholders, brand names (like `PayFlow`), and static
     alphanumeric codes (like `TXN99812`) before translation, then restore all unchanged.
     """
     placeholder_engine = engine or PlaceholderEngine()

@@ -119,11 +119,11 @@ def test_urls_emails_numbers_currency_dates_and_line_breaks(
 ) -> None:
     src = (
         "Pay ₹2,500.00 by Dec 28.\n"
-        "Visit https://pay.tamilpay.in/inv?id=42 or email help@tamilpay.in."
+        "Visit https://pay.payflow.in/inv?id=42 or email help@payflow.in."
     )
     good_ta = (
         "டிசம்பர் 28க்குள் ₹2,500.00 செலுத்தவும்.\n"
-        "https://pay.tamilpay.in/inv?id=42 ஐப் பார்க்கவும் அல்லது help@tamilpay.in க்கு மின்னஞ்சல் செய்யவும்."
+        "https://pay.payflow.in/inv?id=42 ஐப் பார்க்கவும் அல்லது help@payflow.in க்கு மின்னஞ்சல் செய்யவும்."
     )
     good_rep = validator.validate(src, good_ta, channel="email")
     assert good_rep.passed is True
@@ -222,7 +222,7 @@ def test_static_code_extraction_ignores_words_and_plain_numbers() -> None:
     sample = (
         "Hello Arun from Chennai on Windows Pro. OTP 482910 expires in 10 minutes. "
         "Order #ORD-5520, Transaction TXN99812, Ref REF_2026. "
-        "See https://pay.example.com/TXN111 or help@tamilpay.in and {order_id}."
+        "See https://pay.example.com/TXN111 or help@payflow.in and {order_id}."
     )
     codes = extract_static_codes(sample)
     assert codes == ["ORD-5520", "TXN99812", "REF_2026"]
@@ -239,8 +239,8 @@ def test_static_code_altered_reports_error(validator: TranslationValidator) -> N
 def test_brand_name_altered_is_flagged_when_unmasked(
     validator: TranslationValidator,
 ) -> None:
-    src = "Welcome to TamilPay, {user_name}!"
-    unmasked_ta = "தமிழ் பே-க்கு வரவேற்கிறோம், {user_name}!"
+    src = "Welcome to PayFlow, {user_name}!"
+    unmasked_ta = "பேஃப்ளோ-க்கு வரவேற்கிறோம், {user_name}!"
     rep = validator.validate(src, unmasked_ta, brand_names=DEFAULT_BRAND_NAMES, channel="push")
     assert rep.passed is False
     assert any(e.code == "brand_name_altered" for e in rep.errors)
@@ -249,13 +249,13 @@ def test_brand_name_altered_is_flagged_when_unmasked(
 def test_1b_brand_and_static_code_masking_keeps_both_unchanged(
     provider_1b: IndicTrans2Provider, validator: TranslationValidator
 ) -> None:
-    src_brand = "Welcome to TamilPay, {user_name}! Your account is now verified and ready to use."
+    src_brand = "Welcome to PayFlow, {user_name}! Your account is now verified and ready to use."
     protected_brand = translate_with_brand_protection(
         src_brand, provider_1b, brand_names=DEFAULT_BRAND_NAMES
     )
-    assert "TamilPay" in protected_brand.translated_text
+    assert "PayFlow" in protected_brand.translated_text
     assert "{user_name}" in protected_brand.translated_text
-    assert "தமிழ் பே" not in protected_brand.translated_text
+    assert "பேஃப்ளோ" not in protected_brand.translated_text
     rep_brand = validator.validate(
         src_brand, protected_brand.translated_text, brand_names=DEFAULT_BRAND_NAMES, channel="push"
     )

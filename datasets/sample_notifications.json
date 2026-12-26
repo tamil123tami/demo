@@ -25,7 +25,7 @@
     "category": "authentication",
     "tone": "friendly",
     "text": "Welcome to {app_name}, {user_name}! Your account is now verified and ready to use.",
-    "sample_vars": { "app_name": "TamilPay", "user_name": "Priya" }
+    "sample_vars": { "app_name": "PayFlow", "user_name": "Priya" }
   },
   {
     "id": "ecom_order_placed",

@@ -134,8 +134,8 @@ def main() -> None:
 
     # Mixed entity templates (numbers, URLs, emails + {var_name})
     mixed_cases = [
-        "Hi {user_name}, pay ₹2,500.00 to {merchant} at https://pay.example.com/inv?id=42 or email support@tamilpay.in. Order #{order_id}.",
-        "Your OTP {otp} expires in 10 minutes. Visit http://auth.tamilpay.in or contact help@tamilpay.in for order #ORD-991.",
+        "Hi {user_name}, pay ₹2,500.00 to {merchant} at https://pay.example.com/inv?id=42 or email support@payflow.in. Order #{order_id}.",
+        "Your OTP {otp} expires in 10 minutes. Visit http://auth.payflow.in or contact help@payflow.in for order #ORD-991.",
     ]
     mixed_out = []
     for m_src in mixed_cases:

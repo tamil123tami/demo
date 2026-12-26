@@ -63,7 +63,7 @@ def test_mask_avoids_collision_with_existing_id_tags_and_entities(
 ) -> None:
     text = (
         "Existing <ID1> <ID905>, URL https://pay.example.com/inv?id=42, "
-        "email help@tamilpay.in, amount ₹1,499.00 for {user_name} order #{order_id}."
+        "email help@payflow.in, amount ₹1,499.00 for {user_name} order #{order_id}."
     )
     masked = engine.mask(text)
     assert masked.start_id > 905
@@ -182,14 +182,14 @@ def test_1b_mixed_template_with_urls_emails_numbers_and_vars_no_collision(
 ) -> None:
     src = (
         "Your OTP {otp} expires in 10 minutes. "
-        "Visit http://auth.tamilpay.in or contact help@tamilpay.in for order #{order_id}."
+        "Visit http://auth.payflow.in or contact help@payflow.in for order #{order_id}."
     )
     res = engine.translate_template(src, provider_1b, strategy="opaque", strict=True)
     assert res.valid is True
     assert "{otp}" in res.restored_text
     assert "{order_id}" in res.restored_text
-    assert "http://auth.tamilpay.in" in res.restored_text
-    assert "help@tamilpay.in" in res.restored_text
+    assert "http://auth.payflow.in" in res.restored_text
+    assert "help@payflow.in" in res.restored_text
     assert "10" in res.restored_text
 
 
@@ -198,7 +198,7 @@ def test_1b_mixed_template_with_currency_url_email_and_vars(
 ) -> None:
     src = (
         "Hi {user_name}, pay ₹1,499 to {merchant} at https://pay.example.com/inv?id=42 "
-        "or email support@tamilpay.in. Order #{order_id}."
+        "or email support@payflow.in. Order #{order_id}."
     )
     res = engine.translate_template(src, provider_1b, strategy="opaque", strict=True)
     assert res.valid is True
@@ -206,7 +206,7 @@ def test_1b_mixed_template_with_currency_url_email_and_vars(
     assert "{merchant}" in res.restored_text
     assert "{order_id}" in res.restored_text
     assert "https://pay.example.com/inv?id=42" in res.restored_text
-    assert "support@tamilpay.in" in res.restored_text
+    assert "support@payflow.in" in res.restored_text
     assert "1,499" in res.restored_text
 
 

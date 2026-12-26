@@ -70,10 +70,10 @@ def main() -> None:
         },
         {
             "id": "auth_welcome (1B unmasked brand)",
-            "source_en": "Welcome to TamilPay, Priya! Your account is now verified and ready to use.",
-            "tamil_ta": "தமிழ் பே-க்கு வரவேற்கிறேன், பிரியா! உங்கள் கணக்கு இப்போது சரிபார்க்கப்பட்டு பயன்படுத்த தயாராக உள்ளது.",
-            "brands": ("TamilPay",),
-            "known_bug": "Brand TamilPay transliterated + 1st-person 'வரவேற்கிறேன்'",
+            "source_en": "Welcome to PayFlow, Priya! Your account is now verified and ready to use.",
+            "tamil_ta": "பேஃப்ளோ-க்கு வரவேற்கிறேன், பிரியா! உங்கள் கணக்கு இப்போது சரிபார்க்கப்பட்டு பயன்படுத்த தயாராக உள்ளது.",
+            "brands": ("PayFlow",),
+            "known_bug": "Brand PayFlow transliterated + 1st-person 'வரவேற்கிறேன்'",
         },
         {
             "id": "fintech_payment_success (1B unmasked static ID)",
@@ -116,10 +116,10 @@ def main() -> None:
             "brands": (),
         },
         {
-            "id": "good_tamilpay_welcome",
-            "source_en": "Welcome to TamilPay, {user_name}! Your account is now verified.",
-            "tamil_ta": "TamilPay-க்கு வரவேற்கிறோம், {user_name}! உங்கள் கணக்கு இப்போது சரிபார்க்கப்பட்டது.",
-            "brands": ("TamilPay",),
+            "id": "good_payflow_welcome",
+            "source_en": "Welcome to PayFlow, {user_name}! Your account is now verified.",
+            "tamil_ta": "PayFlow-க்கு வரவேற்கிறோம், {user_name}! உங்கள் கணக்கு இப்போது சரிபார்க்கப்பட்டது.",
+            "brands": ("PayFlow",),
         },
     ]
 

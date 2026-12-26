@@ -241,17 +241,17 @@ def test_1b_end_to_end_template_lifecycle_in_sqlite(
     mgr = TemplateManager(db_session)
     tpl = mgr.create_template(
         template_key="welcome_order",
-        name="TamilPay Welcome Order",
-        content="Welcome to TamilPay, {user_name}! Order #{order_id} worth ₹{amount} shipped.",
+        name="PayFlow Welcome Order",
+        content="Welcome to PayFlow, {user_name}! Order #{order_id} worth ₹{amount} shipped.",
         category="ecommerce",
         channel="sms",
-        brand_names=["TamilPay"],
+        brand_names=["PayFlow"],
     )
 
     tr = mgr.translate_and_save(tpl.id, provider_1b, channel="sms")
     assert tr.status == "pending_review"
     assert tr.channel == "sms"
-    assert "TamilPay" in tr.translated_content
+    assert "PayFlow" in tr.translated_content
     assert "{user_name}" in tr.translated_content
     assert "{order_id}" in tr.translated_content
     assert "₹{amount}" in tr.translated_content
@@ -273,18 +273,18 @@ def test_brand_change_revalidates_and_returns_to_pending_review(db_session) -> N
     tpl = mgr.create_template(
         "brand_notice",
         "Brand Notice",
-        "Welcome to TamilPay, {user_name}!",
+        "Welcome to PayFlow, {user_name}!",
         category="authentication",
         channel="push",
         brand_names=[],
     )
-    tr = mgr.add_translation(tpl.id, "தமிழ் பே-க்கு வரவேற்கிறோம், {user_name}!")
+    tr = mgr.add_translation(tpl.id, "பேஃப்ளோ-க்கு வரவேற்கிறோம், {user_name}!")
     assert tr.validation_passed is True
     mgr.approve_translation(tr.id, actor="qa")
     assert tr.status == "approved"
 
-    # Adding TamilPay to brand_names reruns validation and forces pending_review
-    mgr.update_template(tpl.id, brand_names=["TamilPay"])
+    # Adding PayFlow to brand_names reruns validation and forces pending_review
+    mgr.update_template(tpl.id, brand_names=["PayFlow"])
     db_session.refresh(tr)
     assert tr.status == "pending_review"
     assert tr.validation_passed is False

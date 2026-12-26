@@ -155,11 +155,11 @@ def test_crud_search_edit_approve_reject_and_stale_lifecycle(api_setup) -> None:
         headers=headers,
         json={
             "template_key": "welcome_msg",
-            "name": "TamilPay Welcome",
-            "content": "Welcome to TamilPay, {user_name}!",
+            "name": "PayFlow Welcome",
+            "content": "Welcome to PayFlow, {user_name}!",
             "category": "authentication",
             "channel": "push",
-            "brand_names": ["TamilPay"],
+            "brand_names": ["PayFlow"],
         },
     )
     assert res1.status_code == 201
@@ -178,7 +178,7 @@ def test_crud_search_edit_approve_reject_and_stale_lifecycle(api_setup) -> None:
     assert res2.status_code == 201
 
     # Search & filter
-    search = client.get("/api/v1/templates?query=TamilPay&channel=push", headers=headers)
+    search = client.get("/api/v1/templates?query=PayFlow&channel=push", headers=headers)
     assert search.status_code == 200
     assert [t["template_key"] for t in search.json()] == ["welcome_msg"]
 
@@ -187,13 +187,13 @@ def test_crud_search_edit_approve_reject_and_stale_lifecycle(api_setup) -> None:
     assert tr_res.status_code == 201
     tr_id = tr_res.json()["id"]
     assert tr_res.json()["status"] == "pending_review"
-    assert "TamilPay" in tr_res.json()["translated_content"]
+    assert "PayFlow" in tr_res.json()["translated_content"]
 
     # Edit with missing variable -> validation fails & approve is blocked (422)
     bad_edit = client.put(
         f"/api/v1/translations/{tr_id}",
         headers=headers,
-        json={"translated_content": "TamilPay-க்கு வரவேற்கிறோம்!", "actor": "dev"},
+        json={"translated_content": "PayFlow-க்கு வரவேற்கிறோம்!", "actor": "dev"},
     )
     assert bad_edit.status_code == 200
     assert bad_edit.json()["validation_passed"] is False
@@ -203,7 +203,7 @@ def test_crud_search_edit_approve_reject_and_stale_lifecycle(api_setup) -> None:
     good_edit = client.put(
         f"/api/v1/translations/{tr_id}",
         headers=headers,
-        json={"translated_content": "TamilPay-க்கு வரவேற்கிறோம், {user_name}!", "actor": "dev"},
+        json={"translated_content": "PayFlow-க்கு வரவேற்கிறோம், {user_name}!", "actor": "dev"},
     )
     assert good_edit.status_code == 200
     assert good_edit.json()["validation_passed"] is True
@@ -220,7 +220,7 @@ def test_crud_search_edit_approve_reject_and_stale_lifecycle(api_setup) -> None:
     upd = client.put(
         "/api/v1/templates/welcome_msg",
         headers=headers,
-        json={"content": "Welcome to TamilPay, {user_name}! Ready to use."},
+        json={"content": "Welcome to PayFlow, {user_name}! Ready to use."},
     )
     assert upd.status_code == 200
     assert upd.json()["current_version"] == 2
@@ -317,34 +317,34 @@ def test_1b_real_end_to_end_api_request(
             "/api/v1/templates",
             headers=headers,
             json={
-                "template_key": "tamilpay_order_shipped",
-                "name": "TamilPay Order Shipped",
-                "content": "Welcome to TamilPay, {user_name}! Your order #{order_id} worth ₹{amount} has been shipped.",
+                "template_key": "payflow_order_shipped",
+                "name": "PayFlow Order Shipped",
+                "content": "Welcome to PayFlow, {user_name}! Your order #{order_id} worth ₹{amount} has been shipped.",
                 "category": "ecommerce",
                 "channel": "sms",
-                "brand_names": ["TamilPay"],
+                "brand_names": ["PayFlow"],
                 "sample_vars": {"user_name": "Arun", "order_id": "ORD-1024", "amount": "1,499"},
             },
         )
         assert create_res.status_code == 201
 
         # 2. Translate via real 1B model
-        tr_res = client.post("/api/v1/templates/tamilpay_order_shipped/translate", headers=headers)
+        tr_res = client.post("/api/v1/templates/payflow_order_shipped/translate", headers=headers)
         assert tr_res.status_code == 201
         tr_json = tr_res.json()
         assert tr_json["status"] == "pending_review"
-        assert "TamilPay" in tr_json["translated_content"]
+        assert "PayFlow" in tr_json["translated_content"]
         assert "₹{amount}" in tr_json["translated_content"]
 
         # 3. Preview with sample values
         prev_res = client.post(
-            "/api/v1/templates/tamilpay_order_shipped/preview",
+            "/api/v1/templates/payflow_order_shipped/preview",
             headers=headers,
             json={"sample_vars": {"user_name": "Arun", "order_id": "ORD-1024", "amount": "1,499"}},
         )
         assert prev_res.status_code == 200
         prev_json = prev_res.json()
-        assert "TamilPay" in prev_json["rendered_tamil"]
+        assert "PayFlow" in prev_json["rendered_tamil"]
         assert "Arun" in prev_json["rendered_tamil"]
         assert "ORD-1024" in prev_json["rendered_tamil"]
         assert "₹1,499" in prev_json["rendered_tamil"]
@@ -358,7 +358,7 @@ def test_1b_real_end_to_end_api_request(
         assert app_res.status_code == 200
 
         rt_res = client.post(
-            "/api/v1/templates/tamilpay_order_shipped/runtime",
+            "/api/v1/templates/payflow_order_shipped/runtime",
             headers=headers,
             json={"variables": {"user_name": "Arun", "order_id": "ORD-1024", "amount": "1,499"}},
         )

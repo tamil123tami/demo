@@ -51,8 +51,8 @@ def mask_typed(text: str, start_id: int = 901) -> tuple[str, dict[str, tuple[str
 def main() -> None:
     items = json.loads((ROOT / "datasets" / "sample_notifications.json").read_text(encoding="utf-8"))[:10]
     mixed = [
-        "Hi {user_name}, pay ₹2,500.00 to {merchant} at https://pay.example.com/inv?id=42 or email support@tamilpay.in. Order #{order_id}.",
-        "Your OTP {otp} expires in 10 minutes. Visit http://auth.tamilpay.in or contact help@tamilpay.in for order #ORD-991.",
+        "Hi {user_name}, pay ₹2,500.00 to {merchant} at https://pay.example.com/inv?id=42 or email support@payflow.in. Order #{order_id}.",
+        "Your OTP {otp} expires in 10 minutes. Visit http://auth.payflow.in or contact help@payflow.in for order #ORD-991.",
     ]
 
     p = IndicTrans2Provider()
