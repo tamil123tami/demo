@@ -1,0 +1,5393 @@
+[
+  {
+    "id": "ecom_001",
+    "dataset_version": "2.0.0",
+    "category": "ecommerce",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Hello {user_name}, your order #{order_id} has been confirmed.",
+    "reference_ta": "வணக்கம் {user_name}, உங்கள் ஆர்டர் #{order_id} உறுதிப்படுத்தப்பட்டது.",
+    "context": "Standard order placement confirmation for retail customer.",
+    "placeholders": [
+      "user_name",
+      "order_id"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "user_name": "Arun",
+      "order_id": "ORD-8841"
+    },
+    "difficulty_tags": [
+      "multiple_placeholders",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ecom_002",
+    "dataset_version": "2.0.0",
+    "category": "ecommerce",
+    "channel": "push",
+    "tone": "friendly",
+    "length_bucket": "medium",
+    "source_en": "Hi {user_name}, items in your cart are selling fast before stock runs out!",
+    "reference_ta": "வணக்கம் {user_name}, உங்கள் கார்ட்டில் உள்ள பொருட்களின் கையிருப்பு விரைவில் தீர்ந்துவிடும்!",
+    "context": "Abandoned cart urgency; 'stock' means retail inventory (கையிருப்பு).",
+    "placeholders": [
+      "user_name"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "user_name": "Arun"
+    },
+    "difficulty_tags": [
+      "ambiguous_term"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ecom_003",
+    "dataset_version": "2.0.0",
+    "category": "ecommerce",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "long",
+    "source_en": "Dear {user_name}, your order #{order_id} worth ₹{amount} has been placed on PayFlow Mall. Check status at https://mall.payflow.in/orders/{order_id}. Thank you for choosing PayFlow Mall, {user_name}.",
+    "reference_ta": "அன்புள்ள {user_name}, ₹{amount} மதிப்புள்ள உங்கள் ஆர்டர் #{order_id} PayFlow Mall-இல் பதிவு செய்யப்பட்டது. நிலையை https://mall.payflow.in/orders/{order_id} வழியாகப் பார்க்கவும். PayFlow Mall-ஐத் தேர்ந்தெடுத்ததற்கு நன்றி, {user_name}.",
+    "context": "Long ecommerce confirmation with repeated placeholders and brand.",
+    "placeholders": [
+      "user_name",
+      "order_id",
+      "amount",
+      "order_id",
+      "user_name"
+    ],
+    "brand_names": [
+      "PayFlow Mall"
+    ],
+    "sample_vars": {
+      "user_name": "Arun",
+      "order_id": "ORD-8841",
+      "amount": "1,499.00"
+    },
+    "difficulty_tags": [
+      "brand_name",
+      "currency",
+      "long",
+      "multiple_placeholders",
+      "repeated_placeholder",
+      "url"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ecom_004",
+    "dataset_version": "2.0.0",
+    "category": "ecommerce",
+    "channel": "sms",
+    "tone": "neutral",
+    "length_bucket": "short",
+    "source_en": "Order #{order_id} packed on {date}.",
+    "reference_ta": "{date} அன்று ஆர்டர் #{order_id} பேக் செய்யப்பட்டது.",
+    "context": "Neutral warehouse status update.",
+    "placeholders": [
+      "order_id",
+      "date"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "order_id": "ORD-8841",
+      "date": "Dec 30"
+    },
+    "difficulty_tags": [
+      "date_time",
+      "multiple_placeholders",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ecom_005",
+    "dataset_version": "2.0.0",
+    "category": "ecommerce",
+    "channel": "push",
+    "tone": "friendly",
+    "length_bucket": "short",
+    "source_en": "Great news {user_name}! Price dropped by ₹250.00 on {product_name}.",
+    "reference_ta": "நற்செய்தி {user_name}! {product_name} விலை ₹250.00 குறைந்துள்ளது.",
+    "context": "Wishlist price drop alert.",
+    "placeholders": [
+      "user_name",
+      "product_name"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "user_name": "Arun",
+      "product_name": "Wireless Earbuds"
+    },
+    "difficulty_tags": [
+      "currency",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ecom_006",
+    "dataset_version": "2.0.0",
+    "category": "ecommerce",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "medium",
+    "source_en": "Return request for order {{order_id}} approved. Refund of ₹{amount} initiates by {date}.",
+    "reference_ta": "ஆர்டர் {{order_id}}-க்கான திரும்பப் பெறும் கோரிக்கை ஏற்கப்பட்டது. ₹{amount} பணம் திரும்பப் பெறுதல் {date}-க்குள் தொடங்கும்.",
+    "context": "Return approval using mustache placeholder syntax.",
+    "placeholders": [
+      "order_id",
+      "amount",
+      "date"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "order_id": "ORD-8841",
+      "amount": "1,499.00",
+      "date": "Dec 30"
+    },
+    "difficulty_tags": [
+      "ambiguous_term",
+      "currency",
+      "date_time",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ecom_007",
+    "dataset_version": "2.0.0",
+    "category": "ecommerce",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Cash on delivery amount ₹2,500.00 due for order #{order_id}.",
+    "reference_ta": "ஆர்டர் #{order_id}-க்கு டெலிவரியின்போது ₹2,500.00 செலுத்த வேண்டும்.",
+    "context": "COD collection notice preserving decimal currency formatting.",
+    "placeholders": [
+      "order_id"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "order_id": "ORD-8841"
+    },
+    "difficulty_tags": [
+      "ambiguous_term",
+      "currency"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ecom_008",
+    "dataset_version": "2.0.0",
+    "category": "ecommerce",
+    "channel": "push",
+    "tone": "friendly",
+    "length_bucket": "short",
+    "source_en": "Wait no more! {item_name} is back in stock now.",
+    "reference_ta": "இனி காத்திருக்க வேண்டாம்! {item_name} மீண்டும் கையிருப்பில் உள்ளது.",
+    "context": "Back in stock alert; inventory meaning of stock.",
+    "placeholders": [
+      "item_name"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "item_name": "Cotton Kurta"
+    },
+    "difficulty_tags": [
+      "ambiguous_term",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ecom_009",
+    "dataset_version": "2.0.0",
+    "category": "ecommerce",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "medium",
+    "source_en": "Your invoice INV-2026-884 for order #{order_id} worth ₹1,00,000.50 is attached.",
+    "reference_ta": "ஆர்டர் #{order_id}-க்கான ₹1,00,000.50 மதிப்புள்ள ரசீது INV-2026-884 இணைக்கப்பட்டுள்ளது.",
+    "context": "B2B / high-value ecommerce invoice with Indian lakh comma formatting and code.",
+    "placeholders": [
+      "order_id"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "order_id": "ORD-8841"
+    },
+    "difficulty_tags": [
+      "currency",
+      "static_code"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ecom_010",
+    "dataset_version": "2.0.0",
+    "category": "ecommerce",
+    "channel": "sms",
+    "tone": "neutral",
+    "length_bucket": "short",
+    "source_en": "Coupon ${coupon} expires at 11:59 PM on {date}.",
+    "reference_ta": "கூப்பன் ${coupon} {date} இரவு 11:59 மணிக்கு காலாவதியாகும்.",
+    "context": "Promo expiry with ${var} syntax and clock time.",
+    "placeholders": [
+      "coupon",
+      "date"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "coupon": "SAVE20",
+      "date": "Dec 30"
+    },
+    "difficulty_tags": [
+      "date_time",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ecom_011",
+    "dataset_version": "2.0.0",
+    "category": "ecommerce",
+    "channel": "push",
+    "tone": "friendly",
+    "length_bucket": "medium",
+    "source_en": "Congrats {user_name}! You earned {points} loyalty coins on order #{order_id}.",
+    "reference_ta": "வாழ்த்துகள் {user_name}! ஆர்டர் #{order_id}-க்கு {points} வெகுமதி நாணயங்கள் பெற்றுள்ளீர்கள்.",
+    "context": "Loyalty reward update.",
+    "placeholders": [
+      "user_name",
+      "points",
+      "order_id"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "user_name": "Arun",
+      "points": "250",
+      "order_id": "ORD-8841"
+    },
+    "difficulty_tags": [
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ecom_012",
+    "dataset_version": "2.0.0",
+    "category": "ecommerce",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "medium",
+    "source_en": "Replacement order #{new_order} replaces #{old_order}. Track #{new_order} online.",
+    "reference_ta": "#{old_order}-க்கு மாற்றாக புதிய ஆர்டர் #{new_order} உருவாக்கப்பட்டது. #{new_order}-ஐ ஆன்லைனில் கண்காணிக்கவும்.",
+    "context": "Replacement notice containing repeated placeholder #{new_order}.",
+    "placeholders": [
+      "new_order",
+      "old_order",
+      "new_order"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "new_order": "ORD-9012",
+      "old_order": "ORD-8800"
+    },
+    "difficulty_tags": [
+      "multiple_placeholders",
+      "repeated_placeholder"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ecom_013",
+    "dataset_version": "2.0.0",
+    "category": "ecommerce",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Order #%(order_id)s cancelled as requested by {user_name}.",
+    "reference_ta": "{user_name} கோரிக்கையின்படி ஆர்டர் #%(order_id)s ரத்து செய்யப்பட்டது.",
+    "context": "Mixed printf and brace placeholders for cancellation.",
+    "placeholders": [
+      "order_id",
+      "user_name"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "order_id": "ORD-8841",
+      "user_name": "Arun"
+    },
+    "difficulty_tags": [
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ecom_014",
+    "dataset_version": "2.0.0",
+    "category": "ecommerce",
+    "channel": "push",
+    "tone": "neutral",
+    "length_bucket": "short",
+    "source_en": "Your review for {product_name} was published.",
+    "reference_ta": "{product_name} குறித்த உங்கள் மதிப்புரை வெளியிடப்பட்டது.",
+    "context": "Neutral review confirmation.",
+    "placeholders": [
+      "product_name"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "product_name": "Wireless Earbuds"
+    },
+    "difficulty_tags": [
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ecom_015",
+    "dataset_version": "2.0.0",
+    "category": "ecommerce",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "medium",
+    "source_en": "Warranty claim WRN-4410 opened for {product_name}. Support contact: support@payflow.in.",
+    "reference_ta": "{product_name} பொருளுக்கான உத்தரவாதக் கோரிக்கை WRN-4410 பதிவு செய்யப்பட்டது. உதவிக்கு support@payflow.in முகவரியைத் தொடர்பு கொள்ளவும்.",
+    "context": "Warranty claim with static code and email.",
+    "placeholders": [
+      "product_name"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "product_name": "Wireless Earbuds"
+    },
+    "difficulty_tags": [
+      "email",
+      "static_code"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ecom_016",
+    "dataset_version": "2.0.0",
+    "category": "ecommerce",
+    "channel": "sms",
+    "tone": "friendly",
+    "length_bucket": "short",
+    "source_en": "Tap https://payflow.in/rate to rate {product_name} today!",
+    "reference_ta": "{product_name}-ஐ இன்று மதிப்பிட https://payflow.in/rate இணைப்பைத் தட்டவும்!",
+    "context": "Feedback request URL.",
+    "placeholders": [
+      "product_name"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "product_name": "Wireless Earbuds"
+    },
+    "difficulty_tags": [
+      "url"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ecom_017",
+    "dataset_version": "2.0.0",
+    "category": "ecommerce",
+    "channel": "push",
+    "tone": "formal",
+    "length_bucket": "medium",
+    "source_en": "Seller {seller_name} approved partial refund of ₹{refund_amt} for order #{order_id}.",
+    "reference_ta": "ஆர்டர் #{order_id}-க்கு விற்பனையாளர் {seller_name} ₹{refund_amt} பகுதி பணம் திரும்பப் பெறுதலை அங்கீகரித்தார்.",
+    "context": "Partial refund approval with 'refund' glossary term.",
+    "placeholders": [
+      "seller_name",
+      "refund_amt",
+      "order_id"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "seller_name": "Vani Stores",
+      "refund_amt": "450.00",
+      "order_id": "ORD-8841"
+    },
+    "difficulty_tags": [
+      "ambiguous_term",
+      "currency",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ecom_018",
+    "dataset_version": "2.0.0",
+    "category": "ecommerce",
+    "channel": "email",
+    "tone": "friendly",
+    "length_bucket": "long",
+    "source_en": "Hi {user_name}, your PayFlow Mall Prime membership saves ₹{savings} this month! Visit https://mall.payflow.in/prime before {date} to claim extra benefits for {user_name}.",
+    "reference_ta": "வணக்கம் {user_name}, உங்கள் PayFlow Mall Prime உறுப்பினர் தகுதி இந்த மாதம் ₹{savings} சேமிக்கிறது! {user_name} கூடுதல் சலுகைகளைப் பெற {date}-க்குள் https://mall.payflow.in/prime பக்கத்தைப் பார்க்கவும்.",
+    "context": "Long loyalty promotion with brand, URL, currency, date, and repeated user_name.",
+    "placeholders": [
+      "user_name",
+      "savings",
+      "date",
+      "user_name"
+    ],
+    "brand_names": [
+      "PayFlow Mall"
+    ],
+    "sample_vars": {
+      "user_name": "Arun",
+      "savings": "600",
+      "date": "Dec 30"
+    },
+    "difficulty_tags": [
+      "brand_name",
+      "currency",
+      "date_time",
+      "long",
+      "multiple_placeholders",
+      "repeated_placeholder",
+      "url"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ecom_019",
+    "dataset_version": "2.0.0",
+    "category": "ecommerce",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Pre-order charge of $49.99 applied for {product_name}.",
+    "reference_ta": "{product_name} முன்பதிவுக்காக $49.99 கட்டணம் வசூலிக்கப்பட்டது.",
+    "context": "Foreign currency USD charge notice ('charge' = payment fee).",
+    "placeholders": [
+      "product_name"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "product_name": "Wireless Earbuds"
+    },
+    "difficulty_tags": [
+      "ambiguous_term",
+      "currency"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ecom_020",
+    "dataset_version": "2.0.0",
+    "category": "ecommerce",
+    "channel": "push",
+    "tone": "neutral",
+    "length_bucket": "short",
+    "source_en": "Only {qty} left for {product_name}.",
+    "reference_ta": "{product_name} இன்னும் {qty} மட்டுமே கையிருப்பில் உள்ளன.",
+    "context": "Low stock badge push notification.",
+    "placeholders": [
+      "qty",
+      "product_name"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "qty": "3",
+      "product_name": "Wireless Earbuds"
+    },
+    "difficulty_tags": [
+      "multiple_placeholders",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ecom_021",
+    "dataset_version": "2.0.0",
+    "category": "ecommerce",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Your gift card GC-8832 worth ₹{amount} was sent to {recipient_email}.",
+    "reference_ta": "₹{amount} மதிப்புள்ள உங்கள் பரிசு அட்டை GC-8832 {recipient_email} முகவரிக்கு அனுப்பப்பட்டது.",
+    "context": "Gift card dispatch with static code and email placeholder.",
+    "placeholders": [
+      "amount",
+      "recipient_email"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "amount": "1,499.00",
+      "recipient_email": "friend@example.com"
+    },
+    "difficulty_tags": [
+      "currency",
+      "multiple_placeholders",
+      "static_code"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ecom_022",
+    "dataset_version": "2.0.0",
+    "category": "ecommerce",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Order #{order_id} awaits pickup until {time} on {date}.",
+    "reference_ta": "ஆர்டர் #{order_id} {date} அன்று {time} வரை பெற்றுக்கொள்ளக் காத்திருக்கிறது.",
+    "context": "Store pickup window.",
+    "placeholders": [
+      "order_id",
+      "time",
+      "date"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "order_id": "ORD-8841",
+      "time": "10:30 AM",
+      "date": "Dec 30"
+    },
+    "difficulty_tags": [
+      "date_time",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ecom_023",
+    "dataset_version": "2.0.0",
+    "category": "ecommerce",
+    "channel": "push",
+    "tone": "friendly",
+    "length_bucket": "short",
+    "source_en": "Happy shopping {user_name}! Save 20% using {promo_code}.",
+    "reference_ta": "மகிழ்ச்சியான ஷாப்பிங் {user_name}! {promo_code} பயன்படுத்தி 20% சேமியுங்கள்.",
+    "context": "Discount banner with percentage.",
+    "placeholders": [
+      "user_name",
+      "promo_code"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "user_name": "Arun",
+      "promo_code": "FESTIVE20"
+    },
+    "difficulty_tags": [
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ecom_024",
+    "dataset_version": "2.0.0",
+    "category": "ecommerce",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "long",
+    "source_en": "Dear {user_name}, vendor {vendor} cancelled item {item_name} due to zero stock. Full refund of ₹{amount} will reach your account in {days} days.",
+    "reference_ta": "அன்புள்ள {user_name}, கையிருப்பு இல்லாததால் விற்பனையாளர் {vendor} {item_name} பொருளை ரத்து செய்தார். ₹{amount} முழு பணம் திரும்பப் பெறுதல் {days} நாட்களில் உங்கள் கணக்கிற்கு வரும்.",
+    "context": "Long out-of-stock cancellation with refund and inventory stock.",
+    "placeholders": [
+      "user_name",
+      "vendor",
+      "item_name",
+      "amount",
+      "days"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "user_name": "Arun",
+      "vendor": "Kaveri Mart",
+      "item_name": "Cotton Kurta",
+      "amount": "1,499.00",
+      "days": "5"
+    },
+    "difficulty_tags": [
+      "ambiguous_term",
+      "currency",
+      "long",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ecom_025",
+    "dataset_version": "2.0.0",
+    "category": "ecommerce",
+    "channel": "sms",
+    "tone": "neutral",
+    "length_bucket": "short",
+    "source_en": "Subscription order #{sub_id} renews on {date}.",
+    "reference_ta": "சந்தா ஆர்டர் #{sub_id} {date} அன்று புதுப்பிக்கப்படும்.",
+    "context": "Subscribe-and-save renewal notice.",
+    "placeholders": [
+      "sub_id",
+      "date"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "sub_id": "SUB-304",
+      "date": "Dec 30"
+    },
+    "difficulty_tags": [
+      "date_time",
+      "multiple_placeholders",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "bank_001",
+    "dataset_version": "2.0.0",
+    "category": "banking_payments",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "PayFlow: ₹{amount} paid to {merchant}. Ref: TXN99812.",
+    "reference_ta": "PayFlow: {merchant}-க்கு ₹{amount} செலுத்தப்பட்டது. எண்: TXN99812.",
+    "context": "Short payment debit to merchant; 'to' direction must not flip to 'from'.",
+    "placeholders": [
+      "amount",
+      "merchant"
+    ],
+    "brand_names": [
+      "PayFlow"
+    ],
+    "sample_vars": {
+      "amount": "1,499.00",
+      "merchant": "Chennai Metro"
+    },
+    "difficulty_tags": [
+      "brand_name",
+      "currency",
+      "multiple_placeholders",
+      "short",
+      "static_code"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "bank_002",
+    "dataset_version": "2.0.0",
+    "category": "banking_payments",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "₹{amount} received from {sender} via UPI into account ending {last4}.",
+    "reference_ta": "{sender}-இடமிருந்து UPI வழியாக {last4} எண்ணில் முடியும் கணக்கில் ₹{amount} வரவு வைக்கப்பட்டது.",
+    "context": "Credit direction ('from') contrasted with payment 'to'.",
+    "placeholders": [
+      "amount",
+      "sender",
+      "last4"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "amount": "1,499.00",
+      "sender": "Bala",
+      "last4": "4321"
+    },
+    "difficulty_tags": [
+      "currency",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "bank_003",
+    "dataset_version": "2.0.0",
+    "category": "banking_payments",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "long",
+    "source_en": "Dear {customer_name}, your electricity bill of ₹1,840.00 must be paid by Dec 30 at https://payflow.in/bills to avoid a ₹150.00 late charge.",
+    "reference_ta": "அன்புள்ள {customer_name}, ₹150.00 தாமதக் கட்டணத்தைத் தவிர்க்க ₹1,840.00 மின் கட்டணத்தை டிசம்பர் 30-க்குள் https://payflow.in/bills வழியாகச் செலுத்த வேண்டும்.",
+    "context": "Long bill-due warning ('must be paid by', NOT 'about to be paid'; 'charge' = late fee).",
+    "placeholders": [
+      "customer_name"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "customer_name": "Karthik"
+    },
+    "difficulty_tags": [
+      "ambiguous_term",
+      "currency",
+      "date_time",
+      "long",
+      "url"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "bank_004",
+    "dataset_version": "2.0.0",
+    "category": "banking_payments",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Payment of ₹{amount} failed. Balance unchanged.",
+    "reference_ta": "₹{amount} கட்டணம் தோல்வியடைந்தது. கணக்கு இருப்பில் மாற்றமில்லை.",
+    "context": "Non-blaming failed payment notice (avoids user-blaming wording).",
+    "placeholders": [
+      "amount"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "amount": "1,499.00"
+    },
+    "difficulty_tags": [
+      "currency",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "bank_005",
+    "dataset_version": "2.0.0",
+    "category": "banking_payments",
+    "channel": "push",
+    "tone": "neutral",
+    "length_bucket": "short",
+    "source_en": "Wallet balance: ₹{{balance}}.",
+    "reference_ta": "வாலட் இருப்பு: ₹{{balance}}.",
+    "context": "Short balance widget.",
+    "placeholders": [
+      "balance"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "balance": "12,450"
+    },
+    "difficulty_tags": [
+      "currency",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "bank_006",
+    "dataset_version": "2.0.0",
+    "category": "banking_payments",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Salary ₹1,00,000.50 credited on {date}.",
+    "reference_ta": "{date} அன்று ₹1,00,000.50 சம்பளம் வரவு வைக்கப்பட்டது.",
+    "context": "Indian lakh comma format preservation.",
+    "placeholders": [
+      "date"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "date": "Dec 30"
+    },
+    "difficulty_tags": [
+      "currency",
+      "date_time",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "bank_007",
+    "dataset_version": "2.0.0",
+    "category": "banking_payments",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "long",
+    "source_en": "Refund of ₹{amount} for transaction ${txn_id} has been credited to account ending {last4}. Contact help@payflow.in for queries about ${txn_id}.",
+    "reference_ta": "பரிவர்த்தனை ${txn_id}-க்கான ₹{amount} பணம் திரும்பப் பெறுதல் {last4} கணக்கில் வரவு வைக்கப்பட்டது. ${txn_id} குறித்த சந்தேகங்களுக்கு help@payflow.in முகவரியைத் தொடர்பு கொள்ளவும்.",
+    "context": "Refund credit with repeated ${txn_id}, email, and glossary term 'refund'.",
+    "placeholders": [
+      "amount",
+      "txn_id",
+      "last4",
+      "txn_id"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "amount": "1,499.00",
+      "txn_id": "TXN7721",
+      "last4": "4321"
+    },
+    "difficulty_tags": [
+      "ambiguous_term",
+      "currency",
+      "email",
+      "long",
+      "multiple_placeholders",
+      "repeated_placeholder"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "bank_008",
+    "dataset_version": "2.0.0",
+    "category": "banking_payments",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Cheque #CHQ44210 for ₹2,500.00 cleared on {date}.",
+    "reference_ta": "₹2,500.00 மதிப்புள்ள காசோலை #CHQ44210 {date} அன்று தீர்வு செய்யப்பட்டது.",
+    "context": "Cheque clearance with alphanumeric code and decimal.",
+    "placeholders": [
+      "date"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "date": "Dec 30"
+    },
+    "difficulty_tags": [
+      "currency",
+      "date_time",
+      "static_code"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "bank_009",
+    "dataset_version": "2.0.0",
+    "category": "banking_payments",
+    "channel": "push",
+    "tone": "friendly",
+    "length_bucket": "short",
+    "source_en": "Yay {user_name}! You earned ₹{cashback} PayFlow cashback today.",
+    "reference_ta": "சபாஷ் {user_name}! இன்று PayFlow மூலம் ₹{cashback} கேஷ்பேக் பெற்றுள்ளீர்கள்.",
+    "context": "Friendly cashback push notification.",
+    "placeholders": [
+      "user_name",
+      "cashback"
+    ],
+    "brand_names": [
+      "PayFlow"
+    ],
+    "sample_vars": {
+      "user_name": "Arun",
+      "cashback": "125"
+    },
+    "difficulty_tags": [
+      "brand_name",
+      "currency",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "bank_010",
+    "dataset_version": "2.0.0",
+    "category": "banking_payments",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Alert: Account {last4} balance dropped below ₹{threshold}.",
+    "reference_ta": "எச்சரிக்கை: கணக்கு {last4} இருப்பு ₹{threshold}-க்கும் கீழ் குறைந்துள்ளது.",
+    "context": "Low balance alert ('account' = financial account).",
+    "placeholders": [
+      "last4",
+      "threshold"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "last4": "4321",
+      "threshold": "1,000"
+    },
+    "difficulty_tags": [
+      "ambiguous_term",
+      "currency",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "bank_011",
+    "dataset_version": "2.0.0",
+    "category": "banking_payments",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "medium",
+    "source_en": "PayFlow monthly statement for {month} ready at https://bank.payflow.in/stmt.",
+    "reference_ta": "{month} மாதத்திற்கான PayFlow கணக்கு அறிக்கை https://bank.payflow.in/stmt முகவரியில் தயாராக உள்ளது.",
+    "context": "Statement availability notification.",
+    "placeholders": [
+      "month"
+    ],
+    "brand_names": [
+      "PayFlow"
+    ],
+    "sample_vars": {
+      "month": "December"
+    },
+    "difficulty_tags": [
+      "brand_name",
+      "url"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "bank_012",
+    "dataset_version": "2.0.0",
+    "category": "banking_payments",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "medium",
+    "source_en": "Card ending {last4} charged ₹{amount} at {merchant} on {date} at {time}.",
+    "reference_ta": "{date} அன்று {time} மணிக்கு {merchant}-இல் {last4} அட்டையிலிருந்து ₹{amount} வசூலிக்கப்பட்டது.",
+    "context": "POS card charge with time/date and multiple variables.",
+    "placeholders": [
+      "last4",
+      "amount",
+      "merchant",
+      "date",
+      "time"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "last4": "4321",
+      "amount": "1,499.00",
+      "merchant": "Chennai Metro",
+      "date": "Dec 30",
+      "time": "10:30 AM"
+    },
+    "difficulty_tags": [
+      "currency",
+      "date_time",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "bank_013",
+    "dataset_version": "2.0.0",
+    "category": "banking_payments",
+    "channel": "push",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Standing instruction MN-9012 executed for ₹{amount}.",
+    "reference_ta": "₹{amount}-க்கான நிலையான கட்டண ஆணை MN-9012 செயல்படுத்தப்பட்டது.",
+    "context": "Auto-debit mandate alert.",
+    "placeholders": [
+      "amount"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "amount": "1,499.00"
+    },
+    "difficulty_tags": [
+      "currency",
+      "static_code"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "bank_014",
+    "dataset_version": "2.0.0",
+    "category": "banking_payments",
+    "channel": "sms",
+    "tone": "neutral",
+    "length_bucket": "short",
+    "source_en": "FX rate locked: $1 = ₹84.50 until {time}.",
+    "reference_ta": "மாற்று விகிதம்: {time} வரை $1 = ₹84.50.",
+    "context": "Multi-currency FX alert.",
+    "placeholders": [
+      "time"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "time": "10:30 AM"
+    },
+    "difficulty_tags": [
+      "currency",
+      "date_time",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "bank_015",
+    "dataset_version": "2.0.0",
+    "category": "banking_payments",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "long",
+    "source_en": "Loan EMI #{emi_no} of ₹{amount} is overdue since {due_date}. Please pay ₹{amount} immediately via PayFlow to prevent credit bureau reporting.",
+    "reference_ta": "₹{amount} மதிப்புள்ள கடன் தவணை #{emi_no} {due_date} முதல் நிலுவையில் உள்ளது. கடன் மதிப்பீட்டுப் பதிவைத் தவிர்க்க PayFlow வழியாக ₹{amount}-ஐ உடனே செலுத்தவும்.",
+    "context": "Long overdue EMI with repeated ₹{amount} and PayFlow brand.",
+    "placeholders": [
+      "emi_no",
+      "amount",
+      "due_date",
+      "amount"
+    ],
+    "brand_names": [
+      "PayFlow"
+    ],
+    "sample_vars": {
+      "emi_no": "14",
+      "amount": "1,499.00",
+      "due_date": "Jan 5"
+    },
+    "difficulty_tags": [
+      "brand_name",
+      "currency",
+      "date_time",
+      "long",
+      "multiple_placeholders",
+      "repeated_placeholder"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "bank_016",
+    "dataset_version": "2.0.0",
+    "category": "banking_payments",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "ATM withdrawal of ₹{amount} completed at {location}.",
+    "reference_ta": "{location} ஏடிஎம்மில் ₹{amount} பணம் எடுக்கப்பட்டது.",
+    "context": "ATM cash withdrawal alert.",
+    "placeholders": [
+      "amount",
+      "location"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "amount": "1,499.00",
+      "location": "Chennai"
+    },
+    "difficulty_tags": [
+      "currency",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "bank_017",
+    "dataset_version": "2.0.0",
+    "category": "banking_payments",
+    "channel": "push",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "KYC verification pending for account %(acct_no)s.",
+    "reference_ta": "கணக்கு %(acct_no)s-க்கான KYC சரிபார்ப்பு நிலுவையில் உள்ளது.",
+    "context": "KYC reminder with printf placeholder.",
+    "placeholders": [
+      "acct_no"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "acct_no": "XXXX4321"
+    },
+    "difficulty_tags": [
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "bank_018",
+    "dataset_version": "2.0.0",
+    "category": "banking_payments",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "medium",
+    "source_en": "Beneficiary {payee_name} added at {time}. Transfers start after 30 minutes.",
+    "reference_ta": "பயனாளர் {payee_name} {time} மணிக்கு சேர்க்கப்பட்டார். 30 நிமிடங்களுக்குப் பிறகு பணப் பரிமாற்றம் தொடங்கலாம்.",
+    "context": "NEFT/IMPS beneficiary cooling notice.",
+    "placeholders": [
+      "payee_name",
+      "time"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "payee_name": "Murugan",
+      "time": "10:30 AM"
+    },
+    "difficulty_tags": [
+      "date_time",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "bank_019",
+    "dataset_version": "2.0.0",
+    "category": "banking_payments",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "medium",
+    "source_en": "Dispute case #{case_id} opened for charge of ₹{amount} on card {last4}.",
+    "reference_ta": "அட்டை {last4}-இல் வசூலிக்கப்பட்ட ₹{amount} கட்டணத்திற்கான புகார் #{case_id} பதிவு செய்யப்பட்டது.",
+    "context": "Chargeback dispute with multiple variables.",
+    "placeholders": [
+      "case_id",
+      "amount",
+      "last4"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "case_id": "CS-902",
+      "amount": "1,499.00",
+      "last4": "4321"
+    },
+    "difficulty_tags": [
+      "ambiguous_term",
+      "currency",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "bank_020",
+    "dataset_version": "2.0.0",
+    "category": "banking_payments",
+    "channel": "sms",
+    "tone": "neutral",
+    "length_bucket": "short",
+    "source_en": "Fixed deposit FD7710 matured with ₹{amount}.",
+    "reference_ta": "நிலை வைப்பு FD7710 ₹{amount} முதிர்வுத் தொகையுடன் நிறைவடைந்தது.",
+    "context": "Term deposit maturity alert.",
+    "placeholders": [
+      "amount"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "amount": "1,499.00"
+    },
+    "difficulty_tags": [
+      "currency",
+      "static_code"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "bank_021",
+    "dataset_version": "2.0.0",
+    "category": "banking_payments",
+    "channel": "push",
+    "tone": "friendly",
+    "length_bucket": "short",
+    "source_en": "Split bill request: {friend_name} asks ₹{amount} for dinner.",
+    "reference_ta": "செலவு பகிர்வு: இரவு உணவுக்கு {friend_name} ₹{amount} கோருகிறார்.",
+    "context": "P2P split bill notification.",
+    "placeholders": [
+      "friend_name",
+      "amount"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "friend_name": "Neha",
+      "amount": "1,499.00"
+    },
+    "difficulty_tags": [
+      "currency",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "bank_022",
+    "dataset_version": "2.0.0",
+    "category": "banking_payments",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Tax deduction TDS of ₹{tds} recorded for Q3 FY26.",
+    "reference_ta": "Q3 FY26-க்கான ₹{tds} TDS வரிப் பிடித்தம் பதிவு செய்யப்பட்டது.",
+    "context": "Tax TDS notification keeping codes unchanged.",
+    "placeholders": [
+      "tds"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "tds": "350"
+    },
+    "difficulty_tags": [
+      "currency",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "bank_023",
+    "dataset_version": "2.0.0",
+    "category": "banking_payments",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "medium",
+    "source_en": "International card limit set to ₹{intl_limit} and domestic limit to ₹{dom_limit}. Adjust both limits anytime in PayFlow app.",
+    "reference_ta": "சர்வதேச அட்டை வரம்பு ₹{intl_limit} ஆகவும் உள்நாட்டு வரம்பு ₹{dom_limit} ஆகவும் அமைக்கப்பட்டுள்ளது. இரு வரம்புகளையும் PayFlow செயலியில் எப்போது வேண்டுமானாலும் மாற்றலாம்.",
+    "context": "Card limit update with two distinct limits and brand.",
+    "placeholders": [
+      "intl_limit",
+      "dom_limit"
+    ],
+    "brand_names": [
+      "PayFlow"
+    ],
+    "sample_vars": {
+      "intl_limit": "50,000",
+      "dom_limit": "2,00,000"
+    },
+    "difficulty_tags": [
+      "brand_name",
+      "currency",
+      "long",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "bank_024",
+    "dataset_version": "2.0.0",
+    "category": "banking_payments",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Stock dividend of ₹{amount} from {company} credited to your bank.",
+    "reference_ta": "{company} நிறுவனத்தின் ₹{amount} பங்கு ஈவுத்தொகை உங்கள் வங்கியில் வரவு வைக்கப்பட்டது.",
+    "context": "Financial equity sense of 'stock' (பங்கு, NOT கையிருப்பு!).",
+    "placeholders": [
+      "amount",
+      "company"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "amount": "1,499.00",
+      "company": "TCS"
+    },
+    "difficulty_tags": [
+      "ambiguous_term",
+      "currency",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "bank_025",
+    "dataset_version": "2.0.0",
+    "category": "banking_payments",
+    "channel": "push",
+    "tone": "neutral",
+    "length_bucket": "short",
+    "source_en": "AutoPay mandate {mandate_id} paused by you.",
+    "reference_ta": "தானியங்கி கட்டண ஆணை {mandate_id} உங்களால் தற்காலிகமாக நிறுத்தப்பட்டது.",
+    "context": "Opposite-polarity pair guard: paused vs enabled.",
+    "placeholders": [
+      "mandate_id"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "mandate_id": "MND-821"
+    },
+    "difficulty_tags": [
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "auth_001",
+    "dataset_version": "2.0.0",
+    "category": "authentication_security",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Your PayFlow OTP is {otp}. Valid for 10 minutes.",
+    "reference_ta": "உங்கள் PayFlow OTP {otp}. 10 நிமிடங்களுக்குச் செல்லுபடியாகும்.",
+    "context": "Short OTP alert preserving brand.",
+    "placeholders": [
+      "otp"
+    ],
+    "brand_names": [
+      "PayFlow"
+    ],
+    "sample_vars": {
+      "otp": "482910"
+    },
+    "difficulty_tags": [
+      "brand_name",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "auth_002",
+    "dataset_version": "2.0.0",
+    "category": "authentication_security",
+    "channel": "push",
+    "tone": "friendly",
+    "length_bucket": "short",
+    "source_en": "Welcome to PayFlow, {user_name}! Your account is ready.",
+    "reference_ta": "PayFlow-க்கு நல்வரவு, {user_name}! உங்கள் கணக்கு தயாராக உள்ளது.",
+    "context": "Known issue guard: must welcome user TO PayFlow, not attach -க்கு to user_name.",
+    "placeholders": [
+      "user_name"
+    ],
+    "brand_names": [
+      "PayFlow"
+    ],
+    "sample_vars": {
+      "user_name": "Arun"
+    },
+    "difficulty_tags": [
+      "brand_name",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "auth_003",
+    "dataset_version": "2.0.0",
+    "category": "authentication_security",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "long",
+    "source_en": "Security alert: A new login was detected on {device} from {location} at {time}. If this was not you, reset your password via https://auth.payflow.in/reset or contact security@payflow.in immediately.",
+    "reference_ta": "பாதுகாப்பு எச்சரிக்கை: {time} மணிக்கு {location}-இலிருந்து {device} சாதனத்தில் புதிய உள்நுழைவு கண்டறியப்பட்டது. இது நீங்கள் இல்லையென்றால், உடனே https://auth.payflow.in/reset வழியாகக் கடவுச்சொல்லை மாற்றவும் அல்லது security@payflow.in முகவரியைத் தொடர்பு கொள்ளவும்.",
+    "context": "Long security alert with device, location, time, URL, and email.",
+    "placeholders": [
+      "device",
+      "location",
+      "time"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "device": "Pixel 8",
+      "location": "Chennai",
+      "time": "10:30 AM"
+    },
+    "difficulty_tags": [
+      "date_time",
+      "email",
+      "long",
+      "multiple_placeholders",
+      "url"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "auth_004",
+    "dataset_version": "2.0.0",
+    "category": "authentication_security",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Hi {user_name}, password reset successful on {date}.",
+    "reference_ta": "வணக்கம் {user_name}, {date} அன்று கடவுச்சொல் மாற்றம் வெற்றிகரமாக முடிந்தது.",
+    "context": "Password reset success.",
+    "placeholders": [
+      "user_name",
+      "date"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "user_name": "Arun",
+      "date": "Dec 30"
+    },
+    "difficulty_tags": [
+      "date_time",
+      "multiple_placeholders",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "auth_005",
+    "dataset_version": "2.0.0",
+    "category": "authentication_security",
+    "channel": "push",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Two-factor authentication enabled for {email}.",
+    "reference_ta": "{email} கணக்கிற்கு இரு-படி சரிபார்ப்பு இயக்கப்பட்டது.",
+    "context": "2FA enabled notice.",
+    "placeholders": [
+      "email"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "email": "arun@example.com"
+    },
+    "difficulty_tags": [
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "auth_006",
+    "dataset_version": "2.0.0",
+    "category": "authentication_security",
+    "channel": "push",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Two-factor authentication disabled for {email}.",
+    "reference_ta": "{email} கணக்கிற்கு இரு-படி சரிபார்ப்பு முடக்கப்பட்டது.",
+    "context": "2FA disabled notice (opposite polarity test vs auth_005).",
+    "placeholders": [
+      "email"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "email": "arun@example.com"
+    },
+    "difficulty_tags": [
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "auth_007",
+    "dataset_version": "2.0.0",
+    "category": "authentication_security",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Do not share PIN {{pin}} with anyone, including PayFlow staff.",
+    "reference_ta": "PayFlow ஊழியர்கள் உட்பட யாரிடமும் பின் {{pin}}-ஐப் பகிர வேண்டாம்.",
+    "context": "Anti-phishing OTP warning with mustache placeholder and brand.",
+    "placeholders": [
+      "pin"
+    ],
+    "brand_names": [
+      "PayFlow"
+    ],
+    "sample_vars": {
+      "pin": "7392"
+    },
+    "difficulty_tags": [
+      "brand_name"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "auth_008",
+    "dataset_version": "2.0.0",
+    "category": "authentication_security",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "medium",
+    "source_en": "Verify your PayFlow email by visiting https://payflow.in/v/{token}. Link expires in 30 minutes.",
+    "reference_ta": "https://payflow.in/v/{token} இணைப்பைத் திறந்து உங்கள் PayFlow மின்னஞ்சலைச் சரிபார்க்கவும். இணைப்பு 30 நிமிடங்களில் காலாவதியாகும்.",
+    "context": "Verification link inside URL path placeholder.",
+    "placeholders": [
+      "token"
+    ],
+    "brand_names": [
+      "PayFlow"
+    ],
+    "sample_vars": {
+      "token": "vtok_991"
+    },
+    "difficulty_tags": [
+      "brand_name",
+      "url"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "auth_009",
+    "dataset_version": "2.0.0",
+    "category": "authentication_security",
+    "channel": "sms",
+    "tone": "neutral",
+    "length_bucket": "short",
+    "source_en": "Account locked for 15 minutes after failed attempts.",
+    "reference_ta": "தோல்வியடைந்த முயற்சிகளால் கணக்கு 15 நிமிடங்களுக்கு முடக்கப்பட்டது.",
+    "context": "Lockout alert.",
+    "placeholders": [],
+    "brand_names": [],
+    "sample_vars": {},
+    "difficulty_tags": [
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "auth_010",
+    "dataset_version": "2.0.0",
+    "category": "authentication_security",
+    "channel": "push",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "API key KEY-9921 revoked from workspace {workspace}.",
+    "reference_ta": "{workspace} பணியிடத்திலிருந்து API திறவுகோல் KEY-9921 ரத்து செய்யப்பட்டது.",
+    "context": "API key revocation with static code.",
+    "placeholders": [
+      "workspace"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "workspace": "CoreEng"
+    },
+    "difficulty_tags": [
+      "static_code"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "auth_011",
+    "dataset_version": "2.0.0",
+    "category": "authentication_security",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "medium",
+    "source_en": "Recovery code ${recovery_code} generated for {user_name}. Store ${recovery_code} safely.",
+    "reference_ta": "{user_name}-க்கு மீட்புக் குறியீடு ${recovery_code} உருவாக்கப்பட்டது. ${recovery_code}-ஐப் பாதுகாப்பாகச் சேமிக்கவும்.",
+    "context": "Repeated ${var} recovery code.",
+    "placeholders": [
+      "recovery_code",
+      "user_name",
+      "recovery_code"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "recovery_code": "RCV-8841",
+      "user_name": "Arun"
+    },
+    "difficulty_tags": [
+      "multiple_placeholders",
+      "repeated_placeholder"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "auth_012",
+    "dataset_version": "2.0.0",
+    "category": "authentication_security",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "User {user_name} added trusted phone %(phone)s to security profile.",
+    "reference_ta": "பயனர் {user_name} நம்பகமான தொலைபேசி %(phone)s-ஐப் பாதுகாப்புச் சுயவிவரத்தில் சேர்த்தார்.",
+    "context": "Mixed {var} and %(var)s syntax; 'profile account' sense.",
+    "placeholders": [
+      "user_name",
+      "phone"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "user_name": "Arun",
+      "phone": "+919876543210"
+    },
+    "difficulty_tags": [
+      "ambiguous_term",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "auth_013",
+    "dataset_version": "2.0.0",
+    "category": "authentication_security",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Login attempt from {country} blocked at {time}.",
+    "reference_ta": "{time} மணிக்கு {country}-இலிருந்து வந்த உள்நுழைவு முயற்சி தடுக்கப்பட்டது.",
+    "context": "Geo-blocked login alert.",
+    "placeholders": [
+      "country",
+      "time"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "country": "Singapore",
+      "time": "10:30 AM"
+    },
+    "difficulty_tags": [
+      "date_time",
+      "multiple_placeholders",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "auth_014",
+    "dataset_version": "2.0.0",
+    "category": "authentication_security",
+    "channel": "push",
+    "tone": "friendly",
+    "length_bucket": "short",
+    "source_en": "Passkey added on {device}! Sign in faster next time.",
+    "reference_ta": "{device} சாதனத்தில் பாஸ்கீ சேர்க்கப்பட்டது! அடுத்த முறை விரைவாக உள்நுழையுங்கள்.",
+    "context": "Friendly passkey enrollment notice.",
+    "placeholders": [
+      "device"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "device": "Pixel 8"
+    },
+    "difficulty_tags": [],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "auth_015",
+    "dataset_version": "2.0.0",
+    "category": "authentication_security",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "long",
+    "source_en": "Dear {admin_name}, role for {member_email} changed from Viewer to Admin on {date} at {time}. Review audit log at https://auth.payflow.in/audit.",
+    "reference_ta": "அன்புள்ள {admin_name}, {date} அன்று {time} மணிக்கு {member_email} பயனரின் பங்கு Viewer-இலிருந்து Admin ஆக மாற்றப்பட்டது. https://auth.payflow.in/audit பக்கத்தில் தணிக்கைப் பதிவைப் பார்க்கவும்.",
+    "context": "Long RBAC role escalation audit notification.",
+    "placeholders": [
+      "admin_name",
+      "member_email",
+      "date",
+      "time"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "admin_name": "Meena",
+      "member_email": "dev@example.com",
+      "date": "Dec 30",
+      "time": "10:30 AM"
+    },
+    "difficulty_tags": [
+      "date_time",
+      "long",
+      "multiple_placeholders",
+      "url"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "auth_016",
+    "dataset_version": "2.0.0",
+    "category": "authentication_security",
+    "channel": "sms",
+    "tone": "neutral",
+    "length_bucket": "short",
+    "source_en": "Session ID SES-7741 signed out remotely.",
+    "reference_ta": "அமர்வு எண் SES-7741 தொலைவிலிருந்து வெளியேற்றப்பட்டது.",
+    "context": "Remote logout alert with static code.",
+    "placeholders": [],
+    "brand_names": [],
+    "sample_vars": {},
+    "difficulty_tags": [
+      "short",
+      "static_code"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "auth_017",
+    "dataset_version": "2.0.0",
+    "category": "authentication_security",
+    "channel": "push",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Suspicious OAuth app {app_name} access revoked.",
+    "reference_ta": "சந்தேகத்திற்கிடமான {app_name} செயலியின் OAuth அணுகல் ரத்து செய்யப்பட்டது.",
+    "context": "OAuth revocation notice.",
+    "placeholders": [
+      "app_name"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "app_name": "CalendarSync"
+    },
+    "difficulty_tags": [
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "auth_018",
+    "dataset_version": "2.0.0",
+    "category": "authentication_security",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Biometric unlock disabled on {device}.",
+    "reference_ta": "{device} சாதனத்தில் பயோமெட்ரிக் திறப்பு முடக்கப்பட்டது.",
+    "context": "Biometric disable alert.",
+    "placeholders": [
+      "device"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "device": "Pixel 8"
+    },
+    "difficulty_tags": [
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "auth_019",
+    "dataset_version": "2.0.0",
+    "category": "authentication_security",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "medium",
+    "source_en": "Email updated from {old_email} to {new_email}. Contact support@payflow.in if unauthorized.",
+    "reference_ta": "மின்னஞ்சல் {old_email}-இலிருந்து {new_email} என மாற்றப்பட்டது. அங்கீகரிக்காத மாற்றமெனில் support@payflow.in முகவரியைத் தொடர்பு கொள்ளவும்.",
+    "context": "From/to email change directionality and support email.",
+    "placeholders": [
+      "old_email",
+      "new_email"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "old_email": "old@example.com",
+      "new_email": "new@example.com"
+    },
+    "difficulty_tags": [
+      "email",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "auth_020",
+    "dataset_version": "2.0.0",
+    "category": "authentication_security",
+    "channel": "push",
+    "tone": "neutral",
+    "length_bucket": "short",
+    "source_en": "Password expires in {days} days.",
+    "reference_ta": "உங்கள் கடவுச்சொல் {days} நாட்களில் காலாவதியாகும்.",
+    "context": "Neutral expiry notice.",
+    "placeholders": [
+      "days"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "days": "5"
+    },
+    "difficulty_tags": [
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "auth_021",
+    "dataset_version": "2.0.0",
+    "category": "authentication_security",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Hardware key {key_label} removed from your account.",
+    "reference_ta": "வன்பொருள் திறவுகோல் {key_label} உங்கள் கணக்கிலிருந்து நீக்கப்பட்டது.",
+    "context": "FIDO2 key removal.",
+    "placeholders": [
+      "key_label"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "key_label": "YubiKey-1"
+    },
+    "difficulty_tags": [
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "auth_022",
+    "dataset_version": "2.0.0",
+    "category": "authentication_security",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "long",
+    "source_en": "Emergency backup activated for {user_name}. Use code {otp} only on https://auth.payflow.in/recover; ignore requests asking for {otp} elsewhere.",
+    "reference_ta": "{user_name}-க்கு அவசரக் காப்பு அணுகல் இயக்கப்பட்டது. குறியீடு {otp}-ஐ https://auth.payflow.in/recover தளத்தில் மட்டுமே பயன்படுத்தவும்; வேறு எங்கும் {otp} கேட்டால் புறக்கணிக்கவும்.",
+    "context": "Long security guidance with repeated OTP placeholder and URL.",
+    "placeholders": [
+      "user_name",
+      "otp",
+      "otp"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "user_name": "Arun",
+      "otp": "482910"
+    },
+    "difficulty_tags": [
+      "long",
+      "multiple_placeholders",
+      "repeated_placeholder",
+      "url"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "auth_023",
+    "dataset_version": "2.0.0",
+    "category": "authentication_security",
+    "channel": "push",
+    "tone": "friendly",
+    "length_bucket": "short",
+    "source_en": "Hey {user_name}, your security checkup score is 100%!",
+    "reference_ta": "வணக்கம் {user_name}, உங்கள் பாதுகாப்புச் சோதனை மதிப்பெண் 100% ஆகும்!",
+    "context": "Friendly security score badge.",
+    "placeholders": [
+      "user_name"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "user_name": "Arun"
+    },
+    "difficulty_tags": [
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "auth_024",
+    "dataset_version": "2.0.0",
+    "category": "authentication_security",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "SSO login approved via provider {idp_name}.",
+    "reference_ta": "{idp_name} வழியாக SSO உள்நுழைவு அங்கீகரிக்கப்பட்டது.",
+    "context": "Enterprise SSO login.",
+    "placeholders": [
+      "idp_name"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "idp_name": "OktaSSO"
+    },
+    "difficulty_tags": [
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "auth_025",
+    "dataset_version": "2.0.0",
+    "category": "authentication_security",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "medium",
+    "source_en": "Battery charge on security token {device_id} is below 15%. Recharge {device_id} soon.",
+    "reference_ta": "பாதுகாப்பு டோக்கன் {device_id} பேட்டரி சார்ஜ் 15%-க்குக் கீழ் உள்ளது. {device_id}-ஐ விரைவில் சார்ஜ் செய்யவும்.",
+    "context": "Context-dependent word 'charge' = electrical battery charge (NOT payment fee).",
+    "placeholders": [
+      "device_id",
+      "device_id"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "device_id": "TOK-44"
+    },
+    "difficulty_tags": [
+      "ambiguous_term",
+      "repeated_placeholder"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ship_001",
+    "dataset_version": "2.0.0",
+    "category": "shipping_delivery",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Parcel #{tracking_id} shipped via {carrier}.",
+    "reference_ta": "பார்சல் #{tracking_id} {carrier} வழியாக அனுப்பப்பட்டது.",
+    "context": "Short dispatch notice.",
+    "placeholders": [
+      "tracking_id",
+      "carrier"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "tracking_id": "TRK-9912",
+      "carrier": "BlueDart"
+    },
+    "difficulty_tags": [
+      "multiple_placeholders",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ship_002",
+    "dataset_version": "2.0.0",
+    "category": "shipping_delivery",
+    "channel": "push",
+    "tone": "friendly",
+    "length_bucket": "short",
+    "source_en": "Out for delivery! Share PIN {pin} with {agent_name}.",
+    "reference_ta": "டெலிவரிக்குப் புறப்பட்டுள்ளது! முகவர் {agent_name}-உடன் பின் {pin}-ஐப் பகிரவும்.",
+    "context": "Agent delivery PIN notice (avoids awkward literal 'வெளியே உள்ளது').",
+    "placeholders": [
+      "pin",
+      "agent_name"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "pin": "7392",
+      "agent_name": "Vikram"
+    },
+    "difficulty_tags": [
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ship_003",
+    "dataset_version": "2.0.0",
+    "category": "shipping_delivery",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "long",
+    "source_en": "Your shipment AWB99124 left {origin_city} hub on {date} at {time}. Track AWB99124 live at https://track.payflow.in/AWB99124 or email logistics@payflow.in.",
+    "reference_ta": "உங்கள் பார்சல் AWB99124 {date} அன்று {time} மணிக்கு {origin_city} மையத்திலிருந்து புறப்பட்டது. AWB99124-ஐ https://track.payflow.in/AWB99124 தளத்தில் கண்காணிக்கவும் அல்லது logistics@payflow.in முகவரிக்கு எழுதவும்.",
+    "context": "Long logistics tracking email with static code AWB99124 repeated and URL/email.",
+    "placeholders": [
+      "origin_city",
+      "date",
+      "time"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "origin_city": "Coimbatore",
+      "date": "Dec 30",
+      "time": "10:30 AM"
+    },
+    "difficulty_tags": [
+      "date_time",
+      "email",
+      "long",
+      "multiple_placeholders",
+      "static_code",
+      "url"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ship_004",
+    "dataset_version": "2.0.0",
+    "category": "shipping_delivery",
+    "channel": "sms",
+    "tone": "neutral",
+    "length_bucket": "short",
+    "source_en": "Package #{order_id} delivered at front desk.",
+    "reference_ta": "பார்சல் #{order_id} வரவேற்பறையில் வழங்கப்பட்டது.",
+    "context": "Neutral delivery drop location.",
+    "placeholders": [
+      "order_id"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "order_id": "ORD-8841"
+    },
+    "difficulty_tags": [
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ship_005",
+    "dataset_version": "2.0.0",
+    "category": "shipping_delivery",
+    "channel": "push",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Delivery attempted at {time}; recipient unavailable.",
+    "reference_ta": "{time} மணிக்கு டெலிவரி முயற்சி செய்யப்பட்டது; பெறுநர் இல்லை.",
+    "context": "Failed delivery attempt with time.",
+    "placeholders": [
+      "time"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "time": "10:30 AM"
+    },
+    "difficulty_tags": [
+      "date_time",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ship_006",
+    "dataset_version": "2.0.0",
+    "category": "shipping_delivery",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Customs duty of ₹1,450.00 pending for shipment {{awb}}.",
+    "reference_ta": "பார்சல் {{awb}}-க்கு ₹1,450.00 சுங்க வரி நிலுவையில் உள்ளது.",
+    "context": "International customs charge notice.",
+    "placeholders": [
+      "awb"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "awb": "AWB99124"
+    },
+    "difficulty_tags": [
+      "currency"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ship_007",
+    "dataset_version": "2.0.0",
+    "category": "shipping_delivery",
+    "channel": "push",
+    "tone": "friendly",
+    "length_bucket": "short",
+    "source_en": "Your PayFlow Express rider {rider_name} is 5 minutes away!",
+    "reference_ta": "உங்கள் PayFlow Express டெலிவரி நபர் {rider_name} 5 நிமிடங்களில் வந்துவிடுவார்!",
+    "context": "Friendly proximity push.",
+    "placeholders": [
+      "rider_name"
+    ],
+    "brand_names": [
+      "PayFlow Express"
+    ],
+    "sample_vars": {
+      "rider_name": "Siva"
+    },
+    "difficulty_tags": [
+      "brand_name"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ship_008",
+    "dataset_version": "2.0.0",
+    "category": "shipping_delivery",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "medium",
+    "source_en": "Delivery address updated to {city} - {pincode} for #{order_id}. Confirm #{order_id} details online.",
+    "reference_ta": "#{order_id}-க்கான டெலிவரி முகவரி {city} - {pincode} எனப் புதுப்பிக்கப்பட்டது. #{order_id} விவரங்களை ஆன்லைனில் உறுதிப்படுத்தவும்.",
+    "context": "Address change with repeated #{order_id}.",
+    "placeholders": [
+      "city",
+      "pincode",
+      "order_id",
+      "order_id"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "city": "Madurai",
+      "pincode": "600001",
+      "order_id": "ORD-8841"
+    },
+    "difficulty_tags": [
+      "multiple_placeholders",
+      "repeated_placeholder"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ship_009",
+    "dataset_version": "2.0.0",
+    "category": "shipping_delivery",
+    "channel": "sms",
+    "tone": "neutral",
+    "length_bucket": "short",
+    "source_en": "Expected delivery window: Dec 29, 2:00 PM - 5:00 PM.",
+    "reference_ta": "எதிர்பார்க்கப்படும் டெலிவரி நேரம்: டிசம்பர் 29, பிற்பகல் 2:00 - மாலை 5:00.",
+    "context": "Static date and time range window.",
+    "placeholders": [],
+    "brand_names": [],
+    "sample_vars": {},
+    "difficulty_tags": [
+      "date_time"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ship_010",
+    "dataset_version": "2.0.0",
+    "category": "shipping_delivery",
+    "channel": "push",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Parcel ${parcel_id} arrived at Chennai sorting facility.",
+    "reference_ta": "பார்சல் ${parcel_id} சென்னை பிரிப்பு மையத்தை வந்தடைந்தது.",
+    "context": "Hub arrival using ${var} syntax.",
+    "placeholders": [
+      "parcel_id"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "parcel_id": "PCL-402"
+    },
+    "difficulty_tags": [
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ship_011",
+    "dataset_version": "2.0.0",
+    "category": "shipping_delivery",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Return pickup scheduled for %(order_id)s on {date}.",
+    "reference_ta": "%(order_id)s-க்கான திரும்பப் பெறும் சேகரிப்பு {date} அன்று திட்டமிடப்பட்டுள்ளது.",
+    "context": "Reverse pickup notice with printf + brace variables.",
+    "placeholders": [
+      "order_id",
+      "date"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "order_id": "ORD-8841",
+      "date": "Dec 30"
+    },
+    "difficulty_tags": [
+      "date_time",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ship_012",
+    "dataset_version": "2.0.0",
+    "category": "shipping_delivery",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "medium",
+    "source_en": "Cold-chain shipment #{shipment_id} maintained at 4°C throughout transit.",
+    "reference_ta": "குளிர்பதனப் பார்சல் #{shipment_id} பயணம் முழுவதும் 4°C வெப்பநிலையில் பராமரிக்கப்பட்டது.",
+    "context": "Temperature unit preservation.",
+    "placeholders": [
+      "shipment_id"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "shipment_id": "SHP-551"
+    },
+    "difficulty_tags": [],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ship_013",
+    "dataset_version": "2.0.0",
+    "category": "shipping_delivery",
+    "channel": "push",
+    "tone": "friendly",
+    "length_bucket": "short",
+    "source_en": "Parcel #{order_id} is safely inside locker {locker_no}!",
+    "reference_ta": "பார்சல் #{order_id} லாக்கர் {locker_no}-இல் பாதுகாப்பாக வைக்கப்பட்டுள்ளது!",
+    "context": "Smart parcel locker dropoff.",
+    "placeholders": [
+      "order_id",
+      "locker_no"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "order_id": "ORD-8841",
+      "locker_no": "L-18"
+    },
+    "difficulty_tags": [
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ship_014",
+    "dataset_version": "2.0.0",
+    "category": "shipping_delivery",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Delivery rescheduled by customer to {new_date}.",
+    "reference_ta": "வாடிக்கையாளர் கோரிக்கையின்படி டெலிவரி {new_date} தேதிக்கு மாற்றப்பட்டது.",
+    "context": "Rescheduled delivery date.",
+    "placeholders": [
+      "new_date"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "new_date": "Jan 8"
+    },
+    "difficulty_tags": [
+      "date_time",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ship_015",
+    "dataset_version": "2.0.0",
+    "category": "shipping_delivery",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "long",
+    "source_en": "Hi {user_name}, heavy monsoon rain delayed courier {carrier} in {district}. Revised ETA for #{order_id} is {eta_date}. Apologies for the delay, {user_name}.",
+    "reference_ta": "வணக்கம் {user_name}, கனமழை காரணமாக {district} பகுதியில் {carrier} கூரியர் சேவை தாமதமாகியுள்ளது. #{order_id}-க்கான புதிய வருகை நாள் {eta_date}. தாமதத்திற்கு வருந்துகிறோம், {user_name}.",
+    "context": "Long weather delay apology with repeated {user_name} and multiple placeholders.",
+    "placeholders": [
+      "user_name",
+      "carrier",
+      "district",
+      "order_id",
+      "eta_date",
+      "user_name"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "user_name": "Arun",
+      "carrier": "BlueDart",
+      "district": "Tiruchirappalli",
+      "order_id": "ORD-8841",
+      "eta_date": "Jan 2"
+    },
+    "difficulty_tags": [
+      "date_time",
+      "long",
+      "multiple_placeholders",
+      "repeated_placeholder"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ship_016",
+    "dataset_version": "2.0.0",
+    "category": "shipping_delivery",
+    "channel": "sms",
+    "tone": "neutral",
+    "length_bucket": "short",
+    "source_en": "Signature collected from {receiver_name} at {time}.",
+    "reference_ta": "{time} மணிக்கு {receiver_name}-இடம் கையொப்பம் பெறப்பட்டது.",
+    "context": "Proof of delivery signature.",
+    "placeholders": [
+      "receiver_name",
+      "time"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "receiver_name": "Kala",
+      "time": "10:30 AM"
+    },
+    "difficulty_tags": [
+      "date_time",
+      "multiple_placeholders",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ship_017",
+    "dataset_version": "2.0.0",
+    "category": "shipping_delivery",
+    "channel": "push",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Package weight discrepancy flagged for {tracking_id}.",
+    "reference_ta": "பார்சல் {tracking_id} எடை வேறுபாடு கண்டறியப்பட்டது.",
+    "context": "Courier weight audit.",
+    "placeholders": [
+      "tracking_id"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "tracking_id": "TRK-9912"
+    },
+    "difficulty_tags": [
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ship_018",
+    "dataset_version": "2.0.0",
+    "category": "shipping_delivery",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Shipping fee of ₹{fee} refunded to PayFlow Wallet.",
+    "reference_ta": "₹{fee} அனுப்புதல் கட்டணம் PayFlow வாலட்டில் திரும்பப் பெறப்பட்டு வரவு வைக்கப்பட்டது.",
+    "context": "Shipping refund with brand and glossary term.",
+    "placeholders": [
+      "fee"
+    ],
+    "brand_names": [
+      "PayFlow"
+    ],
+    "sample_vars": {
+      "fee": "99"
+    },
+    "difficulty_tags": [
+      "ambiguous_term",
+      "brand_name",
+      "currency"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ship_019",
+    "dataset_version": "2.0.0",
+    "category": "shipping_delivery",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "International parcel #{intl_id} cleared customs at {port}.",
+    "reference_ta": "சர்வதேச பார்சல் #{intl_id} {port} சுங்கச் சோதனையைக் கடந்தது.",
+    "context": "Customs clearance.",
+    "placeholders": [
+      "intl_id",
+      "port"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "intl_id": "INTL-882",
+      "port": "Chennai Port"
+    },
+    "difficulty_tags": [
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ship_020",
+    "dataset_version": "2.0.0",
+    "category": "shipping_delivery",
+    "channel": "push",
+    "tone": "friendly",
+    "length_bucket": "medium",
+    "source_en": "Dropoff complete! View photo proof at https://track.payflow.in/pod/{id}.",
+    "reference_ta": "டெலிவரி முடிந்தது! புகைப்பட ஆதாரத்தை https://track.payflow.in/pod/{id} வழியாகப் பார்க்கவும்.",
+    "context": "POD photo URL.",
+    "placeholders": [
+      "id"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "id": "512"
+    },
+    "difficulty_tags": [
+      "url"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ship_021",
+    "dataset_version": "2.0.0",
+    "category": "shipping_delivery",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Courier helpline {phone} assigned for delivery #{order_id}.",
+    "reference_ta": "டெலிவரி #{order_id}-க்கான கூரியர் உதவி எண் {phone}.",
+    "context": "Courier contact phone.",
+    "placeholders": [
+      "phone",
+      "order_id"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "phone": "+919876543210",
+      "order_id": "ORD-8841"
+    },
+    "difficulty_tags": [
+      "multiple_placeholders",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ship_022",
+    "dataset_version": "2.0.0",
+    "category": "shipping_delivery",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "medium",
+    "source_en": "Your fragile package #{order_id} requires OTP {otp} verification on arrival; keep {otp} ready for {carrier}.",
+    "reference_ta": "உங்கள் எளிதில் உடையக்கூடிய பார்சல் #{order_id}-க்கு டெலிவரியின்போது OTP {otp} சரிபார்ப்பு தேவை; {carrier} முகவருக்காக {otp}-ஐத் தயாராக வைத்திருக்கவும்.",
+    "context": "Long fragile-handling notice with repeated OTP.",
+    "placeholders": [
+      "order_id",
+      "otp",
+      "otp",
+      "carrier"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "order_id": "ORD-8841",
+      "otp": "482910",
+      "carrier": "BlueDart"
+    },
+    "difficulty_tags": [
+      "long",
+      "multiple_placeholders",
+      "repeated_placeholder"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ship_023",
+    "dataset_version": "2.0.0",
+    "category": "shipping_delivery",
+    "channel": "sms",
+    "tone": "neutral",
+    "length_bucket": "short",
+    "source_en": "Warehouse dispatch completed for {item_count} boxes.",
+    "reference_ta": "{item_count} பெட்டிகளுக்கான கிடங்கு அனுப்புதல் முடிந்தது.",
+    "context": "Warehouse dispatch count.",
+    "placeholders": [
+      "item_count"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "item_count": "4"
+    },
+    "difficulty_tags": [
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ship_024",
+    "dataset_version": "2.0.0",
+    "category": "shipping_delivery",
+    "channel": "push",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Courier pickup postponed to tomorrow 9:00 AM.",
+    "reference_ta": "கூரியர் சேகரிப்பு நாளை காலை 9:00 மணிக்கு ஒத்திவைக்கப்பட்டது.",
+    "context": "Static morning clock time.",
+    "placeholders": [],
+    "brand_names": [],
+    "sample_vars": {},
+    "difficulty_tags": [
+      "date_time",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "ship_025",
+    "dataset_version": "2.0.0",
+    "category": "shipping_delivery",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Damaged package report DMG-102 logged for #{order_id}.",
+    "reference_ta": "ஆர்டர் #{order_id}-க்கு சேதமடைந்த பார்சல் புகார் DMG-102 பதிவு செய்யப்பட்டது.",
+    "context": "Damage report with static code.",
+    "placeholders": [
+      "order_id"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "order_id": "ORD-8841"
+    },
+    "difficulty_tags": [
+      "static_code"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "edu_001",
+    "dataset_version": "2.0.0",
+    "category": "education",
+    "channel": "push",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Reminder: Submit {course_name} assignment before {deadline}.",
+    "reference_ta": "நினைவூட்டல்: {course_name} பாடத்திற்கான ஒப்படைப்பை {deadline}-க்குள் சமர்ப்பிக்கவும்.",
+    "context": "Known issue: 'assignment' means academic coursework (ஒப்படைப்பு), NOT job (வேலை).",
+    "placeholders": [
+      "course_name",
+      "deadline"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "course_name": "Python Programming",
+      "deadline": "8:00 PM"
+    },
+    "difficulty_tags": [
+      "ambiguous_term",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "edu_002",
+    "dataset_version": "2.0.0",
+    "category": "education",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "medium",
+    "source_en": "Semester results published for {student_name} at https://edupulse.in/results.",
+    "reference_ta": "{student_name} பருவத் தேர்வு முடிவுகள் https://edupulse.in/results தளத்தில் வெளியிடப்பட்டுள்ளன.",
+    "context": "Exam results URL.",
+    "placeholders": [
+      "student_name"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "student_name": "Kavya"
+    },
+    "difficulty_tags": [
+      "multiple_placeholders",
+      "url"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "edu_003",
+    "dataset_version": "2.0.0",
+    "category": "education",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "long",
+    "source_en": "Dear {student_name}, your EduPulse tuition fee of ₹{amount} is due on {due_date}. Pay ₹{amount} before {due_date} to keep exam hall ticket HLT-2026 active.",
+    "reference_ta": "அன்புள்ள {student_name}, உங்கள் EduPulse கல்வி கட்டணம் ₹{amount} {due_date}-க்குள் செலுத்தப்பட வேண்டும். தேர்வு அனுமதிச் சீட்டு HLT-2026 செயலில் இருக்க {due_date}-க்குள் ₹{amount} செலுத்தவும்.",
+    "context": "Long fee reminder with repeated {due_date} and ₹{amount}, static code, and brand.",
+    "placeholders": [
+      "student_name",
+      "amount",
+      "due_date",
+      "amount",
+      "due_date"
+    ],
+    "brand_names": [
+      "EduPulse"
+    ],
+    "sample_vars": {
+      "student_name": "Kavya",
+      "amount": "1,499.00",
+      "due_date": "Jan 5"
+    },
+    "difficulty_tags": [
+      "brand_name",
+      "currency",
+      "date_time",
+      "long",
+      "multiple_placeholders",
+      "repeated_placeholder",
+      "static_code"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "edu_004",
+    "dataset_version": "2.0.0",
+    "category": "education",
+    "channel": "push",
+    "tone": "friendly",
+    "length_bucket": "short",
+    "source_en": "Live class for {subject} starts at 10:30 AM!",
+    "reference_ta": "{subject} நேரலை வகுப்பு காலை 10:30 மணிக்குத் தொடங்குகிறது!",
+    "context": "Friendly class start alert.",
+    "placeholders": [
+      "subject"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "subject": "Tamil Literature"
+    },
+    "difficulty_tags": [
+      "date_time",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "edu_005",
+    "dataset_version": "2.0.0",
+    "category": "education",
+    "channel": "sms",
+    "tone": "neutral",
+    "length_bucket": "short",
+    "source_en": "Attendance marked present on {date}.",
+    "reference_ta": "{date} அன்று வருகை பதிவு செய்யப்பட்டது.",
+    "context": "Neutral attendance confirmation.",
+    "placeholders": [
+      "date"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "date": "Dec 30"
+    },
+    "difficulty_tags": [
+      "date_time",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "edu_006",
+    "dataset_version": "2.0.0",
+    "category": "education",
+    "channel": "push",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Library book {book_title} is due on {due_date}.",
+    "reference_ta": "நூலகப் புத்தகம் {book_title} {due_date} அன்று திருப்பித் தரப்பட வேண்டும்.",
+    "context": "Context-dependent 'due' = library return due (NOT monetary fee due).",
+    "placeholders": [
+      "book_title",
+      "due_date"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "book_title": "Thirukkural",
+      "due_date": "Jan 5"
+    },
+    "difficulty_tags": [
+      "ambiguous_term",
+      "date_time",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "edu_007",
+    "dataset_version": "2.0.0",
+    "category": "education",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Scholarship of ₹{{amount}} sanctioned for {student_name}.",
+    "reference_ta": "{student_name}-க்கு ₹{{amount}} கல்வி உதவித்தொகை அங்கீகரிக்கப்பட்டது.",
+    "context": "Scholarship grant with mustache amount.",
+    "placeholders": [
+      "amount",
+      "student_name"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "amount": "1,499.00",
+      "student_name": "Kavya"
+    },
+    "difficulty_tags": [
+      "currency",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "edu_008",
+    "dataset_version": "2.0.0",
+    "category": "education",
+    "channel": "push",
+    "tone": "friendly",
+    "length_bucket": "medium",
+    "source_en": "Awesome work ${student_name}! You scored {score} out of 100 in Quiz #{quiz_no}.",
+    "reference_ta": "அருமை ${student_name}! வினாடி-வினா #{quiz_no}-இல் 100-க்கு {score} மதிப்பெண் பெற்றுள்ளீர்கள்.",
+    "context": "Friendly quiz score with ${var} syntax.",
+    "placeholders": [
+      "student_name",
+      "score",
+      "quiz_no"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "student_name": "Kavya",
+      "score": "94",
+      "quiz_no": "3"
+    },
+    "difficulty_tags": [
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "edu_009",
+    "dataset_version": "2.0.0",
+    "category": "education",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Lab session moved from Room {old_room} to Room {new_room}.",
+    "reference_ta": "ஆய்வக வகுப்பு அறை {old_room}-இலிருந்து அறை {new_room}-க்கு மாற்றப்பட்டுள்ளது.",
+    "context": "Room change directionality ('from' -> 'to').",
+    "placeholders": [
+      "old_room",
+      "new_room"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "old_room": "101",
+      "new_room": "204"
+    },
+    "difficulty_tags": [
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "edu_010",
+    "dataset_version": "2.0.0",
+    "category": "education",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Admission offer sent to %(email)s for {program}.",
+    "reference_ta": "{program} பாடப்பிரிவிற்கான சேர்க்கை கடிதம் %(email)s முகவரிக்கு அனுப்பப்பட்டது.",
+    "context": "Admission offer using printf placeholder.",
+    "placeholders": [
+      "email",
+      "program"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "email": "arun@example.com",
+      "program": "B.Tech AI"
+    },
+    "difficulty_tags": [
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "edu_011",
+    "dataset_version": "2.0.0",
+    "category": "education",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Parent-teacher meeting scheduled on {date} at {time}.",
+    "reference_ta": "பெற்றோர்-ஆசிரியர் சந்திப்பு {date} அன்று {time} மணிக்கு நடைபெறும்.",
+    "context": "PTM schedule.",
+    "placeholders": [
+      "date",
+      "time"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "date": "Dec 30",
+      "time": "10:30 AM"
+    },
+    "difficulty_tags": [
+      "date_time",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "edu_012",
+    "dataset_version": "2.0.0",
+    "category": "education",
+    "channel": "push",
+    "tone": "friendly",
+    "length_bucket": "short",
+    "source_en": "New lecture notes uploaded in EduPulse for {course_name}.",
+    "reference_ta": "{course_name} பாடத்திற்கான புதிய குறிப்புகள் EduPulse-இல் பதிவேற்றப்பட்டுள்ளன.",
+    "context": "Notes upload alert preserving brand.",
+    "placeholders": [
+      "course_name"
+    ],
+    "brand_names": [
+      "EduPulse"
+    ],
+    "sample_vars": {
+      "course_name": "Python Programming"
+    },
+    "difficulty_tags": [
+      "brand_name"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "edu_013",
+    "dataset_version": "2.0.0",
+    "category": "education",
+    "channel": "sms",
+    "tone": "neutral",
+    "length_bucket": "short",
+    "source_en": "Campus bus {route_no} delayed by 15 minutes.",
+    "reference_ta": "வளாகப் பேருந்து {route_no} 15 நிமிடங்கள் தாமதமாகிறது.",
+    "context": "Campus shuttle alert.",
+    "placeholders": [
+      "route_no"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "route_no": "R-7"
+    },
+    "difficulty_tags": [
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "edu_014",
+    "dataset_version": "2.0.0",
+    "category": "education",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "medium",
+    "source_en": "Certificate CERT-8841 issued for {course_name}. Verify CERT-8841 at https://edupulse.in/verify.",
+    "reference_ta": "{course_name} பாடத்திற்கான சான்றிதழ் CERT-8841 வழங்கப்பட்டது. CERT-8841-ஐ https://edupulse.in/verify தளத்தில் சரிபார்க்கவும்.",
+    "context": "Certificate verification with static code and URL.",
+    "placeholders": [
+      "course_name"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "course_name": "Python Programming"
+    },
+    "difficulty_tags": [
+      "static_code",
+      "url"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "edu_015",
+    "dataset_version": "2.0.0",
+    "category": "education",
+    "channel": "push",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Assignment #{id} graded by {faculty}. View comments now.",
+    "reference_ta": "ஒப்படைப்பு #{id} {faculty} அவர்களால் மதிப்பீடு செய்யப்பட்டது. கருத்துகளை இப்போது பார்க்கவும்.",
+    "context": "Assignment grading with 'assignment' glossary rule.",
+    "placeholders": [
+      "id",
+      "faculty"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "id": "512",
+      "faculty": "Prof. Rajan"
+    },
+    "difficulty_tags": [
+      "ambiguous_term",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "edu_016",
+    "dataset_version": "2.0.0",
+    "category": "education",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Hostel fee refund of ₹{amount} processed to {bank_acct}.",
+    "reference_ta": "₹{amount} விடுதி கட்டணப் பணம் திரும்பப் பெறுதல் {bank_acct} கணக்கிற்கு அனுப்பப்பட்டது.",
+    "context": "Fee refund using glossary 'refund'.",
+    "placeholders": [
+      "amount",
+      "bank_acct"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "amount": "1,499.00",
+      "bank_acct": "HDFC-4321"
+    },
+    "difficulty_tags": [
+      "ambiguous_term",
+      "currency",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "edu_017",
+    "dataset_version": "2.0.0",
+    "category": "education",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "long",
+    "source_en": "Dear {student_name}, project proposal submission closes on {date} at 6:00 PM. Upload a PDF under 10 MB to https://edupulse.in/submit/{course_id} or write dean@edupulse.in.",
+    "reference_ta": "அன்புள்ள {student_name}, திட்ட முன்மொழிவு சமர்ப்பிப்பு {date} மாலை 6:00 மணிக்கு முடிவடைகிறது. https://edupulse.in/submit/{course_id} வழியாக 10 MB-க்கு குறைவான PDF-ஐப் பதிவேற்றவும் அல்லது dean@edupulse.in முகவரிக்கு எழுதவும்.",
+    "context": "Long submission rules with file size, URL, email, date, and time.",
+    "placeholders": [
+      "student_name",
+      "date",
+      "course_id"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "student_name": "Kavya",
+      "date": "Dec 30",
+      "course_id": "cs104"
+    },
+    "difficulty_tags": [
+      "date_time",
+      "email",
+      "long",
+      "multiple_placeholders",
+      "url"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "edu_018",
+    "dataset_version": "2.0.0",
+    "category": "education",
+    "channel": "push",
+    "tone": "friendly",
+    "length_bucket": "short",
+    "source_en": "Streak alert {student_name}! 7 days of Tamil practice completed.",
+    "reference_ta": "தொடர் சாதனை {student_name}! 7 நாட்கள் தமிழ் பயிற்சி முடித்துவிட்டீர்கள்.",
+    "context": "Friendly streak motivation.",
+    "placeholders": [
+      "student_name"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "student_name": "Kavya"
+    },
+    "difficulty_tags": [
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "edu_019",
+    "dataset_version": "2.0.0",
+    "category": "education",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Exam seating: Building {block}, Seat {seat_no} on {date}.",
+    "reference_ta": "தேர்வு இருக்கை: {date} அன்று கட்டிடம் {block}, இருக்கை {seat_no}.",
+    "context": "Exam hall seating.",
+    "placeholders": [
+      "block",
+      "seat_no",
+      "date"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "block": "C",
+      "seat_no": "34",
+      "date": "Dec 30"
+    },
+    "difficulty_tags": [
+      "date_time",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "edu_020",
+    "dataset_version": "2.0.0",
+    "category": "education",
+    "channel": "push",
+    "tone": "neutral",
+    "length_bucket": "short",
+    "source_en": "Internship application {app_id} shortlisted.",
+    "reference_ta": "பயிற்சி விண்ணப்பம் {app_id} தேர்ந்தெடுக்கப்பட்டது.",
+    "context": "Internship status.",
+    "placeholders": [
+      "app_id"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "app_id": "INT-55"
+    },
+    "difficulty_tags": [
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "edu_021",
+    "dataset_version": "2.0.0",
+    "category": "education",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "medium",
+    "source_en": "Workshop on {topic} starts {date} at 2:00 PM; contact coordinator@edupulse.in.",
+    "reference_ta": "{topic} குறித்த பயிலரங்கம் {date} பிற்பகல் 2:00 மணிக்குத் தொடங்குகிறது; தொடர்புக்கு coordinator@edupulse.in.",
+    "context": "Workshop invitation with email and time.",
+    "placeholders": [
+      "topic",
+      "date"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "topic": "Indic NLP",
+      "date": "Dec 30"
+    },
+    "difficulty_tags": [
+      "date_time",
+      "email",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "edu_022",
+    "dataset_version": "2.0.0",
+    "category": "education",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Leave balance: {days} medical days remaining for term {term}.",
+    "reference_ta": "விடுப்பு இருப்பு: {term} பருவத்திற்கு {days} மருத்துவ விடுப்பு நாட்கள் மீதமுள்ளன.",
+    "context": "Context-dependent 'balance' = remaining leave days (NOT money).",
+    "placeholders": [
+      "days",
+      "term"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "days": "5",
+      "term": "Fall26"
+    },
+    "difficulty_tags": [
+      "ambiguous_term",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "edu_023",
+    "dataset_version": "2.0.0",
+    "category": "education",
+    "channel": "push",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Course enrollment confirmed for {course_name} ({course_code}).",
+    "reference_ta": "{course_name} ({course_code}) பாடத்திற்கான சேர்க்கை உறுதிப்படுத்தப்பட்டது.",
+    "context": "Enrollment alert with nested parentheses placeholder.",
+    "placeholders": [
+      "course_name",
+      "course_code"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "course_name": "Python Programming",
+      "course_code": "CS104"
+    },
+    "difficulty_tags": [
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "edu_024",
+    "dataset_version": "2.0.0",
+    "category": "education",
+    "channel": "sms",
+    "tone": "friendly",
+    "length_bucket": "medium",
+    "source_en": "Reminder: Bring ID card for convocation rehearsal on {date}, {student_name}!",
+    "reference_ta": "நினைவூட்டல் {student_name}: {date} அன்று பட்டமளிப்பு ஒத்திகைக்கு அடையாள அட்டையைக் கொண்டு வாருங்கள்!",
+    "context": "Convocation reminder with student name.",
+    "placeholders": [
+      "date",
+      "student_name"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "date": "Dec 30",
+      "student_name": "Kavya"
+    },
+    "difficulty_tags": [
+      "date_time",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "edu_025",
+    "dataset_version": "2.0.0",
+    "category": "education",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "medium",
+    "source_en": "Dear {parent_name}, {student_name} achieved 95% attendance in {month}. Keep encouraging {student_name} on EduPulse!",
+    "reference_ta": "அன்புள்ள {parent_name}, {student_name} {month} மாதத்தில் 95% வருகைப் பதிவு பெற்றுள்ளார். EduPulse-இல் {student_name}-ஐத் தொடர்ந்து ஊக்குவியுங்கள்!",
+    "context": "Long parent progress summary with repeated {student_name} and brand.",
+    "placeholders": [
+      "parent_name",
+      "student_name",
+      "month",
+      "student_name"
+    ],
+    "brand_names": [
+      "EduPulse"
+    ],
+    "sample_vars": {
+      "parent_name": "Ramesh",
+      "student_name": "Kavya",
+      "month": "December"
+    },
+    "difficulty_tags": [
+      "brand_name",
+      "long",
+      "multiple_placeholders",
+      "repeated_placeholder"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "hlth_001",
+    "dataset_version": "2.0.0",
+    "category": "healthcare_admin",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Appointment with Dr. {doctor_name} confirmed for {date} at {time}.",
+    "reference_ta": "டாக்டர் {doctor_name} உடனான சந்திப்பு {date} அன்று {time} மணிக்கு உறுதி செய்யப்பட்டது.",
+    "context": "Administrative doctor visit confirmation.",
+    "placeholders": [
+      "doctor_name",
+      "date",
+      "time"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "doctor_name": "Anand",
+      "date": "Dec 30",
+      "time": "10:30 AM"
+    },
+    "difficulty_tags": [
+      "date_time",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "hlth_002",
+    "dataset_version": "2.0.0",
+    "category": "healthcare_admin",
+    "channel": "push",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Lab report #{report_id} is ready in MediCarePlus.",
+    "reference_ta": "ஆய்வக அறிக்கை #{report_id} MediCarePlus-இல் தயாராக உள்ளது.",
+    "context": "Lab report readiness preserving brand.",
+    "placeholders": [
+      "report_id"
+    ],
+    "brand_names": [
+      "MediCarePlus"
+    ],
+    "sample_vars": {
+      "report_id": "RPT-412"
+    },
+    "difficulty_tags": [
+      "brand_name",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "hlth_003",
+    "dataset_version": "2.0.0",
+    "category": "healthcare_admin",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "long",
+    "source_en": "Dear {patient_name}, please arrive 15 minutes before {time} on {date} at MediCarePlus Clinic Room {room_no} for appointment APT-204. Bring valid photo ID and previous reports.",
+    "reference_ta": "அன்புள்ள {patient_name}, சந்திப்பு APT-204-க்காக {date} அன்று {time} மணிக்கு 15 நிமிடங்களுக்கு முன்னதாக MediCarePlus கிளினிக் அறை {room_no}-க்கு வரவும். செல்லுபடியாகும் அடையாள அட்டை மற்றும் முந்தைய அறிக்கைகளைக் கொண்டு வரவும்.",
+    "context": "Long clinic check-in instructions with brand, static code APT-204, date, and time.",
+    "placeholders": [
+      "patient_name",
+      "time",
+      "date",
+      "room_no"
+    ],
+    "brand_names": [
+      "MediCarePlus"
+    ],
+    "sample_vars": {
+      "patient_name": "Sundar",
+      "time": "10:30 AM",
+      "date": "Dec 30",
+      "room_no": "302"
+    },
+    "difficulty_tags": [
+      "brand_name",
+      "date_time",
+      "long",
+      "multiple_placeholders",
+      "static_code"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "hlth_004",
+    "dataset_version": "2.0.0",
+    "category": "healthcare_admin",
+    "channel": "sms",
+    "tone": "friendly",
+    "length_bucket": "short",
+    "source_en": "Reminder: Take your {medicine_name} dose at 8:00 PM, {user_name}.",
+    "reference_ta": "நினைவூட்டல் {user_name}: இரவு 8:00 மணிக்கு உங்கள் {medicine_name} மருந்தை எடுத்துக்கொள்ளுங்கள்.",
+    "context": "Medication adherence reminder.",
+    "placeholders": [
+      "medicine_name",
+      "user_name"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "medicine_name": "Vitamin D3",
+      "user_name": "Arun"
+    },
+    "difficulty_tags": [
+      "date_time",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "hlth_005",
+    "dataset_version": "2.0.0",
+    "category": "healthcare_admin",
+    "channel": "sms",
+    "tone": "neutral",
+    "length_bucket": "short",
+    "source_en": "Registration desk token #{token_no} called at Counter {counter}.",
+    "reference_ta": "பதிவு மைய டோக்கன் #{token_no} கவுண்டர் {counter}-இல் அழைக்கப்படுகிறது.",
+    "context": "Neutral OPD queue notification.",
+    "placeholders": [
+      "token_no",
+      "counter"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "token_no": "T-42",
+      "counter": "3"
+    },
+    "difficulty_tags": [
+      "multiple_placeholders",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "hlth_006",
+    "dataset_version": "2.0.0",
+    "category": "healthcare_admin",
+    "channel": "push",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Prescription #{rx_id} refilled and ready at {pharmacy}.",
+    "reference_ta": "மருந்துச்சீட்டு #{rx_id} {pharmacy} மருந்தகத்தில் தயாராக உள்ளது.",
+    "context": "Pharmacy prescription refill.",
+    "placeholders": [
+      "rx_id",
+      "pharmacy"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "rx_id": "RX-310",
+      "pharmacy": "Apollo Pharmacy"
+    },
+    "difficulty_tags": [
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "hlth_007",
+    "dataset_version": "2.0.0",
+    "category": "healthcare_admin",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "medium",
+    "source_en": "Video consultation link with Dr. {doctor_name}: https://care.medicareplus.in/v/{visit_id}.",
+    "reference_ta": "டாக்டர் {doctor_name} வீடியோ ஆலோசனை இணைப்பு: https://care.medicareplus.in/v/{visit_id}.",
+    "context": "Telehealth link.",
+    "placeholders": [
+      "doctor_name",
+      "visit_id"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "doctor_name": "Anand",
+      "visit_id": "VST-220"
+    },
+    "difficulty_tags": [
+      "multiple_placeholders",
+      "url"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "hlth_008",
+    "dataset_version": "2.0.0",
+    "category": "healthcare_admin",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Clinic appointment #{apt_id} rescheduled to {new_date} at {new_time}.",
+    "reference_ta": "மருத்துவமனை சந்திப்பு #{apt_id} {new_date} அன்று {new_time} மணிக்கு மாற்றப்பட்டது.",
+    "context": "Appointment reschedule.",
+    "placeholders": [
+      "apt_id",
+      "new_date",
+      "new_time"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "apt_id": "APT-991",
+      "new_date": "Jan 8",
+      "new_time": "4:15 PM"
+    },
+    "difficulty_tags": [
+      "date_time",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "hlth_009",
+    "dataset_version": "2.0.0",
+    "category": "healthcare_admin",
+    "channel": "push",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Blood sample pickup scheduled between 7:00 AM and 8:00 AM.",
+    "reference_ta": "ரத்த மாதிரி சேகரிப்பு காலை 7:00 மணி முதல் 8:00 மணி வரை நடைபெறும்.",
+    "context": "Home phlebotomy time range.",
+    "placeholders": [],
+    "brand_names": [],
+    "sample_vars": {},
+    "difficulty_tags": [
+      "date_time"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "hlth_010",
+    "dataset_version": "2.0.0",
+    "category": "healthcare_admin",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Hospital bill of ₹{{amount}} paid at {hospital_name}.",
+    "reference_ta": "{hospital_name} மருத்துவமனையில் ₹{{amount}} கட்டணம் செலுத்தப்பட்டது.",
+    "context": "Billing receipt with mustache amount.",
+    "placeholders": [
+      "amount",
+      "hospital_name"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "amount": "1,499.00",
+      "hospital_name": "Kauvery Hospital"
+    },
+    "difficulty_tags": [
+      "currency",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "hlth_011",
+    "dataset_version": "2.0.0",
+    "category": "healthcare_admin",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "medium",
+    "source_en": "Insurance claim #{claim_id} for ${amount} approved. Download EOB for #{claim_id} at https://care.medicareplus.in/claims.",
+    "reference_ta": "${amount} மதிப்புள்ள காப்பீட்டுக் கோரிக்கை #{claim_id} அங்கீகரிக்கப்பட்டது. #{claim_id}-க்கான ஆவணத்தை https://care.medicareplus.in/claims தளத்தில் பதிவிறக்கவும்.",
+    "context": "Insurance claim approval with repeated #{claim_id} and URL.",
+    "placeholders": [
+      "claim_id",
+      "amount",
+      "claim_id"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "claim_id": "CLM-771",
+      "amount": "1,499.00"
+    },
+    "difficulty_tags": [
+      "long",
+      "multiple_placeholders",
+      "repeated_placeholder",
+      "url"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "hlth_012",
+    "dataset_version": "2.0.0",
+    "category": "healthcare_admin",
+    "channel": "push",
+    "tone": "friendly",
+    "length_bucket": "short",
+    "source_en": "Stay hydrated today, {user_name}! Log your 8 glasses.",
+    "reference_ta": "இன்று போதுமான தண்ணீர் குடியுங்கள், {user_name}! 8 டம்ளர் இலக்கைப் பதிவு செய்யுங்கள்.",
+    "context": "Wellness nudge.",
+    "placeholders": [
+      "user_name"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "user_name": "Arun"
+    },
+    "difficulty_tags": [
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "hlth_013",
+    "dataset_version": "2.0.0",
+    "category": "healthcare_admin",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Vaccination dose #{dose_no} recorded for %(patient_name)s.",
+    "reference_ta": "%(patient_name)s-க்கு தடுப்பூசி தவணை #{dose_no} பதிவு செய்யப்பட்டது.",
+    "context": "Immunization admin record with printf syntax.",
+    "placeholders": [
+      "dose_no",
+      "patient_name"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "dose_no": "2",
+      "patient_name": "Sundar"
+    },
+    "difficulty_tags": [
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "hlth_014",
+    "dataset_version": "2.0.0",
+    "category": "healthcare_admin",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "medium",
+    "source_en": "Discharge summary uploaded for {patient_name}. Contact records@medicareplus.in if details need correction.",
+    "reference_ta": "{patient_name}-க்கான மருத்துவமனை விடுவிப்பு அறிக்கை பதிவேற்றப்பட்டது. திருத்தங்கள் தேவைப்பட்டால் records@medicareplus.in முகவரியைத் தொடர்பு கொள்ளவும்.",
+    "context": "Discharge paperwork admin notice with email.",
+    "placeholders": [
+      "patient_name"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "patient_name": "Sundar"
+    },
+    "difficulty_tags": [
+      "email"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "hlth_015",
+    "dataset_version": "2.0.0",
+    "category": "healthcare_admin",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Pharmacy order #{order_id} worth ₹2,500.00 dispatched via {courier}.",
+    "reference_ta": "{courier} வழியாக ₹2,500.00 மதிப்புள்ள மருந்தக ஆர்டர் #{order_id} அனுப்பப்பட்டது.",
+    "context": "Medicine delivery admin alert.",
+    "placeholders": [
+      "order_id",
+      "courier"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "order_id": "ORD-8841",
+      "courier": "BlueDart"
+    },
+    "difficulty_tags": [
+      "currency",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "hlth_016",
+    "dataset_version": "2.0.0",
+    "category": "healthcare_admin",
+    "channel": "push",
+    "tone": "neutral",
+    "length_bucket": "short",
+    "source_en": "Annual health checkup due in {days} days.",
+    "reference_ta": "வருடாந்திர மருத்துவப் பரிசோதனை {days} நாட்களில் செய்யப்பட வேண்டும்.",
+    "context": "Checkup reminder.",
+    "placeholders": [
+      "days"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "days": "5"
+    },
+    "difficulty_tags": [
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "hlth_017",
+    "dataset_version": "2.0.0",
+    "category": "healthcare_admin",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Radiology scan order #{scan_id} confirmed at Wing {wing}.",
+    "reference_ta": "{wing} பிரிவில் கதிரியக்கப் பரிசோதனை பதிவு #{scan_id} உறுதிப்படுத்தப்பட்டது.",
+    "context": "Context-dependent 'order' = diagnostic scan booking/order (NOT ecommerce).",
+    "placeholders": [
+      "scan_id",
+      "wing"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "scan_id": "SCN-118",
+      "wing": "North"
+    },
+    "difficulty_tags": [
+      "ambiguous_term",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "hlth_018",
+    "dataset_version": "2.0.0",
+    "category": "healthcare_admin",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "long",
+    "source_en": "Dear {patient_name}, complete online clinic check-in before {time} via MediCarePlus portal so staff can prepare file {file_no} for {patient_name}.",
+    "reference_ta": "அன்புள்ள {patient_name}, MediCarePlus தளம் வழியாக {time}-க்கு முன் ஆன்லைன் வருகைப் பதிவை முடிக்கவும்; இதனால் பணியாளர்கள் {patient_name}-க்கான கோப்பு {file_no}-ஐத் தயார் செய்ய முடியும்.",
+    "context": "Long clinic check-in ('check-in' = hospital reception registration) with repeated {patient_name}.",
+    "placeholders": [
+      "patient_name",
+      "time",
+      "file_no",
+      "patient_name"
+    ],
+    "brand_names": [
+      "MediCarePlus"
+    ],
+    "sample_vars": {
+      "patient_name": "Sundar",
+      "time": "10:30 AM",
+      "file_no": "MED-912"
+    },
+    "difficulty_tags": [
+      "ambiguous_term",
+      "brand_name",
+      "date_time",
+      "long",
+      "multiple_placeholders",
+      "repeated_placeholder"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "hlth_019",
+    "dataset_version": "2.0.0",
+    "category": "healthcare_admin",
+    "channel": "push",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Doctor {doctor_name} delayed by {mins} minutes today.",
+    "reference_ta": "டாக்டர் {doctor_name} இன்று {mins} நிமிடங்கள் தாமதமாக வருவார்.",
+    "context": "OPD wait delay alert.",
+    "placeholders": [
+      "doctor_name",
+      "mins"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "doctor_name": "Anand",
+      "mins": "8"
+    },
+    "difficulty_tags": [
+      "multiple_placeholders",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "hlth_020",
+    "dataset_version": "2.0.0",
+    "category": "healthcare_admin",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Dental follow-up booked on {date} with Dr. {doctor_name}.",
+    "reference_ta": "டாக்டர் {doctor_name} உடனான பல் மருத்துவப் பரிசோதனை {date} அன்று பதிவு செய்யப்பட்டது.",
+    "context": "Dental booking admin notice.",
+    "placeholders": [
+      "date",
+      "doctor_name"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "date": "Dec 30",
+      "doctor_name": "Anand"
+    },
+    "difficulty_tags": [
+      "date_time",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "hlth_021",
+    "dataset_version": "2.0.0",
+    "category": "healthcare_admin",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Pre-authorization AUTH-5591 approved by insurer {insurer}.",
+    "reference_ta": "காப்பீட்டு நிறுவனம் {insurer} முன்-அனுமதி AUTH-5591-ஐ அங்கீகரித்தது.",
+    "context": "Insurance pre-auth code preservation.",
+    "placeholders": [
+      "insurer"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "insurer": "StarHealth"
+    },
+    "difficulty_tags": [
+      "static_code"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "hlth_022",
+    "dataset_version": "2.0.0",
+    "category": "healthcare_admin",
+    "channel": "push",
+    "tone": "friendly",
+    "length_bucket": "short",
+    "source_en": "Congrats {user_name}! You hit 10,000 steps today.",
+    "reference_ta": "வாழ்த்துகள் {user_name}! இன்று 10,000 அடிகள் இலக்கை அடைந்துவிட்டீர்கள்.",
+    "context": "Fitness milestone push.",
+    "placeholders": [
+      "user_name"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "user_name": "Arun"
+    },
+    "difficulty_tags": [
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "hlth_023",
+    "dataset_version": "2.0.0",
+    "category": "healthcare_admin",
+    "channel": "sms",
+    "tone": "neutral",
+    "length_bucket": "short",
+    "source_en": "Ambulance dispatch #{req_id} arriving at {location}.",
+    "reference_ta": "ஆம்புலன்ஸ் #{req_id} {location} முகவரிக்கு வருகிறது.",
+    "context": "Ambulance ETA admin alert.",
+    "placeholders": [
+      "req_id",
+      "location"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "req_id": "AMB-19",
+      "location": "Chennai"
+    },
+    "difficulty_tags": [
+      "multiple_placeholders",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "hlth_024",
+    "dataset_version": "2.0.0",
+    "category": "healthcare_admin",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Medical reimbursement refund of ₹{amount} credited.",
+    "reference_ta": "₹{amount} மருத்துவச் செலவு திரும்பப் பெறுதல் வரவு வைக்கப்பட்டது.",
+    "context": "Reimbursement with glossary term 'refund'.",
+    "placeholders": [
+      "amount"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "amount": "1,499.00"
+    },
+    "difficulty_tags": [
+      "ambiguous_term",
+      "currency",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "hlth_025",
+    "dataset_version": "2.0.0",
+    "category": "healthcare_admin",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Fasting required for 10 hours before lab test on {date} at {time}.",
+    "reference_ta": "{date} அன்று {time} மணி ஆய்வகப் பரிசோதனைக்கு 10 மணி நேரத்திற்கு முன் உணவு உட்கொள்ளாமல் இருக்க வேண்டும்.",
+    "context": "Lab admin fasting instruction.",
+    "placeholders": [
+      "date",
+      "time"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "date": "Dec 30",
+      "time": "10:30 AM"
+    },
+    "difficulty_tags": [
+      "date_time",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "trvl_001",
+    "dataset_version": "2.0.0",
+    "category": "travel_booking",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "TamilRail ticket PNR8492A confirmed for {date} at {time}.",
+    "reference_ta": "{date} அன்று {time} மணிக்கு TamilRail டிக்கெட் PNR8492A உறுதிப்படுத்தப்பட்டது.",
+    "context": "Rail ticket confirmation with brand, static PNR code, date, and time.",
+    "placeholders": [
+      "date",
+      "time"
+    ],
+    "brand_names": [
+      "TamilRail"
+    ],
+    "sample_vars": {
+      "date": "Dec 30",
+      "time": "10:30 AM"
+    },
+    "difficulty_tags": [
+      "brand_name",
+      "date_time",
+      "multiple_placeholders",
+      "static_code"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "trvl_002",
+    "dataset_version": "2.0.0",
+    "category": "travel_booking",
+    "channel": "push",
+    "tone": "friendly",
+    "length_bucket": "short",
+    "source_en": "Web check-in is open for flight {flight_no} to {city}!",
+    "reference_ta": "{city} செல்லும் விமானம் {flight_no}-க்கான இணைய செக்-இன் திறக்கப்பட்டுள்ளது!",
+    "context": "Airline web check-in notification.",
+    "placeholders": [
+      "flight_no",
+      "city"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "flight_no": "6E-412",
+      "city": "Madurai"
+    },
+    "difficulty_tags": [
+      "ambiguous_term",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "trvl_003",
+    "dataset_version": "2.0.0",
+    "category": "travel_booking",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "long",
+    "source_en": "Dear {traveler}, your TamilRail Coach {coach} Seat {seat_no} leaves Chennai Central at {time} on {date}. Show PNR {pnr} and valid ID at https://tamilrail.in/pnr/{pnr}.",
+    "reference_ta": "அன்புள்ள {traveler}, உங்கள் TamilRail பெட்டி {coach} இருக்கை {seat_no} {date} அன்று {time} மணிக்கு சென்னை சென்ட்ரலிலிருந்து புறப்படுகிறது. https://tamilrail.in/pnr/{pnr} வழியாகப் பெறப்பட்ட PNR {pnr} மற்றும் செல்லுபடியாகும் அடையாள அட்டையைக் காண்பிக்கவும்.",
+    "context": "Long rail boarding instructions with repeated {pnr}, brand, URL, date, time.",
+    "placeholders": [
+      "traveler",
+      "coach",
+      "seat_no",
+      "time",
+      "date",
+      "pnr",
+      "pnr"
+    ],
+    "brand_names": [
+      "TamilRail"
+    ],
+    "sample_vars": {
+      "traveler": "Divya",
+      "coach": "B2",
+      "seat_no": "34",
+      "time": "10:30 AM",
+      "date": "Dec 30",
+      "pnr": "PNR8492A"
+    },
+    "difficulty_tags": [
+      "brand_name",
+      "date_time",
+      "long",
+      "multiple_placeholders",
+      "repeated_placeholder",
+      "url"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "trvl_004",
+    "dataset_version": "2.0.0",
+    "category": "travel_booking",
+    "channel": "sms",
+    "tone": "neutral",
+    "length_bucket": "short",
+    "source_en": "Flight {flight_no} gate changed to Gate {gate}.",
+    "reference_ta": "விமானம் {flight_no} புறப்படும் நுழைவாயில் {gate} ஆக மாற்றப்பட்டது.",
+    "context": "Airport gate change alert.",
+    "placeholders": [
+      "flight_no",
+      "gate"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "flight_no": "6E-412",
+      "gate": "B12"
+    },
+    "difficulty_tags": [
+      "multiple_placeholders",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "trvl_005",
+    "dataset_version": "2.0.0",
+    "category": "travel_booking",
+    "channel": "push",
+    "tone": "formal",
+    "length_bucket": "medium",
+    "source_en": "Hotel booking #{booking_id} at {hotel_name} confirmed for {nights} nights.",
+    "reference_ta": "{hotel_name} விடுதியில் {nights} இரவுகளுக்கான முன்பதிவு #{booking_id} உறுதி செய்யப்பட்டது.",
+    "context": "Hotel reservation confirmation.",
+    "placeholders": [
+      "booking_id",
+      "hotel_name",
+      "nights"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "booking_id": "BKG-4401",
+      "hotel_name": "SeaBreeze Residency",
+      "nights": "2"
+    },
+    "difficulty_tags": [
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "trvl_006",
+    "dataset_version": "2.0.0",
+    "category": "travel_booking",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "medium",
+    "source_en": "Cab #{cab_no} driver {driver_name} arriving in {mins} mins. PIN: {otp}.",
+    "reference_ta": "வாகனம் #{cab_no} ஓட்டுநர் {driver_name} {mins} நிமிடங்களில் வருகிறார். பின்: {otp}.",
+    "context": "Ride-hailing pickup with driver & OTP.",
+    "placeholders": [
+      "cab_no",
+      "driver_name",
+      "mins",
+      "otp"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "cab_no": "TN09AB1234",
+      "driver_name": "Mani",
+      "mins": "8",
+      "otp": "482910"
+    },
+    "difficulty_tags": [
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "trvl_007",
+    "dataset_version": "2.0.0",
+    "category": "travel_booking",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Cancellation refund of ₹{amount} initiated for booking {{booking_id}}.",
+    "reference_ta": "முன்பதிவு {{booking_id}} ரத்து செய்ததற்கான ₹{amount} பணம் திரும்பப் பெறுதல் தொடங்கப்பட்டது.",
+    "context": "Travel refund using mustache placeholder and glossary term 'refund'.",
+    "placeholders": [
+      "amount",
+      "booking_id"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "amount": "1,499.00",
+      "booking_id": "BKG-4401"
+    },
+    "difficulty_tags": [
+      "ambiguous_term",
+      "currency",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "trvl_008",
+    "dataset_version": "2.0.0",
+    "category": "travel_booking",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Waitlist ticket {pnr} upgraded to Confirmed!",
+    "reference_ta": "காத்திருப்புப் பட்டியல் டிக்கெட் {pnr} உறுதிப்படுத்தப்பட்டதாக மாற்றப்பட்டது!",
+    "context": "Rail waitlist RAC/CNF upgrade.",
+    "placeholders": [
+      "pnr"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "pnr": "PNR8492A"
+    },
+    "difficulty_tags": [
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "trvl_009",
+    "dataset_version": "2.0.0",
+    "category": "travel_booking",
+    "channel": "push",
+    "tone": "friendly",
+    "length_bucket": "short",
+    "source_en": "Bon voyage ${traveler}! Enjoy your trip to {destination}.",
+    "reference_ta": "இனிய பயணம் ${traveler}! {destination} பயணத்தை மகிழ்ச்சியுடன் அனுபவியுங்கள்.",
+    "context": "Friendly trip wish with ${var} syntax.",
+    "placeholders": [
+      "traveler",
+      "destination"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "traveler": "Divya",
+      "destination": "Kanyakumari"
+    },
+    "difficulty_tags": [
+      "multiple_placeholders",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "trvl_010",
+    "dataset_version": "2.0.0",
+    "category": "travel_booking",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Bus boarding point shifted to {landmark} at {time}.",
+    "reference_ta": "பேருந்து ஏறும் இடம் {time} மணிக்கு {landmark} பகுதிக்கு மாற்றப்பட்டுள்ளது.",
+    "context": "Intercity bus pickup update.",
+    "placeholders": [
+      "landmark",
+      "time"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "landmark": "Koyambedu Gate 2",
+      "time": "10:30 AM"
+    },
+    "difficulty_tags": [
+      "date_time",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "trvl_011",
+    "dataset_version": "2.0.0",
+    "category": "travel_booking",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "medium",
+    "source_en": "Itinerary ITN-7023 for %(traveler)s sent to {email}; help at support@tamilrail.in.",
+    "reference_ta": "%(traveler)s-க்கான பயணத் திட்டம் ITN-7023 {email} முகவரிக்கு அனுப்பப்பட்டது; உதவிக்கு support@tamilrail.in.",
+    "context": "Note: fixed clean English source tested below — keep exact parity.",
+    "placeholders": [
+      "traveler",
+      "email"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "traveler": "Divya",
+      "email": "arun@example.com"
+    },
+    "difficulty_tags": [
+      "multiple_placeholders",
+      "static_code"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "trvl_012",
+    "dataset_version": "2.0.0",
+    "category": "travel_booking",
+    "channel": "push",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Flight {flight_no} delayed by 45 minutes. New departure: {time}.",
+    "reference_ta": "விமானம் {flight_no} 45 நிமிடங்கள் தாமதமாகும். புதிய புறப்பாடு: {time}.",
+    "context": "Flight delay time update.",
+    "placeholders": [
+      "flight_no",
+      "time"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "flight_no": "6E-412",
+      "time": "10:30 AM"
+    },
+    "difficulty_tags": [
+      "date_time",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "trvl_013",
+    "dataset_version": "2.0.0",
+    "category": "travel_booking",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Baggage tag #{bag_tag} loaded onto {flight_no}.",
+    "reference_ta": "பயணப் பொதி எண் #{bag_tag} விமானம் {flight_no}-இல் ஏற்றப்பட்டது.",
+    "context": "Baggage tracking alert.",
+    "placeholders": [
+      "bag_tag",
+      "flight_no"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "bag_tag": "BG4421",
+      "flight_no": "6E-412"
+    },
+    "difficulty_tags": [
+      "multiple_placeholders",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "trvl_014",
+    "dataset_version": "2.0.0",
+    "category": "travel_booking",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "long",
+    "source_en": "Dear {guest_name}, TamilRail Holidays hotel check-in opens at 2:00 PM on {date}. Early check-in charge is ₹{fee}; confirm early arrival at https://holidays.tamilrail.in/checkin/{booking_id}.",
+    "reference_ta": "அன்புள்ள {guest_name}, {date} அன்று பிற்பகல் 2:00 மணிக்கு TamilRail Holidays விடுதி அறை பதிவு தொடங்குகிறது. முன்கூட்டிய வருகைக்கான கட்டணம் ₹{fee}; https://holidays.tamilrail.in/checkin/{booking_id} வழியாக உறுதிப்படுத்தவும்.",
+    "context": "Long hotel check-in + fee charge with brand, currency, date, time, and URL.",
+    "placeholders": [
+      "guest_name",
+      "date",
+      "fee",
+      "booking_id"
+    ],
+    "brand_names": [
+      "TamilRail Holidays"
+    ],
+    "sample_vars": {
+      "guest_name": "Suresh",
+      "date": "Dec 30",
+      "fee": "99",
+      "booking_id": "BKG-4401"
+    },
+    "difficulty_tags": [
+      "ambiguous_term",
+      "brand_name",
+      "currency",
+      "date_time",
+      "long",
+      "multiple_placeholders",
+      "url"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "trvl_015",
+    "dataset_version": "2.0.0",
+    "category": "travel_booking",
+    "channel": "sms",
+    "tone": "neutral",
+    "length_bucket": "short",
+    "source_en": "Pass balance: {rides_left} metro rides left on smartcard {card_id}.",
+    "reference_ta": "பயண அட்டை {card_id}-இல் இன்னும் {rides_left} மெட்ரோ பயணங்கள் மீதமுள்ளன.",
+    "context": "Context-dependent 'balance' = remaining metro trips (NOT bank cash).",
+    "placeholders": [
+      "rides_left",
+      "card_id"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "rides_left": "6",
+      "card_id": "MC-9012"
+    },
+    "difficulty_tags": [
+      "ambiguous_term",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "trvl_016",
+    "dataset_version": "2.0.0",
+    "category": "travel_booking",
+    "channel": "push",
+    "tone": "friendly",
+    "length_bucket": "short",
+    "source_en": "Room {room_no} upgrade ready for ₹499.00 per night!",
+    "reference_ta": "ஒரு இரவுக்கு ₹499.00 செலுத்தி அறை {room_no}-க்கு தரம் உயர்த்தத் தயார்!",
+    "context": "Hotel upsell offer.",
+    "placeholders": [
+      "room_no"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "room_no": "302"
+    },
+    "difficulty_tags": [
+      "currency"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "trvl_017",
+    "dataset_version": "2.0.0",
+    "category": "travel_booking",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Visa appointment VSA-3310 scheduled for {date} at {time}.",
+    "reference_ta": "விசா நேர்காணல் VSA-3310 {date} அன்று {time} மணிக்குத் திட்டமிடப்பட்டுள்ளது.",
+    "context": "Travel visa scheduling with static code.",
+    "placeholders": [
+      "date",
+      "time"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "date": "Dec 30",
+      "time": "10:30 AM"
+    },
+    "difficulty_tags": [
+      "date_time",
+      "multiple_placeholders",
+      "static_code"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "trvl_018",
+    "dataset_version": "2.0.0",
+    "category": "travel_booking",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "long",
+    "source_en": "Car rental booking #{rental_id} at {airport} includes unlimited mileage. Fuel deposit of ₹5,000.00 will be refunded upon safe return of #{rental_id}.",
+    "reference_ta": "{airport} விமான நிலையத்தில் உள்ள கார் வாடகை முன்பதிவு #{rental_id} வரம்பற்ற பயணத் தூரத்தைக் கொண்டுள்ளது. #{rental_id} பாதுகாப்பாகத் திருப்பித் தரப்பட்டதும் ₹5,000.00 எரிபொருள் வைப்புத்தொகை திரும்ப வழங்கப்படும்.",
+    "context": "Long car rental with repeated #{rental_id}, currency, and refund.",
+    "placeholders": [
+      "rental_id",
+      "airport",
+      "rental_id"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "rental_id": "RNT-209",
+      "airport": "MAA"
+    },
+    "difficulty_tags": [
+      "ambiguous_term",
+      "currency",
+      "long",
+      "multiple_placeholders",
+      "repeated_placeholder"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "trvl_019",
+    "dataset_version": "2.0.0",
+    "category": "travel_booking",
+    "channel": "push",
+    "tone": "neutral",
+    "length_bucket": "short",
+    "source_en": "Toll tag recharge of ₹{amount} completed.",
+    "reference_ta": "சுங்கச்சாவடி அட்டை ₹{amount} ரீசார்ஜ் செய்யப்பட்டது.",
+    "context": "FASTag recharge.",
+    "placeholders": [
+      "amount"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "amount": "1,499.00"
+    },
+    "difficulty_tags": [
+      "currency",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "trvl_020",
+    "dataset_version": "2.0.0",
+    "category": "travel_booking",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Train {train_no} arrives at Platform {platform}.",
+    "reference_ta": "ரயில் {train_no} நடைமேடை {platform}-க்கு வருகிறது.",
+    "context": "Platform announcement.",
+    "placeholders": [
+      "train_no",
+      "platform"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "train_no": "12675",
+      "platform": "4"
+    },
+    "difficulty_tags": [
+      "multiple_placeholders",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "trvl_021",
+    "dataset_version": "2.0.0",
+    "category": "travel_booking",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "medium",
+    "source_en": "Travel insurance policy INS-6190 issued. Contact claims@tamilrail.in for assistance.",
+    "reference_ta": "பயணக் காப்பீட்டு பாலிசி INS-6190 வழங்கப்பட்டது. உதவிக்கு claims@tamilrail.in முகவரியைத் தொடர்பு கொள்ளவும்.",
+    "context": "Travel insurance email with static code.",
+    "placeholders": [],
+    "brand_names": [],
+    "sample_vars": {},
+    "difficulty_tags": [
+      "email",
+      "static_code"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "trvl_022",
+    "dataset_version": "2.0.0",
+    "category": "travel_booking",
+    "channel": "push",
+    "tone": "friendly",
+    "length_bucket": "short",
+    "source_en": "Check weather in {city} before packing for {date}!",
+    "reference_ta": "{date} பயணத்திற்குப் புறப்படும் முன் {city} வானிலையைச் சரிபார்க்கவும்!",
+    "context": "Friendly trip prep nudge.",
+    "placeholders": [
+      "city",
+      "date"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "city": "Madurai",
+      "date": "Dec 30"
+    },
+    "difficulty_tags": [
+      "date_time",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "trvl_023",
+    "dataset_version": "2.0.0",
+    "category": "travel_booking",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Ferry departure moved to {new_time} due to high tide.",
+    "reference_ta": "அலை ஏற்றம் காரணமாக படகு புறப்படும் நேரம் {new_time} மணிக்கு மாற்றப்பட்டுள்ளது.",
+    "context": "Ferry schedule adjustment.",
+    "placeholders": [
+      "new_time"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "new_time": "4:15 PM"
+    },
+    "difficulty_tags": [
+      "date_time"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "trvl_024",
+    "dataset_version": "2.0.0",
+    "category": "travel_booking",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "E-boarding pass sent to {email} for {passenger_name}.",
+    "reference_ta": "{passenger_name}-க்கான மின்-பயண அனுமதிச் சீட்டு {email} முகவரிக்கு அனுப்பப்பட்டது.",
+    "context": "Boarding pass email.",
+    "placeholders": [
+      "email",
+      "passenger_name"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "email": "arun@example.com",
+      "passenger_name": "Lakshmi"
+    },
+    "difficulty_tags": [
+      "multiple_placeholders",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "trvl_025",
+    "dataset_version": "2.0.0",
+    "category": "travel_booking",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Seat preference changed from Window to Aisle for {flight_no}.",
+    "reference_ta": "விமானம் {flight_no}-க்கான இருக்கை விருப்பம் சாளர இருக்கையிலிருந்து நடைபாதை இருக்கையாக மாற்றப்பட்டது.",
+    "context": "Seat change from/to directionality.",
+    "placeholders": [
+      "flight_no"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "flight_no": "6E-412"
+    },
+    "difficulty_tags": [],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "gen_001",
+    "dataset_version": "2.0.0",
+    "category": "general",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Scheduled maintenance starts at {time} on {date}.",
+    "reference_ta": "{date} அன்று {time} மணிக்குத் திட்டமிடப்பட்ட பராமரிப்புப் பணி தொடங்கும்.",
+    "context": "System maintenance notice.",
+    "placeholders": [
+      "time",
+      "date"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "time": "10:30 AM",
+      "date": "Dec 30"
+    },
+    "difficulty_tags": [
+      "date_time",
+      "multiple_placeholders",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "gen_002",
+    "dataset_version": "2.0.0",
+    "category": "general",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Terms of service updated effective {date} at https://payflow.in/terms.",
+    "reference_ta": "சேவை விதிமுறைகள் {date} முதல் https://payflow.in/terms பக்கத்தில் புதுப்பிக்கப்பட்டுள்ளன.",
+    "context": "Legal policy update URL.",
+    "placeholders": [
+      "date"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "date": "Dec 30"
+    },
+    "difficulty_tags": [
+      "date_time",
+      "url"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "gen_003",
+    "dataset_version": "2.0.0",
+    "category": "general",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "long",
+    "source_en": "Dear {user_name}, scheduled PayFlow maintenance runs from 2:00 AM to 4:00 AM on {date}. During this window, ticket #{ticket_id} updates may be delayed; monitor live status at https://status.payflow.in or contact ops@payflow.in.",
+    "reference_ta": "அன்புள்ள {user_name}, {date} அன்று அதிகாலை 2:00 மணி முதல் 4:00 மணி வரை PayFlow பராமரிப்புப் பணி நடைபெறும். இக்காலத்தில் கோரிக்கை #{ticket_id} புதுப்பிப்புகள் தாமதமாகலாம்; நிலையை https://status.payflow.in பக்கத்தில் காணவும் அல்லது ops@payflow.in முகவரியைத் தொடர்பு கொள்ளவும்.",
+    "context": "Long maintenance notice with time range, brand, URL, and email.",
+    "placeholders": [
+      "user_name",
+      "date",
+      "ticket_id"
+    ],
+    "brand_names": [
+      "PayFlow"
+    ],
+    "sample_vars": {
+      "user_name": "Arun",
+      "date": "Dec 30",
+      "ticket_id": "TKT-662"
+    },
+    "difficulty_tags": [
+      "brand_name",
+      "date_time",
+      "email",
+      "long",
+      "multiple_placeholders",
+      "url"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "gen_004",
+    "dataset_version": "2.0.0",
+    "category": "general",
+    "channel": "push",
+    "tone": "friendly",
+    "length_bucket": "short",
+    "source_en": "New dark mode is here, {user_name}! Try it in Settings.",
+    "reference_ta": "புதிய டார்க் மோட் வந்துவிட்டது, {user_name}! அமைப்புகளில் முயற்சி செய்யுங்கள்.",
+    "context": "Feature announcement.",
+    "placeholders": [
+      "user_name"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "user_name": "Arun"
+    },
+    "difficulty_tags": [],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "gen_005",
+    "dataset_version": "2.0.0",
+    "category": "general",
+    "channel": "sms",
+    "tone": "neutral",
+    "length_bucket": "short",
+    "source_en": "Support ticket #{ticket_id} marked as resolved.",
+    "reference_ta": "உதவி கோரிக்கை #{ticket_id} தீர்க்கப்பட்டதாகக் குறிக்கப்பட்டது.",
+    "context": "Neutral ticket resolution.",
+    "placeholders": [
+      "ticket_id"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "ticket_id": "TKT-662"
+    },
+    "difficulty_tags": [
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "gen_006",
+    "dataset_version": "2.0.0",
+    "category": "general",
+    "channel": "push",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Cloud storage is {percent}% full.",
+    "reference_ta": "கிளவுட் சேமிப்பகம் {percent}% நிரம்பியுள்ளது.",
+    "context": "Storage quota percentage warning.",
+    "placeholders": [
+      "percent"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "percent": "92"
+    },
+    "difficulty_tags": [
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "gen_007",
+    "dataset_version": "2.0.0",
+    "category": "general",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "medium",
+    "source_en": "{member_name} joined workspace {workspace} as {role}. Welcome {member_name}!",
+    "reference_ta": "{member_name} {workspace} பணியிடத்தில் {role} ஆக இணைந்தார். {member_name}-க்கு நல்வரவு!",
+    "context": "Team invite without fabricating unstated possessive 'your'; repeated {member_name}.",
+    "placeholders": [
+      "member_name",
+      "workspace",
+      "role",
+      "member_name"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "member_name": "Priya",
+      "workspace": "CoreEng",
+      "role": "Editor"
+    },
+    "difficulty_tags": [
+      "multiple_placeholders",
+      "repeated_placeholder"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "gen_008",
+    "dataset_version": "2.0.0",
+    "category": "general",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Your PayFlow Pro subscription renews on {date} for ₹{amount}.",
+    "reference_ta": "உங்கள் PayFlow Pro சந்தா {date} அன்று ₹{amount}-க்கு புதுப்பிக்கப்படும்.",
+    "context": "Subscription renewal.",
+    "placeholders": [
+      "date",
+      "amount"
+    ],
+    "brand_names": [
+      "PayFlow"
+    ],
+    "sample_vars": {
+      "date": "Dec 30",
+      "amount": "1,499.00"
+    },
+    "difficulty_tags": [
+      "brand_name",
+      "currency",
+      "date_time",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "gen_009",
+    "dataset_version": "2.0.0",
+    "category": "general",
+    "channel": "push",
+    "tone": "friendly",
+    "length_bucket": "short",
+    "source_en": "App update v{{version}} is ready to install!",
+    "reference_ta": "செயலி பதிப்பு v{{version}} நிறுவத் தயாராக உள்ளது!",
+    "context": "App release with mustache placeholder.",
+    "placeholders": [
+      "version"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "version": "3.4.0"
+    },
+    "difficulty_tags": [
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "gen_010",
+    "dataset_version": "2.0.0",
+    "category": "general",
+    "channel": "sms",
+    "tone": "neutral",
+    "length_bucket": "short",
+    "source_en": "Data export completed in {seconds} seconds.",
+    "reference_ta": "தரவு ஏற்றுமதி {seconds} வினாடிகளில் முடிந்தது.",
+    "context": "Neutral export confirmation.",
+    "placeholders": [
+      "seconds"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "seconds": "14"
+    },
+    "difficulty_tags": [
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "gen_011",
+    "dataset_version": "2.0.0",
+    "category": "general",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Webhook endpoint ${endpoint} returned HTTP 500 error.",
+    "reference_ta": "வெப்ஹூக் முகவரி ${endpoint} HTTP 500 பிழையை அளித்தது.",
+    "context": "Developer webhook failure with ${var} syntax.",
+    "placeholders": [
+      "endpoint"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "endpoint": "https://hooks.example.com/events"
+    },
+    "difficulty_tags": [],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "gen_012",
+    "dataset_version": "2.0.0",
+    "category": "general",
+    "channel": "push",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Backup BK-2026 finished cleanly at {time}.",
+    "reference_ta": "காப்பு நகல் BK-2026 {time} மணிக்குச் சரியாக முடிந்தது.",
+    "context": "Backup job alert with static code and time.",
+    "placeholders": [
+      "time"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "time": "10:30 AM"
+    },
+    "difficulty_tags": [
+      "date_time",
+      "short",
+      "static_code"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "gen_013",
+    "dataset_version": "2.0.0",
+    "category": "general",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Support agent {agent_name} replied to ticket #{ticket_id}.",
+    "reference_ta": "உதவி முகவர் {agent_name} கோரிக்கை #{ticket_id}-க்கு பதிலளித்தார்.",
+    "context": "Support reply.",
+    "placeholders": [
+      "agent_name",
+      "ticket_id"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "agent_name": "Vikram",
+      "ticket_id": "TKT-662"
+    },
+    "difficulty_tags": [
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "gen_014",
+    "dataset_version": "2.0.0",
+    "category": "general",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Your free trial ends in %(days)s days on {date}.",
+    "reference_ta": "உங்கள் இலவச சோதனைக் காலம் %(days)s நாட்களில் {date} அன்று முடிவடைகிறது.",
+    "context": "Mixed printf and brace placeholders.",
+    "placeholders": [
+      "days",
+      "date"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "days": "5",
+      "date": "Dec 30"
+    },
+    "difficulty_tags": [
+      "date_time",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "gen_015",
+    "dataset_version": "2.0.0",
+    "category": "general",
+    "channel": "push",
+    "tone": "friendly",
+    "length_bucket": "short",
+    "source_en": "Weekly productivity digest for {week} is ready!",
+    "reference_ta": "{week} வாராந்திர சுருக்கம் பார்க்கத் தயாராக உள்ளது!",
+    "context": "Friendly weekly digest.",
+    "placeholders": [
+      "week"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "week": "Dec 14-20"
+    },
+    "difficulty_tags": [
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "gen_016",
+    "dataset_version": "2.0.0",
+    "category": "general",
+    "channel": "sms",
+    "tone": "neutral",
+    "length_bucket": "short",
+    "source_en": "Server region {region} recovered normally.",
+    "reference_ta": "சேவையகப் பகுதி {region} இயல்பு நிலைக்குத் திரும்பியது.",
+    "context": "Incident recovery.",
+    "placeholders": [
+      "region"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "region": "ap-south-1"
+    },
+    "difficulty_tags": [
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "gen_017",
+    "dataset_version": "2.0.0",
+    "category": "general",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "long",
+    "source_en": "Notification preferences saved for {user_name}. Adjust alerts anytime at https://app.payflow.in/prefs or email support@payflow.in regarding preferences for {user_name}.",
+    "reference_ta": "{user_name}-க்கான அறிவிப்பு விருப்பங்கள் சேமிக்கப்பட்டன. https://app.payflow.in/prefs தளத்தில் எப்போது வேண்டுமானாலும் மாற்றலாம் அல்லது {user_name} விருப்பங்கள் குறித்து support@payflow.in முகவரிக்கு எழுதலாம்.",
+    "context": "Long settings confirmation with repeated {user_name}, URL, and email.",
+    "placeholders": [
+      "user_name",
+      "user_name"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "user_name": "Arun"
+    },
+    "difficulty_tags": [
+      "email",
+      "long",
+      "repeated_placeholder",
+      "url"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "gen_018",
+    "dataset_version": "2.0.0",
+    "category": "general",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Feedback #{fb_id} received. Thank you, {user_name}.",
+    "reference_ta": "கருத்து #{fb_id} பெறப்பட்டது. நன்றி, {user_name}.",
+    "context": "Feedback acknowledgement.",
+    "placeholders": [
+      "fb_id",
+      "user_name"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "fb_id": "FB-108",
+      "user_name": "Arun"
+    },
+    "difficulty_tags": [
+      "multiple_placeholders",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "gen_019",
+    "dataset_version": "2.0.0",
+    "category": "general",
+    "channel": "push",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Daily digest email paused per your settings.",
+    "reference_ta": "உங்கள் அமைப்புகளின்படி தினசரி சுருக்க மின்னஞ்சல் நிறுத்தப்பட்டது.",
+    "context": "Digest pause status.",
+    "placeholders": [],
+    "brand_names": [],
+    "sample_vars": {},
+    "difficulty_tags": [
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "gen_020",
+    "dataset_version": "2.0.0",
+    "category": "general",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Device battery charge for {sensor_id} reached 100%.",
+    "reference_ta": "சாதனம் {sensor_id} பேட்டரி சார்ஜ் 100% அடைந்தது.",
+    "context": "IoT battery charge sense of 'charge'.",
+    "placeholders": [
+      "sensor_id"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "sensor_id": "SNS-12"
+    },
+    "difficulty_tags": [
+      "ambiguous_term",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "gen_021",
+    "dataset_version": "2.0.0",
+    "category": "general",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Document {doc_name} shared with {recipient} with Edit permission.",
+    "reference_ta": "{doc_name} ஆவணம் {recipient}-உடன் திருத்தும் அனுமதியுடன் பகிரப்பட்டது.",
+    "context": "Collaboration share notification.",
+    "placeholders": [
+      "doc_name",
+      "recipient"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "doc_name": "Q4 Roadmap",
+      "recipient": "Deepak"
+    },
+    "difficulty_tags": [
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "gen_022",
+    "dataset_version": "2.0.0",
+    "category": "general",
+    "channel": "push",
+    "tone": "friendly",
+    "length_bucket": "short",
+    "source_en": "Congrats on 1 year with PayFlow, {user_name}!",
+    "reference_ta": "PayFlow-உடன் 1 ஆண்டு நிறைவுக்கு வாழ்த்துகள், {user_name}!",
+    "context": "Anniversary milestone with brand.",
+    "placeholders": [
+      "user_name"
+    ],
+    "brand_names": [
+      "PayFlow"
+    ],
+    "sample_vars": {
+      "user_name": "Arun"
+    },
+    "difficulty_tags": [
+      "brand_name",
+      "short"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "gen_023",
+    "dataset_version": "2.0.0",
+    "category": "general",
+    "channel": "sms",
+    "tone": "neutral",
+    "length_bucket": "short",
+    "source_en": "Task assignment #{task_id} transferred to {team_name}.",
+    "reference_ta": "பணி ஒதுக்கீடு #{task_id} {team_name} குழுவிற்கு மாற்றப்பட்டது.",
+    "context": "Workplace sense of 'assignment' (பணி ஒதுக்கீடு, distinct from academic coursework).",
+    "placeholders": [
+      "task_id",
+      "team_name"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "task_id": "TSK-412",
+      "team_name": "PlatformOps"
+    },
+    "difficulty_tags": [
+      "ambiguous_term",
+      "multiple_placeholders"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "gen_024",
+    "dataset_version": "2.0.0",
+    "category": "general",
+    "channel": "email",
+    "tone": "formal",
+    "length_bucket": "medium",
+    "source_en": "Incident INC-402 resolved at {time}. Root cause report posted on {url}.",
+    "reference_ta": "சிக்கல் INC-402 {time} மணிக்குத் தீர்க்கப்பட்டது. காரண அறிக்கை {url} பக்கத்தில் வெளியிடப்பட்டுள்ளது.",
+    "context": "Post-incident report with static code and URL placeholder.",
+    "placeholders": [
+      "time",
+      "url"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "time": "10:30 AM",
+      "url": "https://status.payflow.in/inc-402"
+    },
+    "difficulty_tags": [
+      "date_time",
+      "multiple_placeholders",
+      "static_code"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  },
+  {
+    "id": "gen_025",
+    "dataset_version": "2.0.0",
+    "category": "general",
+    "channel": "sms",
+    "tone": "formal",
+    "length_bucket": "short",
+    "source_en": "Account deletion scheduled for {date} unless cancelled.",
+    "reference_ta": "ரத்து செய்யப்படாவிட்டால் {date} அன்று கணக்கு நீக்கம் நடைபெறும்.",
+    "context": "Scheduled account deletion warning.",
+    "placeholders": [
+      "date"
+    ],
+    "brand_names": [],
+    "sample_vars": {
+      "date": "Dec 30"
+    },
+    "difficulty_tags": [
+      "date_time"
+    ],
+    "review_status": "unverified",
+    "reviewer_status": "none_assigned",
+    "reference_provenance": "ai_generated_unverified"
+  }
+]
