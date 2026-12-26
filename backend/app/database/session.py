@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from typing import Any
 
-from sqlalchemy import Engine, create_engine, event
+from sqlalchemy import Engine, create_engine, event, inspect, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 DEFAULT_SQLITE_URL = "sqlite:///./tamil_notify.db"
@@ -47,8 +47,50 @@ def create_session_factory(engine: Engine) -> sessionmaker[Session]:
     return sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 
-def init_db(engine: Engine) -> None:
-    """Create all database tables if they do not exist."""
+def _ensure_column(
+    engine: Engine, table_name: str, column_name: str, ddl_type: str
+) -> None:
+    """Safely add new columns to pre-existing SQLite/PostgreSQL tables during init_db."""
+    inspector = inspect(engine)
+    existing = {col["name"] for col in inspector.get_columns(table_name)}
+    if column_name not in existing:
+        with engine.begin() as conn:
+            conn.execute(text(f"ALTER TABLE {table_name} ADD COLUMN {column_name} {ddl_type}"))
+
+
+def init_db(engine: Engine, *, seed_defaults: bool = True) -> None:
+    """Create all database tables, upgrade missing columns, and seed default glossary terms once."""
     from . import models  # noqa: F401
+    from app.intelligence.glossary import DEFAULT_GLOSSARY_RULES
+
+    inspector = inspect(engine)
+    existing_tables = set(inspector.get_table_names())
+    had_glossary_table = "glossary_terms" in existing_tables
 
     Base.metadata.create_all(bind=engine)
+
+    if "templates" in existing_tables:
+        _ensure_column(engine, "templates", "notification_type", "VARCHAR(64) NOT NULL DEFAULT 'general'")
+        _ensure_column(engine, "templates", "tone", "VARCHAR(32) NOT NULL DEFAULT 'neutral'")
+        _ensure_column(engine, "templates", "context_description", "TEXT NOT NULL DEFAULT ''")
+    if "translations" in existing_tables:
+        json_default = "'{}'" if engine.dialect.name == "sqlite" else "'{}'::json"
+        _ensure_column(engine, "translations", "context_used", f"JSON NOT NULL DEFAULT {json_default}")
+
+    if seed_defaults and not had_glossary_table:
+        session_factory = create_session_factory(engine)
+        with session_factory() as session:
+            for rule in DEFAULT_GLOSSARY_RULES:
+                term_clean = rule.source_term.strip()
+                session.add(
+                    models.GlossaryTerm(
+                        source_term=term_clean,
+                        source_term_lower=term_clean.lower(),
+                        category="global",
+                        allowed_tamil_stems=list(rule.allowed_tamil_stems),
+                        preferred_tamil=rule.allowed_tamil_stems[0] if rule.allowed_tamil_stems else None,
+                        note=rule.note,
+                        is_active=True,
+                    )
+                )
+            session.commit()

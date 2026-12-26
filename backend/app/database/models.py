@@ -33,6 +33,9 @@ class Template(Base):
     template_key: Mapped[str] = mapped_column(String(128), unique=True, nullable=False, index=True)
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     category: Mapped[str] = mapped_column(String(64), nullable=False, default="general", index=True)
+    notification_type: Mapped[str] = mapped_column(String(64), nullable=False, default="general")
+    tone: Mapped[str] = mapped_column(String(32), nullable=False, default="neutral")
+    context_description: Mapped[str] = mapped_column(Text, nullable=False, default="")
     channel: Mapped[str] = mapped_column(String(32), nullable=False, default="sms", index=True)
     source_language: Mapped[str] = mapped_column(String(16), nullable=False, default="en")
     current_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
@@ -98,6 +101,7 @@ class Translation(Base):
     validation_passed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     validation_errors: Mapped[list[dict[str, Any]]] = mapped_column(JSON, nullable=False, default=list)
     validation_warnings: Mapped[list[dict[str, Any]]] = mapped_column(JSON, nullable=False, default=list)
+    context_used: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
     reviewed_by: Mapped[str | None] = mapped_column(String(128), nullable=True)
     review_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
@@ -130,3 +134,25 @@ class TranslationReview(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
 
     translation: Mapped[Translation] = relationship(back_populates="reviews")
+
+
+class GlossaryTerm(Base):
+    """Database-backed domain glossary term mapping English terms to approved Tamil stems."""
+
+    __tablename__ = "glossary_terms"
+    __table_args__ = (
+        UniqueConstraint("source_term_lower", "category", name="uq_glossary_term_category"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    source_term: Mapped[str] = mapped_column(String(128), nullable=False)
+    source_term_lower: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
+    category: Mapped[str] = mapped_column(String(64), nullable=False, default="global", index=True)
+    allowed_tamil_stems: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    preferred_tamil: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    note: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow, onupdate=_utcnow
+    )

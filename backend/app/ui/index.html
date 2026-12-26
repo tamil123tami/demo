@@ -173,6 +173,24 @@
             </select>
           </div>
         </div>
+        <div class="row">
+          <div class="col" style="flex:1">
+            <label for="newNotifType">Notification Type</label>
+            <input id="newNotifType" type="text" value="general" placeholder="transaction_success" />
+          </div>
+          <div class="col">
+            <label for="newTone">Tone</label>
+            <select id="newTone">
+              <option value="neutral">neutral</option>
+              <option value="formal">formal</option>
+              <option value="friendly">friendly</option>
+            </select>
+          </div>
+        </div>
+        <div class="col">
+          <label for="newContextDesc">Context Description (optional)</label>
+          <input id="newContextDesc" type="text" placeholder="e.g. Bank debit alert for merchant transfer" />
+        </div>
         <div class="col">
           <label for="newBrands">Brand Names (comma-separated)</label>
           <input id="newBrands" type="text" placeholder="PayFlow" />
@@ -209,7 +227,25 @@
             <label for="editEnglish">English Source (saving changes bumps version &amp; marks older translations stale)</label>
             <textarea id="editEnglish" rows="2"></textarea>
             <div class="row">
-              <button id="updateSourceBtn" class="secondary" type="button">Update English Source</button>
+              <div class="col" style="flex:1">
+                <label for="editNotifType">Notification Type</label>
+                <input id="editNotifType" type="text" placeholder="general" />
+              </div>
+              <div class="col">
+                <label for="editTone">Tone</label>
+                <select id="editTone">
+                  <option value="neutral">neutral</option>
+                  <option value="formal">formal</option>
+                  <option value="friendly">friendly</option>
+                </select>
+              </div>
+            </div>
+            <div class="col">
+              <label for="editContextDesc">Context Description</label>
+              <input id="editContextDesc" type="text" placeholder="Domain or disambiguation note" />
+            </div>
+            <div class="row">
+              <button id="updateSourceBtn" class="secondary" type="button">Update English Source &amp; Context</button>
             </div>
           </div>
 
@@ -254,7 +290,26 @@
           </div>
 
           <div id="validationBox" style="margin-top:10px;"></div>
+          <div id="contextUsedBox" style="margin-top:8px; font-size:12px; color:var(--muted);"></div>
         </div>
+      </div>
+
+      <div class="card">
+        <h2>Glossary Terms (Module 3)</h2>
+        <div class="row">
+          <input id="glFilterCat" type="text" placeholder="Filter category (e.g. global, fintech)" style="flex:1" />
+          <button id="glRefreshBtn" class="secondary" type="button">Load Glossary</button>
+        </div>
+        <div class="row">
+          <input id="glSourceTerm" type="text" placeholder="English term (e.g. charge)" style="flex:1" />
+          <input id="glCategory" type="text" value="global" placeholder="category" style="width:120px" />
+        </div>
+        <div class="row">
+          <input id="glStems" type="text" placeholder="Allowed Tamil stems (comma-separated, e.g. கட்டண, வசூல)" style="flex:1" />
+          <input id="glNote" type="text" placeholder="Note (optional)" style="flex:1" />
+          <button id="glAddBtn" type="button">Add Term</button>
+        </div>
+        <div id="glossaryList"></div>
       </div>
     </section>
   </main>
@@ -390,6 +445,12 @@
 
       $("editTamil").value = tr.translated_content;
       renderValidationBox(tr);
+      const cu = tr.context_used || {};
+      const ambig = (cu.ambiguous_terms || []).filter((a) => a.needs_disambiguation).map((a) => a.term);
+      const gCount = Object.keys(cu.glossary || {}).length;
+      $("contextUsedBox").textContent = Object.keys(cu).length
+        ? `Context used: category=${cu.category || "-"} · type=${cu.notification_type || "-"} · tone=${cu.tone || "-"} · glossary rules=${gCount}${ambig.length ? ` · ambiguous: ${ambig.join(", ")}` : ""}`
+        : "";
     }
 
     function renderTemplateList() {
@@ -442,9 +503,12 @@
       $("emptyState").style.display = "none";
       $("detailPane").style.display = "block";
       $("selKey").textContent = tpl.template_key;
-      $("selMeta").textContent = `${tpl.category} · ${tpl.channel}`;
+      $("selMeta").textContent = `${tpl.category} · ${tpl.notification_type || "general"} · ${tpl.tone || "neutral"} · ${tpl.channel}`;
       $("selVersion").textContent = `v${tpl.current_version}`;
       $("editEnglish").value = tpl.content;
+      $("editNotifType").value = tpl.notification_type || "general";
+      $("editTone").value = tpl.tone || "neutral";
+      $("editContextDesc").value = tpl.context_description || "";
       $("renderedEn").textContent = tpl.content;
       renderSampleVarInputs(tpl);
       await loadTranslations(tpl.template_key);
@@ -488,7 +552,14 @@
       setStatus("Preview rendered.");
     }
 
-    $("loadBtn").addEventListener("click", () => loadTemplates().catch((e) => setStatus(e.message, true)));
+    $("loadBtn").addEventListener("click", async () => {
+      try {
+        await loadTemplates();
+        await loadGlossary();
+      } catch (e) {
+        setStatus(e.message, true);
+      }
+    });
     $("refreshListBtn").addEventListener("click", () => loadTemplates().catch((e) => setStatus(e.message, true)));
 
     $("createBtn").addEventListener("click", async () => {
@@ -502,6 +573,9 @@
             template_key: $("newKey").value.trim(),
             name: $("newName").value.trim(),
             category: $("newCategory").value.trim() || "general",
+            notification_type: $("newNotifType").value.trim() || "general",
+            tone: $("newTone").value || "neutral",
+            context_description: $("newContextDesc").value.trim(),
             channel: $("newChannel").value,
             brand_names: brands,
             content: $("newContent").value,
@@ -522,7 +596,15 @@
         setStatus("Translating with IndicTrans2...");
         await apiFetch(`/api/v1/templates/${encodeURIComponent(state.selectedTemplate.template_key)}/translate`, {
           method: "POST",
-          body: JSON.stringify({ channel: state.selectedTemplate.channel }),
+          body: JSON.stringify({
+            channel: state.selectedTemplate.channel,
+            context: {
+              category: state.selectedTemplate.category,
+              notification_type: $("editNotifType").value.trim() || "general",
+              tone: $("editTone").value || "neutral",
+              description: $("editContextDesc").value.trim(),
+            },
+          }),
         });
         await loadTranslations(state.selectedTemplate.template_key);
         setStatus("Translation saved (pending_review).");
@@ -536,7 +618,12 @@
       try {
         const updated = await apiFetch(`/api/v1/templates/${encodeURIComponent(state.selectedTemplate.template_key)}`, {
           method: "PUT",
-          body: JSON.stringify({ content: $("editEnglish").value }),
+          body: JSON.stringify({
+            content: $("editEnglish").value,
+            notification_type: $("editNotifType").value.trim() || "general",
+            tone: $("editTone").value || "neutral",
+            context_description: $("editContextDesc").value.trim(),
+          }),
         });
         await loadTemplates();
         await selectTemplate(updated);
@@ -593,6 +680,95 @@
         });
         await loadTranslations(state.selectedTemplate.template_key);
         setStatus("Translation rejected.");
+      } catch (e) {
+        setStatus(e.message, true);
+      }
+    });
+
+    async function loadGlossary() {
+      const cat = $("glFilterCat").value.trim();
+      const qs = cat ? `?category=${encodeURIComponent(cat)}` : "";
+      const terms = await apiFetch(`/api/v1/glossary${qs}`);
+      const container = $("glossaryList");
+      container.replaceChildren();
+      if (!terms.length) {
+        const empty = document.createElement("div");
+        empty.textContent = "No glossary terms found.";
+        empty.style.color = "var(--muted)";
+        container.appendChild(empty);
+        return;
+      }
+      terms.forEach((t) => {
+        const row = document.createElement("div");
+        row.className = "tpl-item";
+        row.style.display = "flex";
+        row.style.justifyContent = "space-between";
+        row.style.alignItems = "center";
+        row.style.gap = "8px";
+
+        const info = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = `${t.source_term} [${t.category}]`;
+        const stems = document.createElement("div");
+        stems.style.fontSize = "12px";
+        stems.style.color = "var(--muted)";
+        stems.textContent = `Stems: ${(t.allowed_tamil_stems || []).join(", ")}${t.note ? " — " + t.note : ""}`;
+        info.append(title, stems);
+
+        const actions = document.createElement("div");
+        actions.className = "row";
+        actions.style.margin = "0";
+
+        const toggleBtn = document.createElement("button");
+        toggleBtn.className = "secondary";
+        toggleBtn.type = "button";
+        toggleBtn.textContent = t.is_active ? "Active" : "Paused";
+        toggleBtn.addEventListener("click", async () => {
+          try {
+            await apiFetch(`/api/v1/glossary/${t.id}`, {
+              method: "PUT",
+              body: JSON.stringify({ is_active: !t.is_active }),
+            });
+            await loadGlossary();
+          } catch (e) { setStatus(e.message, true); }
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "reject";
+        delBtn.type = "button";
+        delBtn.textContent = "Delete";
+        delBtn.addEventListener("click", async () => {
+          try {
+            await apiFetch(`/api/v1/glossary/${t.id}`, { method: "DELETE" });
+            await loadGlossary();
+            setStatus(`Deleted glossary term '${t.source_term}'.`);
+          } catch (e) { setStatus(e.message, true); }
+        });
+
+        actions.append(toggleBtn, delBtn);
+        row.append(info, actions);
+        container.appendChild(row);
+      });
+    }
+
+    $("glRefreshBtn").addEventListener("click", () => loadGlossary().catch((e) => setStatus(e.message, true)));
+    $("glAddBtn").addEventListener("click", async () => {
+      try {
+        const stems = $("glStems").value.split(",").map((s) => s.trim()).filter(Boolean);
+        await apiFetch("/api/v1/glossary", {
+          method: "POST",
+          body: JSON.stringify({
+            source_term: $("glSourceTerm").value.trim(),
+            category: $("glCategory").value.trim() || "global",
+            allowed_tamil_stems: stems,
+            note: $("glNote").value.trim(),
+          }),
+        });
+        $("glSourceTerm").value = "";
+        $("glStems").value = "";
+        $("glNote").value = "";
+        await loadGlossary();
+        setStatus("Added glossary term.");
       } catch (e) {
         setStatus(e.message, true);
       }

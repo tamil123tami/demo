@@ -7,6 +7,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
+from app.intelligence.context import coerce_notification_context
 from app.intelligence.glossary import (
     DEFAULT_GLOSSARY_RULES,
     GlossaryRule,
@@ -113,6 +114,11 @@ def _strip_dynamic_spans(text: str) -> str:
     return s
 
 
+_TAMIL_INFORMAL_PRONOUN_RE = re.compile(
+    r"(?:^|[\s.,:;!?\"'()\[\]/\-])(நீ|உன்|உன்னை|உன்னுடைய|உனக்கு)(?=$|[\s.,:;!?\"'()\[\]/\-])"
+)
+
+
 def _clean_url(url: str) -> str:
     return url.rstrip(".,;:!?)]")
 
@@ -135,6 +141,8 @@ class TranslationValidator:
         brand_names: tuple[str, ...] | list[str] = (),
         channel: Literal["sms", "push", "email"] = "sms",
         sample_vars: dict[str, Any] | None = None,
+        glossary_rules: tuple[GlossaryRule, ...] | list[GlossaryRule] | None = None,
+        context: dict[str, Any] | Any | None = None,
     ) -> ValidationReport:
         """Run all deterministic validation rules and return errors + warnings separately.
         SMS length is checked only when `channel == "sms"` (using rendered text when
@@ -367,7 +375,10 @@ class TranslationValidator:
             )
 
         # 11. Required glossary terms (flag only; never auto-replace)
-        for g_issue in check_glossary(src_no_ph, translated_ta, rules=self.glossary_rules):
+        effective_glossary = (
+            tuple(glossary_rules) if glossary_rules is not None else self.glossary_rules
+        )
+        for g_issue in check_glossary(src_no_ph, translated_ta, rules=effective_glossary):
             warnings.append(
                 ValidationIssue(
                     code="missing_glossary_term",
@@ -379,6 +390,26 @@ class TranslationValidator:
                     },
                 )
             )
+
+        # 12. Formal tone check (warn if casual second-person Tamil pronouns appear)
+        tone = "neutral"
+        if context is not None:
+            ctx_obj = coerce_notification_context(context)
+            tone = ctx_obj.tone
+            if tone == "formal":
+                informal_match = _TAMIL_INFORMAL_PRONOUN_RE.search(translated_ta)
+                if informal_match:
+                    warnings.append(
+                        ValidationIssue(
+                            code="tone_mismatch",
+                            severity="warning",
+                            message=(
+                                f"Template tone is 'formal', but informal pronoun "
+                                f"'{informal_match.group(1)}' was detected (prefer நீங்கள்/உங்கள்)."
+                            ),
+                            details={"tone": tone, "found": informal_match.group(1)},
+                        )
+                    )
 
         return ValidationReport(
             passed=len(errors) == 0,

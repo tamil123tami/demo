@@ -1,7 +1,19 @@
-"""Small domain glossary & brand protection utilities (subset from Module 3)."""
+"""Module 3 — Context analyzer, domain glossary rules, and brand/static-code protection."""
 
 from __future__ import annotations
 
+from .context import (
+    AMBIGUOUS_TERMS,
+    TONE_GUIDANCE,
+    VALID_TONES,
+    AnalyzedContext,
+    ContextAnalyzer,
+    NotificationContext,
+    ToneType,
+    coerce_notification_context,
+    merge_glossary_rules,
+    normalize_tone,
+)
 from .glossary import (
     DEFAULT_BRAND_NAMES,
     DEFAULT_GLOSSARY_RULES,
@@ -12,14 +24,32 @@ from .glossary import (
     extract_static_codes,
     translate_with_brand_protection,
 )
+from .glossary_service import (
+    DuplicateGlossaryTermError,
+    GlossaryManager,
+    GlossaryTermNotFoundError,
+)
 
 __all__ = [
+    "AMBIGUOUS_TERMS",
     "DEFAULT_BRAND_NAMES",
     "DEFAULT_GLOSSARY_RULES",
+    "TONE_GUIDANCE",
+    "VALID_TONES",
+    "AnalyzedContext",
     "BrandProtectedTranslation",
+    "ContextAnalyzer",
+    "DuplicateGlossaryTermError",
     "GlossaryIssue",
+    "GlossaryManager",
     "GlossaryRule",
+    "GlossaryTermNotFoundError",
+    "NotificationContext",
+    "ToneType",
     "check_glossary",
+    "coerce_notification_context",
     "extract_static_codes",
+    "merge_glossary_rules",
+    "normalize_tone",
     "translate_with_brand_protection",
 ]

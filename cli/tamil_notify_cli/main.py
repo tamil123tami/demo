@@ -48,6 +48,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_create.add_argument("--name", required=True, help="Human-readable template name")
     p_create.add_argument("--content", required=True, help="English source template")
     p_create.add_argument("--category", default="general")
+    p_create.add_argument("--notification-type", default="general")
+    p_create.add_argument("--tone", default="neutral", choices=["neutral", "formal", "friendly"])
+    p_create.add_argument("--context-desc", default="")
     p_create.add_argument("--channel", default="sms", choices=["sms", "push", "email"])
     p_create.add_argument("--brands", default="", help="Comma-separated brand names")
     p_create.add_argument("--sample-vars", default="{}", help="JSON object of sample vars")
@@ -65,6 +68,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_tr.add_argument("--channel", default=None, choices=["sms", "push", "email"])
     p_tr.add_argument("--strategy", default="opaque", choices=["opaque", "hinted"])
     p_tr.add_argument("--language", default="ta")
+    p_tr.add_argument("--category", default=None)
+    p_tr.add_argument("--notification-type", default=None)
+    p_tr.add_argument("--tone", default=None, choices=["neutral", "formal", "friendly"])
+    p_tr.add_argument("--context-desc", default=None)
+    p_tr.add_argument("--glossary", default=None, help="JSON object mapping term -> list of Tamil stems")
 
     # approve
     p_app = sub.add_parser("approve", help="Approve a translation by translation ID")
@@ -85,6 +93,23 @@ def build_parser() -> argparse.ArgumentParser:
     p_fetch.add_argument("--vars", default="{}", help="JSON object of runtime variables")
     p_fetch.add_argument("--channel", default=None, choices=["sms", "push", "email"])
     p_fetch.add_argument("--language", default="ta")
+
+    # glossary
+    p_gl = sub.add_parser("glossary", help="Manage database glossary terms")
+    gl_sub = p_gl.add_subparsers(dest="glossary_command", required=True)
+    p_gl_list = gl_sub.add_parser("list", help="List glossary terms")
+    p_gl_list.add_argument("--category", default=None)
+    p_gl_list.add_argument("--active-only", action="store_true")
+    p_gl_list.add_argument("--query", default=None)
+
+    p_gl_add = gl_sub.add_parser("add", help="Add a glossary term")
+    p_gl_add.add_argument("--term", required=True, help="English source term")
+    p_gl_add.add_argument("--stems", required=True, help="Comma-separated approved Tamil stems")
+    p_gl_add.add_argument("--category", default="global")
+    p_gl_add.add_argument("--note", default="")
+
+    p_gl_del = gl_sub.add_parser("delete", help="Delete a glossary term by ID")
+    p_gl_del.add_argument("term_id", type=int)
 
     return parser
 
@@ -123,6 +148,9 @@ def run_cli(
                     "name": args.name,
                     "content": args.content,
                     "category": args.category,
+                    "notification_type": args.notification_type,
+                    "tone": args.tone,
+                    "context_description": args.context_desc,
                     "channel": args.channel,
                     "brand_names": brands,
                     "sample_vars": sample_vars,
@@ -141,14 +169,32 @@ def run_cli(
             resp = http.get("/api/v1/templates", headers=headers, params=params)
         elif args.command == "translate":
             ident = quote(str(args.identifier), safe="")
+            ctx_payload: dict[str, Any] = {}
+            if args.category is not None:
+                ctx_payload["category"] = args.category
+            if args.notification_type is not None:
+                ctx_payload["notification_type"] = args.notification_type
+            if args.tone is not None:
+                ctx_payload["tone"] = args.tone
+            if args.context_desc is not None:
+                ctx_payload["description"] = args.context_desc
+            if args.glossary is not None:
+                parsed_gl = _parse_json_object(args.glossary, "--glossary")
+                ctx_payload["glossary"] = {
+                    str(k): ([str(v)] if isinstance(v, str) else [str(s) for s in v])
+                    for k, v in parsed_gl.items()
+                }
+            req_body: dict[str, Any] = {
+                "target_language": args.language,
+                "channel": args.channel,
+                "strategy": args.strategy,
+            }
+            if ctx_payload:
+                req_body["context"] = ctx_payload
             resp = http.post(
                 f"/api/v1/templates/{ident}/translate",
                 headers=headers,
-                json={
-                    "target_language": args.language,
-                    "channel": args.channel,
-                    "strategy": args.strategy,
-                },
+                json=req_body,
             )
         elif args.command == "approve":
             resp = http.post(
@@ -180,6 +226,33 @@ def run_cli(
                     "channel": args.channel,
                 },
             )
+        elif args.command == "glossary":
+            if args.glossary_command == "list":
+                params = {}
+                if args.category:
+                    params["category"] = args.category
+                if args.active_only:
+                    params["active_only"] = "true"
+                if args.query:
+                    params["query"] = args.query
+                resp = http.get("/api/v1/glossary", headers=headers, params=params)
+            elif args.glossary_command == "add":
+                stems = [s.strip() for s in args.stems.split(",") if s.strip()]
+                resp = http.post(
+                    "/api/v1/glossary",
+                    headers=headers,
+                    json={
+                        "source_term": args.term,
+                        "allowed_tamil_stems": stems,
+                        "category": args.category,
+                        "note": args.note,
+                    },
+                )
+            elif args.glossary_command == "delete":
+                resp = http.delete(f"/api/v1/glossary/{args.term_id}", headers=headers)
+            else:
+                print(f"Unknown glossary command: {args.glossary_command}", file=err)
+                return 2
         else:
             print(f"Unknown command: {args.command}", file=err)
             return 2
@@ -188,7 +261,10 @@ def run_cli(
             print(f"Error ({resp.status_code}): {resp.text}", file=err)
             return 1
 
-        print(json.dumps(resp.json(), ensure_ascii=False, indent=2), file=out)
+        if resp.status_code == 204 or not resp.content:
+            print(json.dumps({"deleted": True}, indent=2), file=out)
+        else:
+            print(json.dumps(resp.json(), ensure_ascii=False, indent=2), file=out)
         return 0
     except ValueError as exc:
         print(f"Error: {exc}", file=err)

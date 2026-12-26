@@ -292,8 +292,14 @@ class PlaceholderEngine:
         strict: bool = True,
         src_lang: str = "eng_Latn",
         tgt_lang: str = "tam_Taml",
+        context: dict[str, Any] | None = None,
     ) -> PlaceholderValidationResult:
         """End-to-end Module 2 flow: parse -> mask -> translate -> restore -> validate."""
         masked = self.mask(text, strategy=strategy)
-        res = provider.translate(masked.masked_text, src_lang=src_lang, tgt_lang=tgt_lang)
+        res = provider.translate(
+            masked.masked_text,
+            context=context,
+            src_lang=src_lang,
+            tgt_lang=tgt_lang,
+        )
         return self.restore_and_validate(masked, res.translated_text, strict=strict)

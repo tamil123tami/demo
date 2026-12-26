@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from typing import Any
 
 from app.placeholders import PlaceholderEngine, PlaceholderValidationResult
 from app.translation.base import TranslationProvider
@@ -127,6 +128,7 @@ def translate_with_brand_protection(
     engine: PlaceholderEngine | None = None,
     strategy: str = "opaque",
     protect_static_codes: bool = True,
+    context: dict[str, Any] | None = None,
 ) -> BrandProtectedTranslation:
     """Mask `{var_name}` placeholders, brand names (like `PayFlow`), and static
     alphanumeric codes (like `TXN99812`) before translation, then restore all unchanged.
@@ -165,6 +167,7 @@ def translate_with_brand_protection(
         provider,
         strategy=strategy,  # type: ignore[arg-type]
         strict=True,
+        context=context,
     )
 
     final_text = val_res.restored_text

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import asdict
-from typing import Literal
+from typing import Any, Literal
 
 from sqlalchemy import or_, select, update
 from sqlalchemy.exc import IntegrityError
@@ -16,7 +16,14 @@ from app.database.models import (
     Translation,
     TranslationReview,
 )
-from app.intelligence.glossary import translate_with_brand_protection
+from app.intelligence import (
+    AnalyzedContext,
+    ContextAnalyzer,
+    GlossaryManager,
+    NotificationContext,
+    normalize_tone,
+    translate_with_brand_protection,
+)
 from app.placeholders import PlaceholderEngine, PlaceholderValidationError
 from app.translation.base import TranslationProvider
 from app.validation import TranslationValidator, ValidationIssue
@@ -57,12 +64,15 @@ class TemplateManager:
         session: Session,
         placeholder_engine: PlaceholderEngine | None = None,
         validator: TranslationValidator | None = None,
+        context_analyzer: ContextAnalyzer | None = None,
     ) -> None:
         self.session = session
         self.placeholder_engine = placeholder_engine or PlaceholderEngine()
         self.validator = validator or TranslationValidator(
             placeholder_engine=self.placeholder_engine
         )
+        self.context_analyzer = context_analyzer or ContextAnalyzer()
+        self.glossary_manager = GlossaryManager(session)
 
     @staticmethod
     def _validate_channel(channel: str) -> str:
@@ -80,9 +90,14 @@ class TemplateManager:
         brand_names: list[str] | tuple[str, ...] = (),
         sample_vars: dict[str, str] | None = None,
         source_language: str = "en",
+        notification_type: str = "general",
+        tone: str = "neutral",
+        context_description: str = "",
     ) -> Template:
         """Create a new template and record its immutable version 1."""
         self._validate_channel(channel)
+        clean_tone = normalize_tone(tone)
+        clean_category = (category or "general").strip().lower() or "general"
         # Enforce `{var_name}` placeholder syntax at creation time.
         self.placeholder_engine.parse(content)
         content_hash = _hash_content(content)
@@ -90,7 +105,10 @@ class TemplateManager:
         template = Template(
             template_key=template_key,
             name=name,
-            category=category,
+            category=clean_category,
+            notification_type=(notification_type or "general").strip() or "general",
+            tone=clean_tone,
+            context_description=(context_description or "").strip(),
             channel=channel,
             source_language=source_language,
             current_version=1,
@@ -151,6 +169,9 @@ class TemplateManager:
         channel: Channel | None = None,
         brand_names: list[str] | tuple[str, ...] | None = None,
         sample_vars: dict[str, str] | None = None,
+        notification_type: str | None = None,
+        tone: str | None = None,
+        context_description: str | None = None,
     ) -> Template:
         """Update template metadata and/or English content.
         - If `content` changes, increments `current_version`, saves a new immutable
@@ -164,7 +185,13 @@ class TemplateManager:
         if name is not None:
             template.name = name
         if category is not None:
-            template.category = category
+            template.category = category.strip().lower() or "general"
+        if notification_type is not None:
+            template.notification_type = notification_type.strip() or "general"
+        if tone is not None:
+            template.tone = normalize_tone(tone)
+        if context_description is not None:
+            template.context_description = context_description.strip()
         if channel is not None:
             template.channel = self._validate_channel(channel)
         if sample_vars is not None:
@@ -207,16 +234,20 @@ class TemplateManager:
             )
             for tr in existing_translations:
                 ver_row = self._get_version_row(template.id, tr.source_version)
+                analyzed = self._analyze_context_for_template(template, ver_row.content)
                 report = self.validator.validate(
                     ver_row.content,
                     tr.translated_content,
                     brand_names=template.brand_names,
                     channel=tr.channel,  # type: ignore[arg-type]
                     sample_vars=template.sample_vars or None,
+                    glossary_rules=analyzed.glossary_rules,
+                    context=analyzed.to_provider_context(),
                 )
                 tr.validation_passed = report.passed
                 tr.validation_errors = _serialize_issues(report.errors)
                 tr.validation_warnings = _serialize_issues(report.warnings)
+                tr.context_used = analyzed.to_provider_context()
                 tr.status = "pending_review"
                 self.session.add(
                     TranslationReview(
@@ -280,6 +311,28 @@ class TemplateManager:
             )
         return ver
 
+    def _analyze_context_for_template(
+        self,
+        template: Template,
+        source_content: str,
+        request_context: NotificationContext | dict[str, Any] | None = None,
+    ) -> AnalyzedContext:
+        requested_category = template.category
+        if isinstance(request_context, NotificationContext) and request_context.category:
+            requested_category = request_context.category
+        elif isinstance(request_context, dict) and request_context.get("category"):
+            requested_category = str(request_context["category"])
+        db_rules = self.glossary_manager.get_rules_for_category(requested_category)
+        return self.context_analyzer.analyze(
+            source_content,
+            request_context,
+            db_rules=db_rules,
+            default_category=template.category,
+            default_notification_type=template.notification_type,
+            default_tone=template.tone,
+            default_description=template.context_description,
+        )
+
     def add_translation(
         self,
         identifier: int | str,
@@ -290,6 +343,7 @@ class TemplateManager:
         model_name: str = "manual",
         source_version: int | None = None,
         sample_vars: dict[str, str] | None = None,
+        context: NotificationContext | dict[str, Any] | None = None,
     ) -> Translation:
         """Validate and store a Tamil translation with `status='pending_review'`."""
         template = self.get_template(identifier)
@@ -297,6 +351,8 @@ class TemplateManager:
         effective_version = source_version or template.current_version
         effective_sample_vars = sample_vars if sample_vars is not None else (template.sample_vars or None)
         ver_row = self._get_version_row(template.id, effective_version)
+        analyzed = self._analyze_context_for_template(template, ver_row.content, context)
+        context_payload = analyzed.to_provider_context()
 
         report = self.validator.validate(
             ver_row.content,
@@ -304,6 +360,8 @@ class TemplateManager:
             brand_names=template.brand_names,
             channel=effective_channel,  # type: ignore[arg-type]
             sample_vars=effective_sample_vars,
+            glossary_rules=analyzed.glossary_rules,
+            context=context_payload,
         )
 
         translation = Translation(
@@ -318,6 +376,7 @@ class TemplateManager:
             validation_passed=report.passed,
             validation_errors=_serialize_issues(report.errors),
             validation_warnings=_serialize_issues(report.warnings),
+            context_used=context_payload,
         )
         self.session.add(translation)
         self.session.commit()
@@ -333,11 +392,14 @@ class TemplateManager:
         channel: Channel | None = None,
         strategy: str = "opaque",
         raise_on_placeholder_error: bool = False,
+        context: NotificationContext | dict[str, Any] | None = None,
     ) -> Translation:
         """Translate current English template with brand/static-code protection, validate,
         and save with `status='pending_review'`.
         """
         template = self.get_template(identifier)
+        analyzed = self._analyze_context_for_template(template, template.content, context)
+        context_payload = analyzed.to_provider_context()
         try:
             protected = translate_with_brand_protection(
                 template.content,
@@ -345,6 +407,7 @@ class TemplateManager:
                 brand_names=template.brand_names,
                 engine=self.placeholder_engine,
                 strategy=strategy,
+                context=context_payload,
             )
             translated_text = protected.translated_text
         except PlaceholderValidationError as exc:
@@ -361,6 +424,7 @@ class TemplateManager:
             channel=channel,
             model_name=model_name,
             source_version=template.current_version,
+            context=context,
         )
 
     def get_translation(self, translation_id: int) -> Translation:
@@ -402,18 +466,24 @@ class TemplateManager:
         effective_sample_vars = sample_vars if sample_vars is not None else (template.sample_vars or None)
 
         previous_content = translation.translated_content
+        # Preserve tone/notification_type/description from template while re-resolving live DB glossary rules.
+        analyzed = self._analyze_context_for_template(template, ver_row.content)
+        context_payload = analyzed.to_provider_context()
         report = self.validator.validate(
             ver_row.content,
             new_translated_content,
             brand_names=template.brand_names,
             channel=translation.channel,  # type: ignore[arg-type]
             sample_vars=effective_sample_vars,
+            glossary_rules=analyzed.glossary_rules,
+            context=context_payload,
         )
 
         translation.translated_content = new_translated_content
         translation.validation_passed = report.passed
         translation.validation_errors = _serialize_issues(report.errors)
         translation.validation_warnings = _serialize_issues(report.warnings)
+        translation.context_used = context_payload
         translation.status = "pending_review"
 
         self.session.add(

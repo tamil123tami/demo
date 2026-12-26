@@ -1,6 +1,6 @@
 # TamilNotify — Project Status & Remaining Roadmap
 
-**Repository:** `https://github.com/tamil123tami/demo.git` (local branch `main`, latest commit `92abeb2`, remote push pending interactive GitHub HTTPS auth)  
+**Repository:** `https://github.com/tamil123tami/demo.git` (branch `main` synced with `origin/main`)  
 **Target Problem:** [TossHack26 Issue #2 — Tamil Notification Template Translation Engine for Developers](https://github.com/tossconf/TossHack26-ProblemStatements/issues/2#issue-4070214107)
 
 ---
@@ -10,7 +10,7 @@
 - **Python / Runtime:** Python `3.12.13` (`.venv`), `torch==2.14.1+cu126`, `transformers==4.57.6`, `IndicTransToolkit==1.1.1`
 - **Hardware:** `NVIDIA GeForce RTX 4050 Laptop GPU` (6 GB VRAM)
 - **Database:** SQLite default (`sqlite:///./tamil_notify.db`), PostgreSQL supported via `DATABASE_URL` (**PostgreSQL is untested against a live server**)
-- **Automated Tests:** `.venv\Scripts\pytest.exe backend\tests -v` → **`68 passed, 1 warning in 115.57s`** (verified on commit `3b76d60`; the single remaining warning is `starlette.testclient` regarding `httpx` / `httpx2`, with 0 warnings from project code)
+- **Automated Tests:** `.venv\Scripts\pytest.exe backend\tests -v` → **`74 passed, 1 warning in 112.08s`** (the single remaining warning is `starlette.testclient` regarding `httpx` / `httpx2`, with 0 warnings from project code)
 - **Brand Hygiene:** `PayFlow` / `payflow.in` is used across all code, datasets, tests, docs, scripts, and outputs (`Select-String -Pattern 'tamilpay'` → `0` hits)
 - **Local Server:** Running on `http://127.0.0.1:8000` with `IndicTrans2-1B` loaded and `TAMIL_NOTIFY_API_KEY` set for local development
 
@@ -49,16 +49,20 @@
   - Opaque tags: `10/10` token survival, `4/10` sentence correctness
   - Minimal hinted tags: `10/10` token survival, `6/10` sentence correctness
 
-### 3. Module 4 + Core Subset of Module 3 — Validation, Glossary & Brand/Code Masking (`26b043c`)
+### 3. Module 3 & Module 4 — Context Intelligence, Glossary, Validation & Brand/Code Masking (`26b043c` + Module 3 completion)
 - **Files:**
-  - `backend/app/intelligence/__init__.py`, `backend/app/intelligence/glossary.py` — suffix-tolerant required glossary checks (`refund`, `stock`, `assignment`), brand masking (`PayFlow`), and static alphanumeric code masking (`TXN99812`, `ORD-5520`) without treating ordinary words or plain numbers as codes
-  - `backend/app/validation/__init__.py`, `backend/app/validation/validator.py` — `TranslationValidator`
-  - `backend/tests/test_module4_validation.py`
+  - `backend/app/intelligence/__init__.py`, `backend/app/intelligence/context.py` — `NotificationContext`, `AnalyzedContext`, `ContextAnalyzer` (`category`, `notification_type`, `tone`: `formal`/`friendly`/`neutral`, `description`, inline `glossary` overrides, and `AMBIGUOUS_TERMS` disambiguation metadata)
+  - `backend/app/intelligence/glossary_service.py` — `GlossaryManager` CRUD backed by DB `glossary_terms` (`global` + category-specific overrides)
+  - `backend/app/intelligence/glossary.py` — suffix-tolerant required glossary checks, brand masking (`PayFlow`), and static alphanumeric code masking (`TXN99812`, `ORD-5520`) without treating ordinary words or plain numbers as codes
+  - `backend/app/validation/__init__.py`, `backend/app/validation/validator.py` — `TranslationValidator` (including formal `tone_mismatch` warning check)
+  - `backend/tests/test_module3_context_glossary.py`, `backend/tests/test_module4_validation.py`
   - `scripts/eval_module4_known_issues.py`, `outputs/module4_known_issues_eval.json`
 - **Capabilities:**
-  - Returns separated `errors` (blocking approval) and `warnings` (non-blocking review alerts)
-  - Keeps every machine translation in `status="pending_review"`
-  - Checks: empty output & valid Tamil Unicode, placeholder integrity, preserved numbers, currency symbols, dates, times (`8:00 PM`, `10:30 AM`), URLs, emails, line breaks, brand & static code preservation, suffix-tolerant glossary terms (flag-only, no blind auto-replace), and UCS-2 Unicode SMS length limits (`70` chars single part, `67` chars per subsequent part — checked **only** when `channel == "sms"` on `sample_vars`-rendered text)
+  - Seeds the 3 baseline global glossary terms (`refund`, `stock`, `assignment`) once into `glossary_terms` (and safely upgrades legacy SQLite/DB columns in `init_db`)
+  - Forwards `AnalyzedContext` through `PlaceholderEngine` into `TranslationProvider` and stores `context_used` on each `Translation`
+  - Exposes `/api/v1/glossary` CRUD endpoints, `Glossary Terms (Module 3)` UI panel + tone/context controls in `backend/app/ui/index.html`, and CLI `glossary list|add|delete` + context flags on `create`/`translate`
+  - Returns separated `errors` (blocking approval) and `warnings` (non-blocking review alerts) and keeps every machine translation in `status="pending_review"`
+  - Checks: empty output & valid Tamil Unicode, placeholder integrity, preserved numbers, currency symbols, dates, times (`8:00 PM`, `10:30 AM`), URLs, emails, line breaks, brand & static code preservation, suffix-tolerant glossary terms (flag-only, no blind auto-replace), formal-tone informal-pronoun warning, and UCS-2 Unicode SMS length limits (`70` chars single part, `67` chars per subsequent part — checked **only** when `channel == "sms"` on `sample_vars`-rendered text)
 
 ### 4. Modules 5 & 6 — Template Management, Versioning & SQLite/DB Storage (`e6d0314`)
 - **Files:**
@@ -106,9 +110,9 @@
 The items below cover the remaining scope from the full 12-module roadmap and TossHack26 deliverables, ordered from highest to lowest priority.
 
 ### Priority 1 — Complete Module 3 (Context Intelligence & Glossary Management)
-- [ ] **Database-backed `glossary_terms` table + API/UI:** Move beyond the small hardcoded glossary (`refund`, `stock`, `assignment`) so developers can CRUD per-project/global glossary rules via API and UI.
-- [ ] **Rich `NotificationContext` handling:** Formalize structured metadata (`category`, `notification_type`, `tone`: `formal` / `friendly` / `neutral`, free-text `context`) and feed context/tone hints consistently into translation & validation.
-- [ ] **Additional `TranslationProvider` implementations (optional benchmark):** Add `IndicTrans3` (`ai4bharat/IndicTrans3-beta`) and/or an `LLMProvider` behind `TranslationProvider` to compare quality vs IndicTrans2-1B on known failure cases (e.g., `auth_welcome`, `fintech_bill_due`, `edu_assignment_due`).
+- [x] **Database-backed `glossary_terms` table + API/UI:** Implemented `GlossaryTerm`, `GlossaryManager`, `/api/v1/glossary` CRUD endpoints, UI Glossary panel, and CLI `glossary` commands.
+- [x] **Rich `NotificationContext` handling:** Implemented `NotificationContext` + `ContextAnalyzer` (`category`, `notification_type`, `tone`: `formal` / `friendly` / `neutral`, `description`, inline glossary overrides, disambiguation metadata, and formal-tone validation) wired through `TemplateManager`, API, UI, and CLI.
+- [ ] **Additional `TranslationProvider` implementations (optional benchmark):** Add `IndicTrans3` (`ai4bharat/IndicTrans3-beta`) and/or an `LLMProvider` behind `TranslationProvider` to compare quality vs IndicTrans2-1B on known failure cases (e.g., `auth_welcome`, `fintech_bill_due`, `edu_assignment_due`). *(Deferred per user decision to keep IndicTrans2 1B/200M only for now.)*
 
 ### Priority 2 — Expand Module 4 & Module 8 (Channel Previews & Multi-Syntax Placeholders)
 - [ ] **Channel-specific visual preview cards:** Support Push notification cards (title + body + length check) and Email cards (subject + body + length check) alongside the existing SMS UCS-2 character/segment check.
@@ -127,7 +131,7 @@ The items below cover the remaining scope from the full 12-module roadmap and To
 - [ ] **PostgreSQL live verification & migrations:** Test `DATABASE_URL` against a real PostgreSQL instance and add Alembic migrations (currently only tested on SQLite).
 - [ ] **Multi-tenant / background job tables (if needed for hosted deployment):** `users`, `projects`, and async `translation_jobs` tables for multi-developer teams.
 - [ ] **Containerization & Licensing:** Add `Dockerfile`, `docker-compose.yml` (FastAPI + PostgreSQL), and open-source `LICENSE` file.
-- [ ] **Push repository to GitHub:** Run `git push -u origin main` from an interactive terminal with GitHub credentials to publish `https://github.com/tamil123tami/demo.git`.
+- [x] **Push repository to GitHub:** Pushed `main` to `https://github.com/tamil123tami/demo.git`.
 
 ### Priority 6 — Module 11 (Optional React Dashboard Upgrade)
 - [ ] **Full React + TypeScript + Tailwind SPA (`frontend/`):** Upgrade from the current single-page plain HTML/JS console (`backend/app/ui/index.html`) to dedicated `Dashboard`, `Template Editor`, `Notification Preview`, `Translation/Glossary Management`, and version-diff screens if a richer UI is desired.

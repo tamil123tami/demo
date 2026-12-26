@@ -7,10 +7,18 @@ from typing import Generator
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.orm import Session
 
+from app.intelligence import (
+    DuplicateGlossaryTermError,
+    GlossaryManager,
+    GlossaryTermNotFoundError,
+)
 from app.placeholders import PlaceholderValidationError, TemplateSyntaxError
 from app.schemas import (
     ApproveRejectRequest,
     EditTranslationRequest,
+    GlossaryTermCreateRequest,
+    GlossaryTermResponse,
+    GlossaryTermUpdateRequest,
     HealthResponse,
     PreviewRequest,
     PreviewResponse,
@@ -74,6 +82,9 @@ def create_template(
             name=payload.name,
             content=payload.content,
             category=payload.category,
+            notification_type=payload.notification_type,
+            tone=payload.tone,
+            context_description=payload.context_description,
             channel=payload.channel,
             brand_names=payload.brand_names,
             sample_vars=payload.sample_vars,
@@ -135,6 +146,9 @@ def update_template(
             content=payload.content,
             name=payload.name,
             category=payload.category,
+            notification_type=payload.notification_type,
+            tone=payload.tone,
+            context_description=payload.context_description,
             channel=payload.channel,
             brand_names=payload.brand_names,
             sample_vars=payload.sample_vars,
@@ -192,6 +206,7 @@ def translate_template(
     req = payload or TranslateRequest()
     mgr = TemplateManager(db)
     try:
+        ctx_dict = req.context.model_dump(exclude_none=True) if req.context is not None else None
         tr = mgr.translate_and_save(
             _parse_identifier(identifier),
             provider,
@@ -199,6 +214,7 @@ def translate_template(
             channel=req.channel,
             strategy=req.strategy,
             raise_on_placeholder_error=True,
+            context=ctx_dict,
         )
         return TranslationResponse.model_validate(tr)
     except TemplateNotFoundError as exc:
@@ -425,3 +441,88 @@ def preview_translation(
         validation_errors=tr.validation_errors,
         validation_warnings=tr.validation_warnings,
     )
+
+
+@router.get("/api/v1/glossary", response_model=list[GlossaryTermResponse], tags=["glossary"])
+def list_glossary_terms(
+    category: str | None = Query(default=None),
+    active_only: bool = Query(default=False),
+    query: str | None = Query(default=None),
+    db: Session = Depends(get_db),
+) -> list[GlossaryTermResponse]:
+    gm = GlossaryManager(db)
+    terms = gm.list_terms(category=category, active_only=active_only, query=query)
+    return [GlossaryTermResponse.model_validate(t) for t in terms]
+
+
+@router.post(
+    "/api/v1/glossary",
+    response_model=GlossaryTermResponse,
+    status_code=status.HTTP_201_CREATED,
+    tags=["glossary"],
+)
+def create_glossary_term(
+    payload: GlossaryTermCreateRequest, db: Session = Depends(get_db)
+) -> GlossaryTermResponse:
+    gm = GlossaryManager(db)
+    try:
+        term = gm.create_term(
+            source_term=payload.source_term,
+            allowed_tamil_stems=payload.allowed_tamil_stems,
+            category=payload.category,
+            preferred_tamil=payload.preferred_tamil,
+            note=payload.note,
+            is_active=payload.is_active,
+        )
+        return GlossaryTermResponse.model_validate(term)
+    except DuplicateGlossaryTermError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
+        ) from exc
+
+
+@router.put(
+    "/api/v1/glossary/{term_id}",
+    response_model=GlossaryTermResponse,
+    tags=["glossary"],
+)
+def update_glossary_term(
+    term_id: int,
+    payload: GlossaryTermUpdateRequest,
+    db: Session = Depends(get_db),
+) -> GlossaryTermResponse:
+    gm = GlossaryManager(db)
+    try:
+        term = gm.update_term(
+            term_id,
+            source_term=payload.source_term,
+            category=payload.category,
+            allowed_tamil_stems=payload.allowed_tamil_stems,
+            preferred_tamil=payload.preferred_tamil,
+            note=payload.note,
+            is_active=payload.is_active,
+        )
+        return GlossaryTermResponse.model_validate(term)
+    except GlossaryTermNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except DuplicateGlossaryTermError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
+        ) from exc
+
+
+@router.delete(
+    "/api/v1/glossary/{term_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    tags=["glossary"],
+)
+def delete_glossary_term(term_id: int, db: Session = Depends(get_db)) -> None:
+    gm = GlossaryManager(db)
+    try:
+        gm.delete_term(term_id)
+    except GlossaryTermNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
