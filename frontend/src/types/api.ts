@@ -8,8 +8,17 @@ export interface ValidationIssue {
   details: Record<string, unknown>;
 }
 
+export interface NotificationContextPayload {
+  category?: string;
+  notification_type?: string;
+  tone?: ToneType;
+  description?: string;
+  glossary?: Record<string, string[]>;
+}
+
 export interface Template {
   id: number;
+  project_id?: number | null;
   template_key: string;
   name: string;
   category: string;
@@ -61,6 +70,15 @@ export interface Translation {
   updated_at: string;
 }
 
+export interface ValidationResult {
+  translation_id: number | null;
+  passed: boolean;
+  status: string;
+  errors: ValidationIssue[];
+  warnings: ValidationIssue[];
+  metrics: Record<string, unknown>;
+}
+
 export interface PreviewResponse {
   template_key: string;
   source_version: number;
@@ -84,6 +102,18 @@ export interface PreviewResponse {
   validation_passed: boolean;
   validation_errors: ValidationIssue[];
   validation_warnings: ValidationIssue[];
+}
+
+export interface RuntimeFetchResponse {
+  template_key: string;
+  source_version: number;
+  target_language: string;
+  channel: ChannelType;
+  translation_id: number;
+  translated_subject: string;
+  rendered_subject: string;
+  translated_content: string;
+  rendered_content: string;
 }
 
 export interface GlossaryTerm {
@@ -113,7 +143,62 @@ export interface TranslationMemoryMatch {
   same_channel: boolean;
 }
 
+export interface Project {
+  id: number;
+  project_key: string;
+  name: string;
+  description: string;
+  owner_id: number | null;
+  created_at: string;
+}
+
+export interface ProjectApiKeyMetadata {
+  id: number;
+  project_id: number;
+  user_id: number | null;
+  name: string;
+  key_prefix: string;
+  is_active: boolean;
+  revoked_at: string | null;
+  last_used_at: string | null;
+  created_at: string;
+}
+
+export interface ProjectApiKeyCreated {
+  key: ProjectApiKeyMetadata;
+  plaintext_key: string;
+}
+
+export interface UserRecord {
+  id: number;
+  email: string;
+  name: string;
+  role: string;
+  created_at: string;
+}
+
+export interface TranslationJob {
+  id: number;
+  project_id: number | null;
+  template_id: number;
+  translation_id: number | null;
+  target_language: string;
+  channel: ChannelType;
+  status: "queued" | "running" | "completed" | "failed" | string;
+  model_name: string;
+  error_message: string;
+  latency_ms: number | null;
+  created_at: string;
+  completed_at: string | null;
+}
+
+export interface TranslationJobResult {
+  job: TranslationJob;
+  translation: Translation | null;
+}
+
 export interface DashboardStats {
+  project_key?: string;
   total_templates: number;
   total_translations: number;
   approved_translations: number;
@@ -124,4 +209,9 @@ export interface DashboardStats {
   glossary_terms: number;
   jobs_total: number;
   jobs_completed: number;
+}
+
+export interface HealthStatus {
+  status: string;
+  model_name: string;
 }
