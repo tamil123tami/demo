@@ -113,6 +113,22 @@ $env:TAMIL_NOTIFY_API_KEY = "change-me-local-key"
 
 ---
 
+## Docker (Untested)
+
+Build and run the CPU container defined in [Dockerfile](Dockerfile) *(untested — Docker Desktop daemon was not running locally)*:
+
+```powershell
+docker build -t tamil-notify .
+docker run --rm -p 8000:8000 `
+  -e TAMIL_NOTIFY_API_KEY="change-me-local-key" `
+  -e HF_TOKEN="hf_your_read_token" `
+  tamil-notify
+```
+
+*(The IndicTrans2 model downloads on first container start; pass `HF_TOKEN` with accepted access to `ai4bharat/indictrans2-en-indic-1B`.)*
+
+---
+
 ## CLI Usage
 
 In a separate PowerShell terminal while the server is running:
