@@ -12,5 +12,4 @@ tamil_notify.db
 dist/
 build/
 *.egg-info/
-outputs/
 *.log

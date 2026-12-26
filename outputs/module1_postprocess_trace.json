@@ -1,0 +1,44 @@
+{
+  "samples": [
+    {
+      "src_en": "Hello Divya, your order #ORD-8841 worth ₹1,499 has been shipped. Expected delivery: Dec 28.",
+      "preprocessed": "eng_Latn tam_Taml Hello Divya , your order < ID1 > -8841 worth ₹ 1,499 has been shipped . Expected delivery : Dec 28 .",
+      "raw_decode_clean_true": "वणक्कम् तिव्या, उङ्कळ् आर्टर् ₹1,499 मतिप्पुळ्ळ < ID1 > - 8841 अऩुप्पप्पट्टुळ्ळतु. टॆलिवरि ऎतिर्पार्क्कप्पटुकिऱतुः टिचम्पर् 28.",
+      "raw_decode_clean_false": "वणक्कम् तिव्या , उङ्कळ् आर्टर् ₹1,499 मतिप्पुळ्ळ < ID1 > - 8841 अऩुप्पप्पट्टुळ्ळतु . टॆलिवरि ऎतिर्पार्क्कप्पटुकिऱतुः टिचम्पर् 28 .",
+      "after_postprocess": "வணக்கம் திவ்யா, உங்கள் ஆர்டர் ₹1,499 மதிப்புள்ள #ORD-8841 அனுப்பப்பட்டுள்ளது. டெலிவரி எதிர்பார்க்கப்படுகிறதுஃ டிசம்பர் 28."
+    },
+    {
+      "src_en": "Your payment of ₹2,500.00 to Chennai Metro was successful. Transaction ID: TXN99812.",
+      "preprocessed": "eng_Latn tam_Taml Your payment of ₹ 2 , < ID1 > to Chennai Metro was successful . Transaction ID : TXN99812 .",
+      "raw_decode_clean_true": "चॆऩ्ऩै मॆट्रोविऱ्कु नीङ्कळ् चॆलुत्तिय ₹2, < ID1 > वॆऱ्ऱिकरमाक इरुन्ततु. परिवर्त्तऩै ऐटिः TXN99812.",
+      "raw_decode_clean_false": "चॆऩ्ऩै मॆट्रोविऱ्कु नीङ्कळ् चॆलुत्तिय ₹2 , < ID1 > वॆऱ्ऱिकरमाक इरुन्ततु . परिवर्त्तऩै ऐटिः TXN99812 .",
+      "after_postprocess": "சென்னை மெட்ரோவிற்கு நீங்கள் செலுத்திய ₹2, 500.00 வெற்றிகரமாக இருந்தது. பரிவர்த்தனை ஐடிஃ TXN99812."
+    },
+    {
+      "src_en": "Reminder: Your electricity bill of ₹1,840 is due on Dec 30. Pay now to avoid late fees.",
+      "preprocessed": "eng_Latn tam_Taml Reminder : Your electricity bill of ₹ 1,840 is due on Dec 30 . Pay now to avoid late fees .",
+      "raw_decode_clean_true": "निऩैवूट्टुङ्कळ्ः टिचम्पर् 30आम् तेति उङ्कळ् मिऩ्चार कट्टणमाऩ 1,840 रूपाय् चॆलुत्त वेण्टुम्. तामतक् कट्टणत्तैत् तविर्क्क इप्पोतु पणम् चॆलुत्तुङ्कळ्.",
+      "raw_decode_clean_false": "निऩैवूट्टुङ्कळ्ः टिचम्पर् 30आम् तेति उङ्कळ् मिऩ्चार कट्टणमाऩ 1,840 रूपाय् चॆलुत्त वेण्टुम् . तामतक् कट्टणत्तैत् तविर्क्क इप्पोतु पणम् चॆलुत्तुङ्कळ् .",
+      "after_postprocess": "நினைவூட்டுங்கள்ஃ டிசம்பர் 30ஆம் தேதி உங்கள் மின்சார கட்டணமான 1,840 ரூபாய் செலுத்த வேண்டும். தாமதக் கட்டணத்தைத் தவிர்க்க இப்போது பணம் செலுத்துங்கள்."
+    },
+    {
+      "src_en": "Alert: Your account balance ending in 4321 is below ₹1,000.",
+      "preprocessed": "eng_Latn tam_Taml Alert : Your account balance ending in 4321 is below ₹ 1,000 .",
+      "raw_decode_clean_true": "ऎच्चरिक्कैः 4321 इल् मुटिवटैयुम् उङ्कळ् कणक्कु इरुप्पु ₹1,000 क्कुम् कुऱैवाक उळ्ळतु.",
+      "raw_decode_clean_false": "ऎच्चरिक्कैः 4321 इल् मुटिवटैयुम् उङ्कळ् कणक्कु इरुप्पु ₹1,000 क्कुम् कुऱैवाक उळ्ळतु .",
+      "after_postprocess": "எச்சரிக்கைஃ 4321 இல் முடிவடையும் உங்கள் கணக்கு இருப்பு ₹1,000 க்கும் குறைவாக உள்ளது."
+    }
+  ],
+  "direct_tests": [
+    {
+      "case": "Devanagari visarga ':' confusion -> Tamil aytham",
+      "devanagari_input": "डिलीवरीः दिसंबर 28",
+      "transliterated_to_ta": "டிலீவரீஃ திஸஂபர 28"
+    },
+    {
+      "case": "Real Tamil word with genuine aytham (अः / எஃகு)",
+      "devanagari_input": "अः एह्कु",
+      "transliterated_to_ta": "அஃ ஏஹ்கு"
+    }
+  ]
+}

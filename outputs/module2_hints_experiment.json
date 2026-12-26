@@ -1,0 +1,155 @@
+{
+  "rows": [
+    {
+      "id": "auth_otp",
+      "template_en": "Your verification code is {otp}. It is valid for {minutes} minutes. Do not share it with anyone.",
+      "opaque_input": "Your verification code is <ID901>. It is valid for <ID902> minutes. Do not share it with anyone.",
+      "opaque_raw": "உங்கள் சரிபார்ப்பு குறியீடு <ID901>. இது <ID902> நிமிடங்களுக்கு செல்லுபடியாகும். அதை யாருடனும் பகிர்ந்து கொள்ள வேண்டாம்.",
+      "opaque_restored": "உங்கள் சரிபார்ப்பு குறியீடு {otp}. இது {minutes} நிமிடங்களுக்கு செல்லுபடியாகும். அதை யாருடனும் பகிர்ந்து கொள்ள வேண்டாம்.",
+      "opaque_token_survived": true,
+      "hinted_input": "Your verification code is <ID901>. It is valid for <ID902> minutes. Do not share it with anyone.",
+      "hinted_raw": "உங்கள் சரிபார்ப்பு குறியீடு <ID901>. இது <ID902> நிமிடங்களுக்கு செல்லுபடியாகும். அதை யாருடனும் பகிர்ந்து கொள்ள வேண்டாம்.",
+      "hinted_restored": "உங்கள் சரிபார்ப்பு குறியீடு {otp}. இது {minutes} நிமிடங்களுக்கு செல்லுபடியாகும். அதை யாருடனும் பகிர்ந்து கொள்ள வேண்டாம்.",
+      "hinted_token_survived": true
+    },
+    {
+      "id": "auth_login_alert",
+      "template_en": "New login detected on your account from {device} in {location}. If this was not you, reset your password immediately.",
+      "opaque_input": "New login detected on your account from <ID901> in <ID902>. If this was not you, reset your password immediately.",
+      "opaque_raw": "<ID902> இல் உள்ள <ID901> இலிருந்து உங்கள் கணக்கில் புதிய உள்நுழைவு கண்டறியப்பட்டது. இது நீங்கள் இல்லையென்றால், உங்கள் கடவுச்சொல்லை உடனடியாக மீட்டமைக்கவும்.",
+      "opaque_restored": "{location} இல் உள்ள {device} இலிருந்து உங்கள் கணக்கில் புதிய உள்நுழைவு கண்டறியப்பட்டது. இது நீங்கள் இல்லையென்றால், உங்கள் கடவுச்சொல்லை உடனடியாக மீட்டமைக்கவும்.",
+      "opaque_token_survived": true,
+      "hinted_input": "New login detected on your account from <ID901> in <ID902>. If this was not you, reset your password immediately.",
+      "hinted_raw": "<ID902> இல் உள்ள <ID901> இலிருந்து உங்கள் கணக்கில் புதிய உள்நுழைவு கண்டறியப்பட்டது. இது நீங்கள் இல்லையென்றால், உங்கள் கடவுச்சொல்லை உடனடியாக மீட்டமைக்கவும்.",
+      "hinted_restored": "{location} இல் உள்ள {device} இலிருந்து உங்கள் கணக்கில் புதிய உள்நுழைவு கண்டறியப்பட்டது. இது நீங்கள் இல்லையென்றால், உங்கள் கடவுச்சொல்லை உடனடியாக மீட்டமைக்கவும்.",
+      "hinted_token_survived": true
+    },
+    {
+      "id": "auth_password_reset",
+      "template_en": "Hi {user_name}, your password has been changed successfully.",
+      "opaque_input": "Hi <ID901>, your password has been changed successfully.",
+      "opaque_raw": "வணக்கம் <ID901>, உங்கள் கடவுச்சொல் வெற்றிகரமாக மாற்றப்பட்டுள்ளது.",
+      "opaque_restored": "வணக்கம் {user_name}, உங்கள் கடவுச்சொல் வெற்றிகரமாக மாற்றப்பட்டுள்ளது.",
+      "opaque_token_survived": true,
+      "hinted_input": "Hi <ID901>, your password has been changed successfully.",
+      "hinted_raw": "வணக்கம் <ID901>, உங்கள் கடவுச்சொல் வெற்றிகரமாக மாற்றப்பட்டுள்ளது.",
+      "hinted_restored": "வணக்கம் {user_name}, உங்கள் கடவுச்சொல் வெற்றிகரமாக மாற்றப்பட்டுள்ளது.",
+      "hinted_token_survived": true
+    },
+    {
+      "id": "auth_welcome",
+      "template_en": "Welcome to {app_name}, {user_name}! Your account is now verified and ready to use.",
+      "opaque_input": "Welcome to <ID901>, <ID902>! Your account is now verified and ready to use.",
+      "opaque_raw": "<ID901>, <ID902> க்கு வரவேற்கிறோம்! உங்கள் கணக்கு இப்போது சரிபார்க்கப்பட்டு பயன்படுத்த தயாராக உள்ளது.",
+      "opaque_restored": "{app_name}, {user_name} க்கு வரவேற்கிறோம்! உங்கள் கணக்கு இப்போது சரிபார்க்கப்பட்டு பயன்படுத்த தயாராக உள்ளது.",
+      "opaque_token_survived": true,
+      "hinted_input": "Welcome to app <ID901>, <ID902>! Your account is now verified and ready to use.",
+      "hinted_raw": "பயன்பாட்டிற்கு வரவேற்கிறோம் <ID901>, <ID902>! உங்கள் கணக்கு இப்போது சரிபார்க்கப்பட்டு பயன்படுத்த தயாராக உள்ளது.",
+      "hinted_restored": "பயன்பாட்டிற்கு வரவேற்கிறோம் {app_name}, {user_name}! உங்கள் கணக்கு இப்போது சரிபார்க்கப்பட்டு பயன்படுத்த தயாராக உள்ளது.",
+      "hinted_token_survived": true
+    },
+    {
+      "id": "ecom_order_placed",
+      "template_en": "Thank you {user_name}! Your order #{order_id} has been placed successfully.",
+      "opaque_input": "Thank you <ID901>! Your order #<ID902> has been placed successfully.",
+      "opaque_raw": "நன்றி <ID901>! உங்கள் ஆர்டர் #<ID902> வெற்றிகரமாக வைக்கப்பட்டுள்ளது.",
+      "opaque_restored": "நன்றி {user_name}! உங்கள் ஆர்டர் #{order_id} வெற்றிகரமாக வைக்கப்பட்டுள்ளது.",
+      "opaque_token_survived": true,
+      "hinted_input": "Thank you <ID901>! Your order #<ID902> has been placed successfully.",
+      "hinted_raw": "நன்றி <ID901>! உங்கள் ஆர்டர் #<ID902> வெற்றிகரமாக வைக்கப்பட்டுள்ளது.",
+      "hinted_restored": "நன்றி {user_name}! உங்கள் ஆர்டர் #{order_id} வெற்றிகரமாக வைக்கப்பட்டுள்ளது.",
+      "hinted_token_survived": true
+    },
+    {
+      "id": "ecom_order_shipped",
+      "template_en": "Hello {user_name}, your order #{order_id} worth ₹{amount} has been shipped. Expected delivery: {delivery_date}.",
+      "opaque_input": "Hello <ID901>, your order #<ID902> worth ₹<ID903> has been shipped. Expected delivery: <ID904>.",
+      "opaque_raw": "வணக்கம் <ID901>, உங்கள் ஆர்டர் #<ID902> மதிப்பு ₹ <ID903> அனுப்பப்பட்டுள்ளது. எதிர்பார்க்கப்பட்ட டெலிவரி: <ID904>.",
+      "opaque_restored": "வணக்கம் {user_name}, உங்கள் ஆர்டர் #{order_id} மதிப்பு ₹ {amount} அனுப்பப்பட்டுள்ளது. எதிர்பார்க்கப்பட்ட டெலிவரி: {delivery_date}.",
+      "opaque_token_survived": true,
+      "hinted_input": "Hello <ID901>, your order #<ID902> worth ₹<ID903> has been shipped. Expected delivery: <ID904>.",
+      "hinted_raw": "வணக்கம் <ID901>, உங்கள் ஆர்டர் #<ID902> மதிப்பு ₹ <ID903> அனுப்பப்பட்டுள்ளது. எதிர்பார்க்கப்பட்ட டெலிவரி: <ID904>.",
+      "hinted_restored": "வணக்கம் {user_name}, உங்கள் ஆர்டர் #{order_id} மதிப்பு ₹ {amount} அனுப்பப்பட்டுள்ளது. எதிர்பார்க்கப்பட்ட டெலிவரி: {delivery_date}.",
+      "hinted_token_survived": true
+    },
+    {
+      "id": "ecom_out_for_delivery",
+      "template_en": "Your order #{order_id} is out for delivery today. Share delivery PIN {pin} with the agent.",
+      "opaque_input": "Your order #<ID901> is out for delivery today. Share delivery PIN <ID902> with the agent.",
+      "opaque_raw": "உங்கள் ஆர்டர் #<ID901> இன்று டெலிவரிக்கு வெளியே உள்ளது. டெலிவரி பின் <ID902> ஐ முகவருடன் பகிர்ந்து கொள்ளுங்கள்.",
+      "opaque_restored": "உங்கள் ஆர்டர் #{order_id} இன்று டெலிவரிக்கு வெளியே உள்ளது. டெலிவரி பின் {pin} ஐ முகவருடன் பகிர்ந்து கொள்ளுங்கள்.",
+      "opaque_token_survived": true,
+      "hinted_input": "Your order #<ID901> is out for delivery today. Share delivery PIN <ID902> with the agent.",
+      "hinted_raw": "உங்கள் ஆர்டர் #<ID901> இன்று டெலிவரிக்கு வெளியே உள்ளது. டெலிவரி பின் <ID902> ஐ முகவருடன் பகிர்ந்து கொள்ளுங்கள்.",
+      "hinted_restored": "உங்கள் ஆர்டர் #{order_id} இன்று டெலிவரிக்கு வெளியே உள்ளது. டெலிவரி பின் {pin} ஐ முகவருடன் பகிர்ந்து கொள்ளுங்கள்.",
+      "hinted_token_survived": true
+    },
+    {
+      "id": "ecom_order_delivered",
+      "template_en": "Your order #{order_id} has been delivered. Thank you for shopping with us!",
+      "opaque_input": "Your order #<ID901> has been delivered. Thank you for shopping with us!",
+      "opaque_raw": "உங்கள் ஆர்டர் #<ID901> டெலிவரி செய்யப்பட்டுள்ளது. எங்களுடன் ஷாப்பிங் செய்ததற்கு நன்றி!",
+      "opaque_restored": "உங்கள் ஆர்டர் #{order_id} டெலிவரி செய்யப்பட்டுள்ளது. எங்களுடன் ஷாப்பிங் செய்ததற்கு நன்றி!",
+      "opaque_token_survived": true,
+      "hinted_input": "Your order #<ID901> has been delivered. Thank you for shopping with us!",
+      "hinted_raw": "உங்கள் ஆர்டர் #<ID901> டெலிவரி செய்யப்பட்டுள்ளது. எங்களுடன் ஷாப்பிங் செய்ததற்கு நன்றி!",
+      "hinted_restored": "உங்கள் ஆர்டர் #{order_id} டெலிவரி செய்யப்பட்டுள்ளது. எங்களுடன் ஷாப்பிங் செய்ததற்கு நன்றி!",
+      "hinted_token_survived": true
+    },
+    {
+      "id": "ecom_cart_reminder",
+      "template_en": "Hi {user_name}, you left {item_count} items in your cart. Complete your purchase before stock runs out.",
+      "opaque_input": "Hi <ID901>, you left <ID902> items in your cart. Complete your purchase before stock runs out.",
+      "opaque_raw": "வணக்கம் <ID901>, நீங்கள் உங்கள் கார்ட்டில் <ID902> உருப்படிகளை விட்டு விட்டீர்கள். பங்கு முடிவதற்கு முன்பு உங்கள் வாங்குதலை முடிக்கவும்.",
+      "opaque_restored": "வணக்கம் {user_name}, நீங்கள் உங்கள் கார்ட்டில் {item_count} உருப்படிகளை விட்டு விட்டீர்கள். பங்கு முடிவதற்கு முன்பு உங்கள் வாங்குதலை முடிக்கவும்.",
+      "opaque_token_survived": true,
+      "hinted_input": "Hi <ID901>, you left <ID902> items in your cart. Complete your purchase before stock runs out.",
+      "hinted_raw": "வணக்கம் <ID901>, நீங்கள் உங்கள் கார்ட்டில் <ID902> உருப்படிகளை விட்டு விட்டீர்கள். பங்கு முடிவதற்கு முன்பு உங்கள் வாங்குதலை முடிக்கவும்.",
+      "hinted_restored": "வணக்கம் {user_name}, நீங்கள் உங்கள் கார்ட்டில் {item_count} உருப்படிகளை விட்டு விட்டீர்கள். பங்கு முடிவதற்கு முன்பு உங்கள் வாங்குதலை முடிக்கவும்.",
+      "hinted_token_survived": true
+    },
+    {
+      "id": "fintech_payment_success",
+      "template_en": "Your payment of ₹{amount} to {merchant} was successful. Transaction ID: {transaction_id}.",
+      "opaque_input": "Your payment of ₹<ID901> to <ID902> was successful. Transaction ID: <ID903>.",
+      "opaque_raw": "நீங்கள் செலுத்திய ₹ <ID901> ஐ <ID902> க்கு செலுத்தியது வெற்றிகரமாக இருந்தது. பரிவர்த்தனை ஐடி: <ID903>.",
+      "opaque_restored": "நீங்கள் செலுத்திய ₹ {amount} ஐ {merchant} க்கு செலுத்தியது வெற்றிகரமாக இருந்தது. பரிவர்த்தனை ஐடி: {transaction_id}.",
+      "opaque_token_survived": true,
+      "hinted_input": "Your payment of ₹<ID901> to merchant <ID902> was successful. Transaction ID: <ID903>.",
+      "hinted_raw": "வணிகர் <ID902> க்கு நீங்கள் செலுத்திய ₹ <ID901> பணம் வெற்றிகரமாக செலுத்தப்பட்டது. பரிவர்த்தனை ஐடி: <ID903>.",
+      "hinted_restored": "வணிகர் {merchant} க்கு நீங்கள் செலுத்திய ₹ {amount} பணம் வெற்றிகரமாக செலுத்தப்பட்டது. பரிவர்த்தனை ஐடி: {transaction_id}.",
+      "hinted_token_survived": true
+    }
+  ],
+  "named_tag_probe": "நீங்கள் செலுத்திய ₹ <AMT901> கட்டணத்தை <MERCHANT902> க்கு செலுத்தியது வெற்றிகரமாக இருந்தது. பரிவர்த்தனை ஐடி: <TXN903>.",
+  "suffix_probes": [
+    {
+      "src": "Hi {user_name}, your order #{order_id} was sent to {merchant} in {location}.",
+      "masked": "Hi <ID901>, your order #<ID902> was sent to merchant <ID903> in <ID904>.",
+      "raw_ta": "வணக்கம் <ID901>, உங்கள் ஆர்டர் #<ID902> <ID904> இல் உள்ள வணிகருக்கு <ID903> க்கு அனுப்பப்பட்டது.",
+      "restored": "வணக்கம் {user_name}, உங்கள் ஆர்டர் #{order_id} {location} இல் உள்ள வணிகருக்கு {merchant} க்கு அனுப்பப்பட்டது."
+    },
+    {
+      "src": "Check {user_name}'s balance and pay ₹{amount} from {source} to {merchant}.",
+      "masked": "Check <ID901>'s balance and pay ₹<ID902> from <ID903> to merchant <ID904>.",
+      "raw_ta": "<ID901> இன் இருப்பைச் சரிபார்த்து, <ID903> இலிருந்து வணிகர் <ID904> க்கு ₹ <ID902> செலுத்தவும்.",
+      "restored": "{user_name} இன் இருப்பைச் சரிபார்த்து, {source} இலிருந்து வணிகர் {merchant} க்கு ₹ {amount} செலுத்தவும்."
+    }
+  ],
+  "mixed_cases": [
+    {
+      "src": "Hi {user_name}, pay ₹2,500.00 to {merchant} at https://pay.example.com/inv?id=42 or email support@payflow.in. Order #{order_id}.",
+      "opaque_raw": "வணக்கம் <ID901>, ₹ 2 செலுத்தவும், 500.00 க்கு <ID902> க்கு https://pay.example.com/inv?id=42 அல்லது மின்னஞ்சல் support@payflow.in. ஆர்டர் #<ID903>.",
+      "opaque_restored": "வணக்கம் {user_name}, ₹ 2 செலுத்தவும், 500.00 க்கு {merchant} க்கு https://pay.example.com/inv?id=42 அல்லது மின்னஞ்சல் support@payflow.in. ஆர்டர் #{order_id}.",
+      "hinted_raw": "வணக்கம் <ID901>, வணிகருக்கு ₹2,500.00 செலுத்தவும் https://pay.example.com/inv?id=42 அல்லது மின்னஞ்சல் support@payflow.in. ஆர்டர் #<ID903>.",
+      "hinted_restored": "வணக்கம் {user_name}, வணிகருக்கு ₹2,500.00 செலுத்தவும் https://pay.example.com/inv?id=42 அல்லது மின்னஞ்சல் support@payflow.in. ஆர்டர் #{order_id}."
+    },
+    {
+      "src": "Your OTP {otp} expires in 10 minutes. Visit http://auth.payflow.in or contact help@payflow.in for order #ORD-991.",
+      "opaque_raw": "உங்கள் ஓடிபி <ஐடி901> 10 நிமிடங்களில் காலாவதியாகும். http://auth.payflow.in ஐப் பார்வையிடவும் அல்லது #ORD-991 ஆர்டருக்கு help@payflow.in ஐத் தொடர்பு கொள்ளவும்.",
+      "opaque_restored": "உங்கள் ஓடிபி {otp} 10 நிமிடங்களில் காலாவதியாகும். http://auth.payflow.in ஐப் பார்வையிடவும் அல்லது #ORD-991 ஆர்டருக்கு help@payflow.in ஐத் தொடர்பு கொள்ளவும்.",
+      "hinted_raw": "உங்கள் ஓடிபி <ஐடி901> 10 நிமிடங்களில் காலாவதியாகும். http://auth.payflow.in ஐப் பார்வையிடவும் அல்லது #ORD-991 ஆர்டருக்கு help@payflow.in ஐத் தொடர்பு கொள்ளவும்.",
+      "hinted_restored": "உங்கள் ஓடிபி {otp} 10 நிமிடங்களில் காலாவதியாகும். http://auth.payflow.in ஐப் பார்வையிடவும் அல்லது #ORD-991 ஆர்டருக்கு help@payflow.in ஐத் தொடர்பு கொள்ளவும்."
+    }
+  ]
+}

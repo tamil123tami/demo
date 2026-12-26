@@ -1,0 +1,76 @@
+{
+  "rows": [
+    {
+      "id": "auth_otp",
+      "masked": "Your verification code is <OTP901>. It is valid for <NUM902> minutes. Do not share it with anyone.",
+      "raw_ta": "உங்கள் சரிபார்ப்பு குறியீடு <ஓடிபி901>. இது <எண்902> நிமிடங்களுக்கு செல்லுபடியாகும். அதை யாருடனும் பகிர்ந்து கொள்ள வேண்டாம்.",
+      "exact_survived": false
+    },
+    {
+      "id": "auth_login_alert",
+      "masked": "New login detected on your account from <DEVICE901> in <CITY902>. If this was not you, reset your password immediately.",
+      "raw_ta": "<DEVICE901> இல் இருந்து <CITY902> இல் உங்கள் கணக்கில் புதிய உள்நுழைவு கண்டறியப்பட்டது. இது நீங்கள் இல்லையென்றால், உடனடியாக உங்கள் கடவுச்சொல்லை மீட்டமைக்கவும்.",
+      "exact_survived": true
+    },
+    {
+      "id": "auth_password_reset",
+      "masked": "Hi <USER901>, your password has been changed successfully.",
+      "raw_ta": "வணக்கம் <USER901>, உங்கள் கடவுச்சொல் வெற்றிகரமாக மாற்றப்பட்டுள்ளது.",
+      "exact_survived": true
+    },
+    {
+      "id": "auth_welcome",
+      "masked": "Welcome to <APP901>, <USER902>! Your account is now verified and ready to use.",
+      "raw_ta": "<APP901>, <USER902> க்கு வரவேற்கிறோம்! உங்கள் கணக்கு இப்போது சரிபார்க்கப்பட்டு பயன்படுத்த தயாராக உள்ளது.",
+      "exact_survived": true
+    },
+    {
+      "id": "ecom_order_placed",
+      "masked": "Thank you <USER901>! Your order #<ORDER902> has been placed successfully.",
+      "raw_ta": "நன்றி <USER901>! உங்கள் ஆர்டர் #<ORDER902> வெற்றிகரமாக வைக்கப்பட்டுள்ளது.",
+      "exact_survived": true
+    },
+    {
+      "id": "ecom_order_shipped",
+      "masked": "Hello <USER901>, your order #<ORDER902> worth ₹<AMT903> has been shipped. Expected delivery: <DATE904>.",
+      "raw_ta": "வணக்கம் <USER901>, உங்கள் ஆர்டர் #<ORDER902> மதிப்பு ₹ <AMT903> அனுப்பப்பட்டுள்ளது. எதிர்பார்க்கப்பட்ட டெலிவரி: <DATE904>.",
+      "exact_survived": true
+    },
+    {
+      "id": "ecom_out_for_delivery",
+      "masked": "Your order #<ORDER901> is out for delivery today. Share delivery PIN <PIN902> with the agent.",
+      "raw_ta": "உங்கள் ஆர்டர் #<ORDER901> இன்று டெலிவரிக்கு வெளியே உள்ளது. டெலிவரி பின் <பின்902> ஐ முகவருடன் பகிர்ந்து கொள்ளுங்கள்.",
+      "exact_survived": false
+    },
+    {
+      "id": "ecom_order_delivered",
+      "masked": "Your order #<ORDER901> has been delivered. Thank you for shopping with us!",
+      "raw_ta": "உங்கள் ஆர்டர் #<ORDER901> டெலிவரி செய்யப்பட்டுள்ளது. எங்களுடன் ஷாப்பிங் செய்ததற்கு நன்றி!",
+      "exact_survived": true
+    },
+    {
+      "id": "ecom_cart_reminder",
+      "masked": "Hi <USER901>, you left <NUM902> items in your cart. Complete your purchase before stock runs out.",
+      "raw_ta": "வணக்கம் <USER901>, நீங்கள் உங்கள் கார்ட்டில் <NUM902> உருப்படிகளை விட்டு விட்டீர்கள். பங்கு முடிவதற்கு முன்பு உங்கள் வாங்குதலை முடிக்கவும்.",
+      "exact_survived": true
+    },
+    {
+      "id": "fintech_payment_success",
+      "masked": "Your payment of ₹<AMT901> to <MERCHANT902> was successful. Transaction ID: <TXN903>.",
+      "raw_ta": "நீங்கள் செலுத்திய ₹ <AMT901> கட்டணத்தை <MERCHANT902> க்கு செலுத்தியது வெற்றிகரமாக இருந்தது. பரிவர்த்தனை ஐடி: <TXN903>.",
+      "exact_survived": true
+    }
+  ],
+  "mixed": [
+    {
+      "masked": "Hi <USER901>, pay ₹2,500.00 to <MERCHANT902> at https://pay.example.com/inv?id=42 or email support@payflow.in. Order #<ORDER903>.",
+      "raw_ta": "வணக்கம் <USER901>, ₹ 2 செலுத்தவும், 500.00 க்கு <MERCHANT902> க்கு https://pay.example.com/inv?id=42 அல்லது மின்னஞ்சல் support@payflow.in. ஆர்டர் #<ORDER903>.",
+      "exact_survived": true
+    },
+    {
+      "masked": "Your OTP <OTP901> expires in 10 minutes. Visit http://auth.payflow.in or contact help@payflow.in for order #ORD-991.",
+      "raw_ta": "உங்கள் ஓடிபி <ஓடிபி901> 10 நிமிடங்களில் காலாவதியாகும். http://auth.payflow.in ஐப் பார்வையிடவும் அல்லது #ORD-991 ஆர்டருக்கு help@payflow.in ஐத் தொடர்பு கொள்ளவும்.",
+      "exact_survived": false
+    }
+  ]
+}

@@ -130,7 +130,7 @@ The items below cover the remaining scope from the full 12-module roadmap and To
 - [ ] **Expanded 100–200 template evaluation dataset:** Grow `datasets/` from 20 samples to 100–200 domain templates with native-Tamil human reference translations and run automated chrF / BLEU + human evaluation scripts.
 - [ ] **PostgreSQL live verification & migrations:** Test `DATABASE_URL` against a real PostgreSQL instance and add Alembic migrations (currently only tested on SQLite).
 - [ ] **Multi-tenant / background job tables (if needed for hosted deployment):** `users`, `projects`, and async `translation_jobs` tables for multi-developer teams.
-- [ ] **Containerization & Licensing:** Add `Dockerfile`, `docker-compose.yml` (FastAPI + PostgreSQL), and open-source `LICENSE` file.
+- [ ] **Containerization:** Add `docker-compose.yml` (FastAPI + PostgreSQL) and a build test of the `Dockerfile`.
 - [x] **Push repository to GitHub:** Pushed `main` to `https://github.com/tamil123tami/demo.git`.
 
 ### Priority 6 — Module 11 (Optional React Dashboard Upgrade)

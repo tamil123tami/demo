@@ -1,0 +1,311 @@
+{
+  "known_bad": [
+    {
+      "id": "fintech_refund_processed (1B)",
+      "known_bug": "Dropped 'refund'; changed ₹1,200 -> 1,200 ரூபாய்",
+      "passed": true,
+      "status": "pending_review",
+      "errors": [],
+      "warnings": [
+        "currency_symbol_converted: Currency symbol '₹' was replaced with text (ரூபாய்/ரூ./ரூ).",
+        "sms_length_exceeded: Unicode SMS length 81 chars exceeds single-SMS limit (70); splits into 2 parts (67 chars/part).",
+        "missing_glossary_term: Required glossary term 'refund' missing approved Tamil stem (பணம் திரும்ப, திரும்பப் பெற, திரும்பத் தொகை, திருப்பித் தர, திருப்பிச் செலுத்த, ரீஃபண்ட). Use explicit refund terminology instead of omitting the word."
+      ],
+      "metrics": {
+        "channel": "sms",
+        "char_count": 81,
+        "raw_char_count": 81,
+        "rendered_with_sample_vars": false,
+        "sms_parts": 2,
+        "source_line_breaks": 0,
+        "target_line_breaks": 0,
+        "placeholders_reordered": false
+      }
+    },
+    {
+      "id": "fintech_bill_due (1B)",
+      "known_bug": "Says bill is 'about to be paid' instead of 'must be paid by'",
+      "passed": true,
+      "status": "pending_review",
+      "errors": [],
+      "warnings": [
+        "sms_length_exceeded: Unicode SMS length 137 chars exceeds single-SMS limit (70); splits into 3 parts (67 chars/part)."
+      ],
+      "metrics": {
+        "channel": "sms",
+        "char_count": 137,
+        "raw_char_count": 137,
+        "rendered_with_sample_vars": false,
+        "sms_parts": 3,
+        "source_line_breaks": 0,
+        "target_line_breaks": 0,
+        "placeholders_reordered": false
+      }
+    },
+    {
+      "id": "fintech_bill_due (200M)",
+      "known_bug": "Reminder translated as request ('நினைவூட்டுங்கள்:'); ₹1,840 -> 1,840 ரூபாய்",
+      "passed": true,
+      "status": "pending_review",
+      "errors": [],
+      "warnings": [
+        "currency_symbol_converted: Currency symbol '₹' was replaced with text (ரூபாய்/ரூ./ரூ).",
+        "sms_length_exceeded: Unicode SMS length 147 chars exceeds single-SMS limit (70); splits into 3 parts (67 chars/part)."
+      ],
+      "metrics": {
+        "channel": "sms",
+        "char_count": 147,
+        "raw_char_count": 147,
+        "rendered_with_sample_vars": false,
+        "sms_parts": 3,
+        "source_line_breaks": 0,
+        "target_line_breaks": 0,
+        "placeholders_reordered": false
+      }
+    },
+    {
+      "id": "fintech_payment_failed (200M)",
+      "known_bug": "Self-contradictory phrasing ('paid ₹750 failed to pay')",
+      "passed": true,
+      "status": "pending_review",
+      "errors": [],
+      "warnings": [
+        "sms_length_exceeded: Unicode SMS length 140 chars exceeds single-SMS limit (70); splits into 3 parts (67 chars/part)."
+      ],
+      "metrics": {
+        "channel": "sms",
+        "char_count": 140,
+        "raw_char_count": 140,
+        "rendered_with_sample_vars": false,
+        "sms_parts": 3,
+        "source_line_breaks": 0,
+        "target_line_breaks": 0,
+        "placeholders_reordered": false
+      }
+    },
+    {
+      "id": "fintech_payment_failed (1B)",
+      "known_bug": "User-blaming tone ('you failed to pay')",
+      "passed": true,
+      "status": "pending_review",
+      "errors": [],
+      "warnings": [
+        "sms_length_exceeded: Unicode SMS length 132 chars exceeds single-SMS limit (70); splits into 2 parts (67 chars/part)."
+      ],
+      "metrics": {
+        "channel": "sms",
+        "char_count": 132,
+        "raw_char_count": 132,
+        "rendered_with_sample_vars": false,
+        "sms_parts": 2,
+        "source_line_breaks": 0,
+        "target_line_breaks": 0,
+        "placeholders_reordered": false
+      }
+    },
+    {
+      "id": "ecom_cart_reminder (1B)",
+      "known_bug": "'stock' translated as 'பங்கு' (share) instead of 'கையிருப்பு'",
+      "passed": true,
+      "status": "pending_review",
+      "errors": [],
+      "warnings": [
+        "sms_length_exceeded: Unicode SMS length 118 chars exceeds single-SMS limit (70); splits into 2 parts (67 chars/part).",
+        "missing_glossary_term: Required glossary term 'stock' missing approved Tamil stem (கையிருப்ப, ஸ்டாக்). Use inventory `கையிருப்பு`, not share/portion `பங்கு`."
+      ],
+      "metrics": {
+        "channel": "sms",
+        "char_count": 118,
+        "raw_char_count": 118,
+        "rendered_with_sample_vars": false,
+        "sms_parts": 2,
+        "source_line_breaks": 0,
+        "target_line_breaks": 0,
+        "placeholders_reordered": false
+      }
+    },
+    {
+      "id": "edu_assignment_due (1B)",
+      "known_bug": "'assignment' translated as 'வேலையை' (job)",
+      "passed": true,
+      "status": "pending_review",
+      "errors": [],
+      "warnings": [
+        "sms_length_exceeded: Unicode SMS length 85 chars exceeds single-SMS limit (70); splits into 2 parts (67 chars/part).",
+        "missing_glossary_term: Required glossary term 'assignment' missing approved Tamil stem (ஒப்படைப்ப, பயிற்சி, அசைன்மென்ட). Use academic `ஒப்படைப்பு`/`பயிற்சி`/`அசைன்மென்ட்`, not generic `வேலை`."
+      ],
+      "metrics": {
+        "channel": "sms",
+        "char_count": 85,
+        "raw_char_count": 85,
+        "rendered_with_sample_vars": false,
+        "sms_parts": 2,
+        "source_line_breaks": 0,
+        "target_line_breaks": 0,
+        "placeholders_reordered": false
+      }
+    },
+    {
+      "id": "auth_welcome (1B unmasked brand)",
+      "known_bug": "Brand PayFlow transliterated + 1st-person 'வரவேற்கிறேன்'",
+      "passed": false,
+      "status": "pending_review",
+      "errors": [
+        "brand_name_altered: Brand name 'PayFlow' was altered or transliterated."
+      ],
+      "warnings": [
+        "sms_length_exceeded: Unicode SMS length 100 chars exceeds single-SMS limit (70); splits into 2 parts (67 chars/part)."
+      ],
+      "metrics": {
+        "channel": "sms",
+        "char_count": 100,
+        "raw_char_count": 100,
+        "rendered_with_sample_vars": false,
+        "sms_parts": 2,
+        "source_line_breaks": 0,
+        "target_line_breaks": 0,
+        "placeholders_reordered": false
+      }
+    },
+    {
+      "id": "fintech_payment_success (1B unmasked static ID)",
+      "known_bug": "Static code TXN99812 transliterated to டிஎக்ஸ்என்99812",
+      "passed": false,
+      "status": "pending_review",
+      "errors": [
+        "static_code_altered: Static code 'TXN99812' missing or transliterated in translation."
+      ],
+      "warnings": [
+        "sms_length_exceeded: Unicode SMS length 115 chars exceeds single-SMS limit (70); splits into 2 parts (67 chars/part)."
+      ],
+      "metrics": {
+        "channel": "sms",
+        "char_count": 115,
+        "raw_char_count": 115,
+        "rendered_with_sample_vars": false,
+        "sms_parts": 2,
+        "source_line_breaks": 0,
+        "target_line_breaks": 0,
+        "placeholders_reordered": false
+      }
+    }
+  ],
+  "good_cases": [
+    {
+      "id": "good_short_otp",
+      "passed_sms": true,
+      "sms_warnings": [],
+      "push_errors": [],
+      "push_warnings": [],
+      "status": "pending_review",
+      "metrics_sms": {
+        "channel": "sms",
+        "char_count": 56,
+        "raw_char_count": 56,
+        "rendered_with_sample_vars": false,
+        "sms_parts": 1,
+        "source_line_breaks": 0,
+        "target_line_breaks": 0,
+        "placeholders_reordered": false
+      }
+    },
+    {
+      "id": "good_password_reset",
+      "passed_sms": true,
+      "sms_warnings": [],
+      "push_errors": [],
+      "push_warnings": [],
+      "status": "pending_review",
+      "metrics_sms": {
+        "channel": "sms",
+        "char_count": 69,
+        "raw_char_count": 69,
+        "rendered_with_sample_vars": false,
+        "sms_parts": 1,
+        "source_line_breaks": 0,
+        "target_line_breaks": 0,
+        "placeholders_reordered": false
+      }
+    },
+    {
+      "id": "good_refund_corrected",
+      "passed_sms": true,
+      "sms_warnings": [
+        "sms_length_exceeded: Unicode SMS length 85 chars exceeds single-SMS limit (70); splits into 2 parts (67 chars/part)."
+      ],
+      "push_errors": [],
+      "push_warnings": [],
+      "status": "pending_review",
+      "metrics_sms": {
+        "channel": "sms",
+        "char_count": 85,
+        "raw_char_count": 85,
+        "rendered_with_sample_vars": false,
+        "sms_parts": 2,
+        "source_line_breaks": 0,
+        "target_line_breaks": 0,
+        "placeholders_reordered": false
+      }
+    },
+    {
+      "id": "good_stock_corrected",
+      "passed_sms": true,
+      "sms_warnings": [
+        "sms_length_exceeded: Unicode SMS length 103 chars exceeds single-SMS limit (70); splits into 2 parts (67 chars/part)."
+      ],
+      "push_errors": [],
+      "push_warnings": [],
+      "status": "pending_review",
+      "metrics_sms": {
+        "channel": "sms",
+        "char_count": 103,
+        "raw_char_count": 103,
+        "rendered_with_sample_vars": false,
+        "sms_parts": 2,
+        "source_line_breaks": 0,
+        "target_line_breaks": 0,
+        "placeholders_reordered": false
+      }
+    },
+    {
+      "id": "good_assignment_corrected",
+      "passed_sms": true,
+      "sms_warnings": [
+        "sms_length_exceeded: Unicode SMS length 77 chars exceeds single-SMS limit (70); splits into 2 parts (67 chars/part)."
+      ],
+      "push_errors": [],
+      "push_warnings": [],
+      "status": "pending_review",
+      "metrics_sms": {
+        "channel": "sms",
+        "char_count": 77,
+        "raw_char_count": 77,
+        "rendered_with_sample_vars": false,
+        "sms_parts": 2,
+        "source_line_breaks": 0,
+        "target_line_breaks": 0,
+        "placeholders_reordered": false
+      }
+    },
+    {
+      "id": "good_payflow_welcome",
+      "passed_sms": true,
+      "sms_warnings": [
+        "sms_length_exceeded: Unicode SMS length 81 chars exceeds single-SMS limit (70); splits into 2 parts (67 chars/part)."
+      ],
+      "push_errors": [],
+      "push_warnings": [],
+      "status": "pending_review",
+      "metrics_sms": {
+        "channel": "sms",
+        "char_count": 81,
+        "raw_char_count": 81,
+        "rendered_with_sample_vars": false,
+        "sms_parts": 2,
+        "source_line_breaks": 0,
+        "target_line_breaks": 0,
+        "placeholders_reordered": false
+      }
+    }
+  ]
+}

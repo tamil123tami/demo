@@ -5,6 +5,7 @@ description = "Open-source Tamil Notification Template Translation Engine for De
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
 dependencies = [
+    "torch>=2.4",
     "transformers>=4.45.0,<5.0.0",
     "sentencepiece>=0.2.0",
     "sacremoses>=0.1.1",

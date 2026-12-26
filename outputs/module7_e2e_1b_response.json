@@ -1,0 +1,97 @@
+{
+  "translate_response": {
+    "id": 1,
+    "template_id": 1,
+    "source_version": 1,
+    "target_language": "ta",
+    "channel": "sms",
+    "translated_content": "PayFlow, {user_name} க்கு வரவேற்கிறோம்! உங்கள் ஆர்டர் #{order_id} மதிப்பு ₹{amount} அனுப்பப்பட்டுள்ளது.",
+    "model_name": "ai4bharat/indictrans2-en-indic-1B",
+    "status": "pending_review",
+    "is_stale": false,
+    "validation_passed": true,
+    "validation_errors": [],
+    "validation_warnings": [
+      {
+        "code": "sms_length_exceeded",
+        "severity": "warning",
+        "message": "Unicode SMS length 91 chars exceeds single-SMS limit (70); splits into 2 parts (67 chars/part).",
+        "details": {
+          "char_count": 91,
+          "raw_char_count": 103,
+          "rendered_with_sample_vars": true,
+          "sms_parts": 2
+        }
+      }
+    ],
+    "context_used": {
+      "category": "ecommerce",
+      "notification_type": "general",
+      "tone": "neutral",
+      "description": "",
+      "tone_guidance": "Use clear, concise, standard Tamil notification phrasing.",
+      "glossary": {
+        "refund": [
+          "பணம் திரும்ப",
+          "திரும்பப் பெற",
+          "திரும்பத் தொகை",
+          "திருப்பித் தர",
+          "திருப்பிச் செலுத்த",
+          "ரீஃபண்ட"
+        ],
+        "stock": [
+          "கையிருப்ப",
+          "ஸ்டாக்"
+        ],
+        "assignment": [
+          "ஒப்படைப்ப",
+          "பயிற்சி",
+          "அசைன்மென்ட"
+        ]
+      },
+      "ambiguous_terms": []
+    },
+    "reviewed_by": null,
+    "review_notes": null,
+    "created_at": "2026-12-26T08:23:31.128848",
+    "updated_at": "2026-12-26T08:23:31.128848"
+  },
+  "preview_response": {
+    "template_key": "payflow_order_shipped",
+    "source_version": 1,
+    "translation_id": 1,
+    "channel": "sms",
+    "status": "pending_review",
+    "is_stale": false,
+    "english_template": "Welcome to PayFlow, {user_name}! Your order #{order_id} worth ₹{amount} has been shipped.",
+    "tamil_template": "PayFlow, {user_name} க்கு வரவேற்கிறோம்! உங்கள் ஆர்டர் #{order_id} மதிப்பு ₹{amount} அனுப்பப்பட்டுள்ளது.",
+    "rendered_english": "Welcome to PayFlow, Arun! Your order #ORD-1024 worth ₹1,499 has been shipped.",
+    "rendered_tamil": "PayFlow, Arun க்கு வரவேற்கிறோம்! உங்கள் ஆர்டர் #ORD-1024 மதிப்பு ₹1,499 அனுப்பப்பட்டுள்ளது.",
+    "char_count": 91,
+    "sms_parts": 2,
+    "validation_passed": true,
+    "validation_errors": [],
+    "validation_warnings": [
+      {
+        "code": "sms_length_exceeded",
+        "severity": "warning",
+        "message": "Unicode SMS length 91 chars exceeds single-SMS limit (70); splits into 2 parts (67 chars/part).",
+        "details": {
+          "char_count": 91,
+          "raw_char_count": 103,
+          "rendered_with_sample_vars": true,
+          "sms_parts": 2
+        }
+      }
+    ]
+  },
+  "runtime_response": {
+    "template_key": "payflow_order_shipped",
+    "source_version": 1,
+    "target_language": "ta",
+    "channel": "sms",
+    "translation_id": 1,
+    "translated_content": "PayFlow, {user_name} க்கு வரவேற்கிறோம்! உங்கள் ஆர்டர் #{order_id} மதிப்பு ₹{amount} அனுப்பப்பட்டுள்ளது.",
+    "rendered_content": "PayFlow, Arun க்கு வரவேற்கிறோம்! உங்கள் ஆர்டர் #ORD-1024 மதிப்பு ₹1,499 அனுப்பப்பட்டுள்ளது."
+  }
+}

@@ -15,12 +15,13 @@ TamilNotify turns English product notifications (OTP alerts, order updates, paym
 - **Placeholder Engine (`backend/app/placeholders/`):**
   - Parses `{var_name}` syntax and rejects malformed braces (`TemplateSyntaxError`).
   - Masks variables with non-colliding `<ID901+>` sentinel tags above `IndicProcessor`'s internal `<ID1..n>` entity tags, handles Tamil SOV reordering and adjacent Tamil suffixes (`{var}க்கு`, `{var}-க்கு`, `{var}-ஐ`), strips accidental spaces after `₹`/`$`/`€`/`£`, and rejects missing, duplicated, or altered placeholders.
-- **Small Glossary & Brand/Code Protection (`backend/app/intelligence/`):**
+- **Context Intelligence, Glossary & Brand/Code Protection (`backend/app/intelligence/`):**
+  - `ContextAnalyzer` & `NotificationContext` normalize `category`, `notification_type`, `tone` (`formal`, `friendly`, `neutral`), `context_description` (`description`), and inline `glossary` overrides, detect domain-ambiguous terms (`account`, `charge`, `balance`, `stock`, `assignment`), forward context metadata to `TranslationProvider`, and persist `context_used` on each translation.
+  - Database-backed `glossary_terms` table (`GlossaryManager`) seeded with baseline global rules (`refund`, `stock`, `assignment`), supporting per-category overrides and active/paused toggles with suffix-tolerant Tamil stem matching (flag-only, never auto-replacing).
   - Masks brand names (e.g., `PayFlow`) and static alphanumeric codes (e.g., `TXN99812`, `ORD-5520`) alongside placeholders so they are never transliterated.
-  - Checks required domain terminology (`refund`, `stock`, `assignment`) with suffix-tolerant Tamil stems and flags missing terms without auto-replacing text.
 - **Deterministic Validation Engine (`backend/app/validation/`):**
   - Returns `errors` and `warnings` separately while keeping every translation in `pending_review`.
-  - Validates empty/invalid Unicode output, Tamil script presence, placeholders, numbers, currency symbols, dates, times (`8:00 PM` and `10:30 AM`), URLs, emails, line breaks, brand & static-code preservation, glossary rules, and UCS-2 Unicode SMS length (`70` chars for 1 part, `67` chars/part after — checked only when `channel == "sms"` on `sample_vars`-rendered text).
+  - Validates empty/invalid Unicode output, Tamil script presence, placeholders, numbers, currency symbols, dates, times (`8:00 PM` and `10:30 AM`), URLs, emails, line breaks, brand & static-code preservation, live DB/inline glossary rules, formal-tone informal-pronoun warnings (`tone_mismatch`), and UCS-2 Unicode SMS length (`70` chars for 1 part, `67` chars/part after — checked only when `channel == "sms"` on `sample_vars`-rendered text).
 - **Template Management & Storage (`backend/app/templates/`, `backend/app/database/`):**
   - SQLite default (`sqlite:///./tamil_notify.db`) with `DATABASE_URL` env support for PostgreSQL *(PostgreSQL connection support is configured, though untested against a live PostgreSQL server)*.
   - Immutable English `TemplateVersion` history (`v1, v2, ...`); changing English content automatically marks older translations `is_stale = True`.
@@ -29,8 +30,9 @@ TamilNotify turns English product notifications (OTP alerts, order updates, paym
   - Safe single-pass `{var_name}` runtime rendering (`render_template`) rejecting missing variables.
 - **FastAPI REST API, Preview UI & CLI (`backend/app/`, `cli/`):**
   - All API endpoints (`/health` and `/api/v1/...`) protected by `X-API-Key` matched against `TAMIL_NOTIFY_API_KEY` (failing closed with `503` if unset).
-  - Plain HTML/JS preview & review console served at `GET /` (user enters API key in browser; never embedded in code).
-  - CLI (`cli/tamil_notify.py`) with `create`, `list`, `translate`, `approve`, `preview`, and `fetch`.
+  - Plain HTML/JS preview & review console served at `GET /` with template context controls (`notification_type`, `tone`, `context_description`), `context_used` summary, and a **Glossary Terms (Module 3)** CRUD panel (user enters API key in browser; never embedded in code).
+  - CLI (`cli/tamil_notify.py`) with `create`, `list`, `translate`, `approve`, `preview`, `fetch`, and `glossary` (`list`, `add`, `delete`).
+  - See [docs/INTEGRATION.md](docs/INTEGRATION.md) for a quick end-to-end Python integration guide.
 
 ---
 
@@ -53,7 +55,7 @@ Warmed-up batch size 8 across 20 sample notifications ([module1_200m_vs_1b.md](o
 │   │   ├── api/            # FastAPI route handlers
 │   │   ├── core/           # X-API-Key authentication
 │   │   ├── database/       # SQLAlchemy 2.0 session & ORM models
-│   │   ├── intelligence/   # Required glossary checks & brand/static-code masking
+│   │   ├── intelligence/   # ContextAnalyzer, DB GlossaryManager & brand/code masking
 │   │   ├── placeholders/   # {var_name} parser, masker, restorer, validator
 │   │   ├── schemas/        # Pydantic v2 request/response models
 │   │   ├── templates/      # TemplateManager & safe variable renderer
@@ -61,13 +63,16 @@ Warmed-up batch size 8 across 20 sample notifications ([module1_200m_vs_1b.md](o
 │   │   ├── ui/             # Plain HTML/JS preview & review page
 │   │   ├── validation/     # Deterministic TranslationValidator
 │   │   └── main.py         # FastAPI app + single-load lifespan
-│   └── tests/              # Pytest suite (68 tests)
+│   └── tests/              # Pytest suite (74 tests; conftest.py skips real model tests unless RUN_MODEL_TESTS=1)
 ├── cli/
 │   ├── tamil_notify.py
-│   └── tamil_notify_cli/   # CLI client (create, list, translate, approve, preview, fetch)
+│   └── tamil_notify_cli/   # CLI client (create, list, translate, approve, preview, fetch, glossary)
 ├── datasets/               # 20 sample notification templates
-├── docs/                   # Known model issues & findings
+├── docs/                   # Integration guide, project status & known model issues
+├── outputs/                # Saved benchmark & evaluation reports
 ├── scripts/                # Benchmark & evaluation scripts
+├── Dockerfile              # CPU container image
+├── LICENSE                 # MIT License
 └── pyproject.toml
 ```
 
@@ -115,28 +120,38 @@ In a separate PowerShell terminal while the server is running:
 ```powershell
 $env:TAMIL_NOTIFY_API_KEY = "change-me-local-key"
 
-# 1. Create a template
+# 1. Create a template (with optional context fields)
 .\.venv\Scripts\python.exe cli\tamil_notify.py create `
   --key order_shipped `
   --name "Order Shipped" `
   --content "Welcome to PayFlow, {user_name}! Your order #{order_id} worth ₹{amount} shipped." `
   --category ecommerce `
+  --notification-type order_update `
+  --tone formal `
+  --context-desc "Customer order dispatch alert" `
   --channel sms `
   --brands PayFlow
 
 # 2. List / search templates
 .\.venv\Scripts\python.exe cli\tamil_notify.py list --query PayFlow
 
-# 3. Translate to Tamil (saved as pending_review)
-.\.venv\Scripts\python.exe cli\tamil_notify.py translate order_shipped
+# 3. Translate to Tamil (saved as pending_review; optional context/glossary overrides)
+.\.venv\Scripts\python.exe cli\tamil_notify.py translate order_shipped `
+  --tone formal `
+  --glossary '{"shipped":["அனுப்பப்பட"]}'
 
-# 4. Side-by-side preview with sample variables
+# 4. Manage database glossary terms
+.\.venv\Scripts\python.exe cli\tamil_notify.py glossary list
+.\.venv\Scripts\python.exe cli\tamil_notify.py glossary add --term charge --stems "கட்டண,வசூல" --category fintech --note "Payment fee"
+.\.venv\Scripts\python.exe cli\tamil_notify.py glossary delete 4
+
+# 5. Side-by-side preview with sample variables
 .\.venv\Scripts\python.exe cli\tamil_notify.py preview order_shipped --vars '{"user_name":"Arun","order_id":"ORD-1024","amount":"1,499"}'
 
-# 5. Approve translation (by translation ID)
+# 6. Approve translation (by translation ID)
 .\.venv\Scripts\python.exe cli\tamil_notify.py approve 1 --actor reviewer
 
-# 6. Fetch & render approved, non-stale translation for runtime use
+# 7. Fetch & render approved, non-stale translation for runtime use
 .\.venv\Scripts\python.exe cli\tamil_notify.py fetch order_shipped --vars '{"user_name":"Arun","order_id":"ORD-1024","amount":"1,499"}'
 ```
 
@@ -149,25 +164,36 @@ All endpoints below require the `X-API-Key` header matching `TAMIL_NOTIFY_API_KE
 | Method | Endpoint | Purpose |
 |---|---|---|
 | `GET` | `/health` | Health check & active model name |
-| `POST` | `/api/v1/templates` | Create template (`v1`) |
+| `POST` | `/api/v1/templates` | Create template (`v1`, optional `notification_type`, `tone`, `context_description`) |
 | `GET` | `/api/v1/templates` | List & search (`query`, `category`, `channel`, `stale_only`) |
 | `GET` | `/api/v1/templates/{id_or_key}` | Get template |
-| `PUT` | `/api/v1/templates/{id_or_key}` | Update metadata/content (bumps version & marks stale on text change) |
+| `PUT` | `/api/v1/templates/{id_or_key}` | Update metadata/context/content (bumps version & marks stale on text change) |
 | `DELETE` | `/api/v1/templates/{id_or_key}` | Delete template |
 | `GET` | `/api/v1/templates/{id_or_key}/versions` | List English version history |
-| `POST` | `/api/v1/templates/{id_or_key}/translate` | Translate & validate (`422` if placeholder lost/altered) |
-| `GET` | `/api/v1/templates/{id_or_key}/translations` | List translations |
+| `POST` | `/api/v1/templates/{id_or_key}/translate` | Translate & validate with optional `context` (`422` if placeholder lost/altered) |
+| `GET` | `/api/v1/templates/{id_or_key}/translations` | List translations (with `context_used` snapshot) |
 | `PUT` | `/api/v1/translations/{id}` | Edit Tamil translation & rerun validation |
 | `POST` | `/api/v1/translations/{id}/approve` | Approve (blocked `422` if errors or stale) |
 | `POST` | `/api/v1/translations/{id}/reject` | Reject translation |
 | `POST` | `/api/v1/templates/{id_or_key}/preview` | Side-by-side EN/TA preview (`422` on missing vars) |
 | `POST` | `/api/v1/templates/{id_or_key}/runtime` | Fetch & render approved, non-stale translation (`422` on missing vars) |
+| `GET` | `/api/v1/glossary` | List glossary terms (`category`, `active_only`, `query`) |
+| `POST` | `/api/v1/glossary` | Create glossary term (`409` on duplicate `(source_term, category)`) |
+| `PUT` | `/api/v1/glossary/{term_id}` | Update glossary stems, preferred Tamil, note, category, or `is_active` |
+| `DELETE` | `/api/v1/glossary/{term_id}` | Delete glossary term |
 
 ---
 
 ## Running Tests
 
+By default (and in CI via [.github/workflows/tests.yml](.github/workflows/tests.yml)), tests that require loading the real IndicTrans2 model are skipped by [conftest.py](backend/tests/conftest.py):
+
 ```powershell
+# Fast unit, DB, API, UI & CLI tests (skips real model tests)
+.\.venv\Scripts\pytest.exe backend\tests -v
+
+# Full test suite including real IndicTrans2-1B model tests
+$env:RUN_MODEL_TESTS = "1"
 .\.venv\Scripts\pytest.exe backend\tests -v
 ```
 
@@ -175,7 +201,10 @@ All tests use temporary SQLite databases under pytest's `tmp_path` (leaving `tam
 
 ---
 
-## Known Issues & Remaining Roadmap
+## Integration, Status & License
 
+- **Integration Guide:** [docs/INTEGRATION.md](docs/INTEGRATION.md)
+- **Project Status & Roadmap:** [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md)
 - **Linguistic & model edge cases:** See [docs/module1_known_issues.md](docs/module1_known_issues.md) (e.g., `"Welcome to PayFlow, {user_name}"` attaching `-க்கு` to `{user_name}`, `"bill is due"` translated as `"about to be paid"`, and domain vocabulary gaps caught by glossary warnings).
-- **Not built yet:** Installable Python SDK package + `/examples`, DB-backed dynamic glossary CRUD & Translation Memory reuse, React dashboard (currently plain HTML/JS), Docker/Compose packaging, and live PostgreSQL verification.
+- **Remaining Roadmap:** Optional `IndicTrans3` / `LLMProvider` benchmark, Push/Email preview cards, multi-syntax placeholders, Translation Memory, installable Python SDK + `/examples`, expanded 100–200 template evaluation dataset, live PostgreSQL + Alembic verification, `docker-compose.yml`, and optional React dashboard.
+- **License:** [MIT License](LICENSE)
