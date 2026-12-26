@@ -1,34 +1,43 @@
 services:
   db:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-tamilnotify}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tamilnotify}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: ${POSTGRES_DB:-tamilnotify}
-    ports:
-      - "5432:5432"
     volumes:
       - pg_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-tamilnotify}"]
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
 
   api:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
     ports:
       - "8000:8000"
     depends_on:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-tamilnotify}:${POSTGRES_PASSWORD:-tamilnotify}@db:5432/${POSTGRES_DB:-tamilnotify}
-      TAMIL_NOTIFY_API_KEY: ${TAMIL_NOTIFY_API_KEY:?Set TAMIL_NOTIFY_API_KEY}
-      HF_TOKEN: ${HF_TOKEN:?Set HF_TOKEN}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-tamilnotify}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-tamilnotify}
+      TAMIL_NOTIFY_API_KEY: ${TAMIL_NOTIFY_API_KEY:?Set TAMIL_NOTIFY_API_KEY in .env}
+      HF_TOKEN: ${HF_TOKEN:?Set HF_TOKEN in .env}
       TAMIL_NOTIFY_MODEL_NAME: ${TAMIL_NOTIFY_MODEL_NAME:-ai4bharat/indictrans2-en-indic-1B}
+      TAMIL_NOTIFY_CORS_ORIGINS: ${TAMIL_NOTIFY_CORS_ORIGINS:-http://localhost:8000}
     volumes:
       - hf_cache:/root/.cache/huggingface
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      start_period: 120s
+      retries: 3
 
 volumes:
   pg_data:
