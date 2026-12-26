@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TamilNotify — Preview & Review Console</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-alt: #0b1324;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      background: var(--panel-alt);
+      border-bottom: 1px solid var(--border);
+    }
+    header h1 { margin: 0; font-size: 18px; color: var(--accent); }
+    .auth-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    input, textarea, select, button {
+      font: inherit;
+      color: var(--text);
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+    }
+    button {
+      cursor: pointer;
+      background: #1d4ed8;
+      border-color: #2563eb;
+      font-weight: 600;
+    }
+    button.secondary { background: var(--panel); border-color: var(--border); }
+    button.approve { background: #15803d; border-color: #16a34a; }
+    button.reject { background: #b91c1c; border-color: #dc2626; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    main {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 16px;
+      padding: 16px 20px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 15px; color: var(--accent); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .col { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+    label { font-size: 12px; color: var(--muted); }
+    .tpl-item {
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      background: var(--panel-alt);
+    }
+    .tpl-item.active { border-color: var(--accent); }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 600;
+      margin-right: 4px;
+    }
+    .b-ok { background: rgba(34,197,94,.2); color: #86efac; }
+    .b-warn { background: rgba(245,158,11,.2); color: #fcd34d; }
+    .b-err { background: rgba(239,68,68,.2); color: #fca5a5; }
+    .b-info { background: rgba(56,189,248,.2); color: #7dd3fc; }
+    .side-by-side {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 720px) { .side-by-side { grid-template-columns: 1fr; } }
+    .preview-box {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      min-height: 76px;
+      white-space: pre-wrap;
+    }
+    .issue { padding: 6px 8px; border-radius: 6px; margin-bottom: 6px; font-size: 13px; }
+    .issue.error { background: rgba(239,68,68,.15); border: 1px solid rgba(239,68,68,.4); }
+    .issue.warning { background: rgba(245,158,11,.15); border: 1px solid rgba(245,158,11,.4); }
+    #statusBanner { font-size: 13px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>TamilNotify — Preview &amp; Review</h1>
+      <div id="statusBanner">Enter your API key and load templates.</div>
+    </div>
+    <div class="auth-bar">
+      <label for="apiKeyInput">API Key:</label>
+      <input id="apiKeyInput" type="password" placeholder="Enter X-API-Key" autocomplete="off" />
+      <button id="loadBtn" type="button">Connect / Refresh</button>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <div class="card">
+        <h2>Templates</h2>
+        <div class="row">
+          <input id="searchInput" type="text" placeholder="Search key, name, text..." style="flex:1" />
+          <select id="filterChannel">
+            <option value="">All channels</option>
+            <option value="sms">sms</option>
+            <option value="push">push</option>
+            <option value="email">email</option>
+          </select>
+        </div>
+        <div class="row">
+          <label><input id="filterStale" type="checkbox" /> Stale only</label>
+          <button id="refreshListBtn" class="secondary" type="button">Filter</button>
+        </div>
+        <div id="templateList"></div>
+      </div>
+
+      <div class="card">
+        <h2>Create Template</h2>
+        <div class="col">
+          <label for="newKey">Template Key</label>
+          <input id="newKey" type="text" placeholder="order_shipped" />
+        </div>
+        <div class="col">
+          <label for="newName">Name</label>
+          <input id="newName" type="text" placeholder="Order Shipped" />
+        </div>
+        <div class="row">
+          <div class="col" style="flex:1">
+            <label for="newCategory">Category</label>
+            <input id="newCategory" type="text" value="ecommerce" />
+          </div>
+          <div class="col">
+            <label for="newChannel">Channel</label>
+            <select id="newChannel">
+              <option value="sms">sms</option>
+              <option value="push">push</option>
+              <option value="email">email</option>
+            </select>
+          </div>
+        </div>
+        <div class="col">
+          <label for="newBrands">Brand Names (comma-separated)</label>
+          <input id="newBrands" type="text" placeholder="TamilPay" />
+        </div>
+        <div class="col">
+          <label for="newContent">English Content ({var_name})</label>
+          <textarea id="newContent" rows="3" placeholder="Hello {user_name}, your order #{order_id} worth ₹{amount} shipped."></textarea>
+        </div>
+        <div class="col">
+          <label for="newSampleVars">Sample Vars (JSON, optional)</label>
+          <input id="newSampleVars" type="text" placeholder='{"user_name":"Arun","order_id":"ORD-1024","amount":"1,499"}' />
+        </div>
+        <button id="createBtn" type="button">Create Template</button>
+      </div>
+    </section>
+
+    <section>
+      <div class="card" id="workspaceCard">
+        <h2>Template &amp; Translation Workspace</h2>
+        <div id="emptyState" style="color: var(--muted);">Select a template on the left or create a new one.</div>
+        <div id="detailPane" style="display:none;">
+          <div class="row" style="justify-content:space-between; align-items:center;">
+            <div>
+              <strong id="selKey"></strong>
+              <span id="selMeta" class="badge b-info"></span>
+              <span id="selVersion" class="badge b-info"></span>
+            </div>
+            <div class="row" style="margin:0;">
+              <button id="translateBtn" type="button">Translate to Tamil</button>
+            </div>
+          </div>
+
+          <div class="col" style="margin-top:10px;">
+            <label for="editEnglish">English Source (saving changes bumps version &amp; marks older translations stale)</label>
+            <textarea id="editEnglish" rows="2"></textarea>
+            <div class="row">
+              <button id="updateSourceBtn" class="secondary" type="button">Update English Source</button>
+            </div>
+          </div>
+
+          <div class="col">
+            <label>Sample Variable Values</label>
+            <div id="sampleVarsInputs" class="row"></div>
+            <div class="row">
+              <button id="previewBtn" class="secondary" type="button">Render Side-by-Side Preview</button>
+            </div>
+          </div>
+
+          <div class="side-by-side">
+            <div>
+              <label>English Preview</label>
+              <div id="renderedEn" class="preview-box"></div>
+            </div>
+            <div>
+              <label>Tamil Preview <span id="smsMetrics" style="color:var(--muted);"></span></label>
+              <div id="renderedTa" class="preview-box"></div>
+            </div>
+          </div>
+
+          <hr style="border-color: var(--border); margin: 14px 0;" />
+
+          <div class="row" style="justify-content:space-between; align-items:center;">
+            <div>
+              <strong>Active / Latest Translation</strong>
+              <span id="trBadges"></span>
+            </div>
+            <select id="trSelect"></select>
+          </div>
+
+          <div class="col" style="margin-top:8px;">
+            <label for="editTamil">Tamil Template (editable)</label>
+            <textarea id="editTamil" rows="3"></textarea>
+          </div>
+
+          <div class="row">
+            <button id="saveEditBtn" class="secondary" type="button">Save Edit &amp; Revalidate</button>
+            <button id="approveBtn" class="approve" type="button">Approve</button>
+            <button id="rejectBtn" class="reject" type="button">Reject</button>
+          </div>
+
+          <div id="validationBox" style="margin-top:10px;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      templates: [],
+      selectedTemplate: null,
+      translations: [],
+      selectedTranslation: null,
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function getApiKey() {
+      return $("apiKeyInput").value.trim();
+    }
+
+    function setStatus(msg, isError = false) {
+      const el = $("statusBanner");
+      el.textContent = msg;
+      el.style.color = isError ? "#fca5a5" : "#94a3b8";
+    }
+
+    async function apiFetch(path, options = {}) {
+      const key = getApiKey();
+      if (!key) {
+        setStatus("Please enter your API key in the top bar first.", true);
+        throw new Error("API key required");
+      }
+      const headers = Object.assign({ "X-API-Key": key }, options.headers || {});
+      if (options.body && !headers["Content-Type"]) {
+        headers["Content-Type"] = "application/json";
+      }
+      const resp = await fetch(path, Object.assign({}, options, { headers }));
+      const text = await resp.text();
+      let data = null;
+      try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+      if (!resp.ok) {
+        const detail = data && data.detail ? (typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail)) : resp.statusText;
+        throw new Error(`HTTP ${resp.status}: ${detail}`);
+      }
+      return data;
+    }
+
+    function extractVars(text) {
+      const seen = [];
+      const re = /\{([a-zA-Z_][a-zA-Z0-9_]*)\}/g;
+      let m;
+      while ((m = re.exec(text)) !== null) {
+        if (!seen.includes(m[1])) seen.push(m[1]);
+      }
+      return seen;
+    }
+
+    function collectSampleVars() {
+      const vars = {};
+      document.querySelectorAll("[data-var-name]").forEach((inp) => {
+        if (inp.value !== "") vars[inp.dataset.varName] = inp.value;
+      });
+      return vars;
+    }
+
+    function renderSampleVarInputs(tpl) {
+      const container = $("sampleVarsInputs");
+      container.replaceChildren();
+      const names = extractVars(tpl.content);
+      const defaults = tpl.sample_vars || {};
+      if (!names.length) {
+        const span = document.createElement("span");
+        span.textContent = "No {variables} in template.";
+        span.style.color = "var(--muted)";
+        container.appendChild(span);
+        return;
+      }
+      names.forEach((name) => {
+        const wrap = document.createElement("div");
+        wrap.className = "col";
+        const lbl = document.createElement("label");
+        lbl.textContent = `{${name}}`;
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.dataset.varName = name;
+        inp.value = defaults[name] !== undefined ? String(defaults[name]) : "";
+        inp.placeholder = name;
+        wrap.append(lbl, inp);
+        container.appendChild(wrap);
+      });
+    }
+
+    function renderValidationBox(tr) {
+      const box = $("validationBox");
+      box.replaceChildren();
+      if (!tr) return;
+      (tr.validation_errors || []).forEach((err) => {
+        const d = document.createElement("div");
+        d.className = "issue error";
+        d.textContent = `ERROR [${err.code}]: ${err.message}`;
+        box.appendChild(d);
+      });
+      (tr.validation_warnings || []).forEach((warn) => {
+        const d = document.createElement("div");
+        d.className = "issue warning";
+        d.textContent = `WARNING [${warn.code}]: ${warn.message}`;
+        box.appendChild(d);
+      });
+    }
+
+    function renderSelectedTranslation() {
+      const tr = state.selectedTranslation;
+      const badges = $("trBadges");
+      badges.replaceChildren();
+      if (!tr) {
+        $("editTamil").value = "";
+        $("renderedTa").textContent = "(No translation yet — click Translate to Tamil)";
+        $("smsMetrics").textContent = "";
+        renderValidationBox(null);
+        return;
+      }
+      const addBadge = (text, cls) => {
+        const b = document.createElement("span");
+        b.className = `badge ${cls}`;
+        b.textContent = text;
+        badges.appendChild(b);
+      };
+      addBadge(tr.status, tr.status === "approved" ? "b-ok" : tr.status === "rejected" ? "b-err" : "b-warn");
+      addBadge(`v${tr.source_version}`, "b-info");
+      addBadge(tr.channel, "b-info");
+      if (tr.is_stale) addBadge("STALE", "b-err");
+      if (!tr.validation_passed) addBadge("ERRORS", "b-err");
+      else if ((tr.validation_warnings || []).length) addBadge(`${tr.validation_warnings.length} WARN`, "b-warn");
+      else addBadge("VALID", "b-ok");
+
+      $("editTamil").value = tr.translated_content;
+      renderValidationBox(tr);
+    }
+
+    function renderTemplateList() {
+      const list = $("templateList");
+      list.replaceChildren();
+      if (!state.templates.length) {
+        const empty = document.createElement("div");
+        empty.textContent = "No templates found.";
+        empty.style.color = "var(--muted)";
+        list.appendChild(empty);
+        return;
+      }
+      state.templates.forEach((tpl) => {
+        const div = document.createElement("div");
+        div.className = "tpl-item" + (state.selectedTemplate && state.selectedTemplate.id === tpl.id ? " active" : "");
+        const title = document.createElement("div");
+        const strong = document.createElement("strong");
+        strong.textContent = tpl.template_key;
+        const badge = document.createElement("span");
+        badge.className = "badge b-info";
+        badge.textContent = `${tpl.channel} · v${tpl.current_version}`;
+        title.append(strong, document.createTextNode(" "), badge);
+
+        const snippet = document.createElement("div");
+        snippet.style.fontSize = "12px";
+        snippet.style.color = "var(--muted)";
+        snippet.textContent = tpl.content;
+        div.append(title, snippet);
+        div.addEventListener("click", () => selectTemplate(tpl));
+        list.appendChild(div);
+      });
+    }
+
+    async function loadTemplates() {
+      const params = new URLSearchParams();
+      const q = $("searchInput").value.trim();
+      const ch = $("filterChannel").value;
+      if (q) params.set("query", q);
+      if (ch) params.set("channel", ch);
+      if ($("filterStale").checked) params.set("stale_only", "true");
+      const qs = params.toString() ? `?${params.toString()}` : "";
+      state.templates = await apiFetch(`/api/v1/templates${qs}`);
+      renderTemplateList();
+      setStatus(`Loaded ${state.templates.length} template(s).`);
+    }
+
+    async function selectTemplate(tpl) {
+      state.selectedTemplate = tpl;
+      renderTemplateList();
+      $("emptyState").style.display = "none";
+      $("detailPane").style.display = "block";
+      $("selKey").textContent = tpl.template_key;
+      $("selMeta").textContent = `${tpl.category} · ${tpl.channel}`;
+      $("selVersion").textContent = `v${tpl.current_version}`;
+      $("editEnglish").value = tpl.content;
+      $("renderedEn").textContent = tpl.content;
+      renderSampleVarInputs(tpl);
+      await loadTranslations(tpl.template_key);
+    }
+
+    async function loadTranslations(key) {
+      state.translations = await apiFetch(`/api/v1/templates/${encodeURIComponent(key)}/translations?include_stale=true`);
+      const sel = $("trSelect");
+      sel.replaceChildren();
+      state.translations.forEach((tr) => {
+        const opt = document.createElement("option");
+        opt.value = String(tr.id);
+        opt.textContent = `#${tr.id} (v${tr.source_version}, ${tr.status}${tr.is_stale ? ", STALE" : ""})`;
+        sel.appendChild(opt);
+      });
+      state.selectedTranslation = state.translations[0] || null;
+      renderSelectedTranslation();
+      if (state.selectedTranslation) {
+        const vars = collectSampleVars();
+        if (extractVars(state.selectedTemplate.content).every((v) => vars[v] !== undefined)) {
+          await runPreview();
+        }
+      }
+    }
+
+    async function runPreview() {
+      if (!state.selectedTemplate) return;
+      const body = {
+        sample_vars: collectSampleVars(),
+        translation_id: state.selectedTranslation ? state.selectedTranslation.id : null,
+      };
+      const prev = await apiFetch(`/api/v1/templates/${encodeURIComponent(state.selectedTemplate.template_key)}/preview`, {
+        method: "POST",
+        body: JSON.stringify(body),
+      });
+      $("renderedEn").textContent = prev.rendered_english;
+      $("renderedTa").textContent = prev.rendered_tamil;
+      $("smsMetrics").textContent = prev.sms_parts !== null
+        ? `(${prev.char_count} chars · ${prev.sms_parts} Unicode SMS part(s))`
+        : `(${prev.char_count} chars · ${prev.channel})`;
+      setStatus("Preview rendered.");
+    }
+
+    $("loadBtn").addEventListener("click", () => loadTemplates().catch((e) => setStatus(e.message, true)));
+    $("refreshListBtn").addEventListener("click", () => loadTemplates().catch((e) => setStatus(e.message, true)));
+
+    $("createBtn").addEventListener("click", async () => {
+      try {
+        const brands = $("newBrands").value.split(",").map((s) => s.trim()).filter(Boolean);
+        const sampleRaw = $("newSampleVars").value.trim();
+        const sample_vars = sampleRaw ? JSON.parse(sampleRaw) : {};
+        const created = await apiFetch("/api/v1/templates", {
+          method: "POST",
+          body: JSON.stringify({
+            template_key: $("newKey").value.trim(),
+            name: $("newName").value.trim(),
+            category: $("newCategory").value.trim() || "general",
+            channel: $("newChannel").value,
+            brand_names: brands,
+            content: $("newContent").value,
+            sample_vars,
+          }),
+        });
+        await loadTemplates();
+        await selectTemplate(created);
+        setStatus(`Created template '${created.template_key}'.`);
+      } catch (e) {
+        setStatus(e.message, true);
+      }
+    });
+
+    $("translateBtn").addEventListener("click", async () => {
+      if (!state.selectedTemplate) return;
+      try {
+        setStatus("Translating with IndicTrans2...");
+        await apiFetch(`/api/v1/templates/${encodeURIComponent(state.selectedTemplate.template_key)}/translate`, {
+          method: "POST",
+          body: JSON.stringify({ channel: state.selectedTemplate.channel }),
+        });
+        await loadTranslations(state.selectedTemplate.template_key);
+        setStatus("Translation saved (pending_review).");
+      } catch (e) {
+        setStatus(e.message, true);
+      }
+    });
+
+    $("updateSourceBtn").addEventListener("click", async () => {
+      if (!state.selectedTemplate) return;
+      try {
+        const updated = await apiFetch(`/api/v1/templates/${encodeURIComponent(state.selectedTemplate.template_key)}`, {
+          method: "PUT",
+          body: JSON.stringify({ content: $("editEnglish").value }),
+        });
+        await loadTemplates();
+        await selectTemplate(updated);
+        setStatus(`Updated source to v${updated.current_version}. Older translations marked stale.`);
+      } catch (e) {
+        setStatus(e.message, true);
+      }
+    });
+
+    $("previewBtn").addEventListener("click", () => runPreview().catch((e) => setStatus(e.message, true)));
+
+    $("trSelect").addEventListener("change", () => {
+      const id = Number($("trSelect").value);
+      state.selectedTranslation = state.translations.find((t) => t.id === id) || null;
+      renderSelectedTranslation();
+    });
+
+    $("saveEditBtn").addEventListener("click", async () => {
+      if (!state.selectedTranslation) return;
+      try {
+        const updated = await apiFetch(`/api/v1/translations/${state.selectedTranslation.id}`, {
+          method: "PUT",
+          body: JSON.stringify({ translated_content: $("editTamil").value, actor: "web_ui" }),
+        });
+        await loadTranslations(state.selectedTemplate.template_key);
+        state.selectedTranslation = updated;
+        renderSelectedTranslation();
+        setStatus("Saved edit and re-ran validation.");
+      } catch (e) {
+        setStatus(e.message, true);
+      }
+    });
+
+    $("approveBtn").addEventListener("click", async () => {
+      if (!state.selectedTranslation) return;
+      try {
+        await apiFetch(`/api/v1/translations/${state.selectedTranslation.id}/approve`, {
+          method: "POST",
+          body: JSON.stringify({ actor: "web_ui" }),
+        });
+        await loadTranslations(state.selectedTemplate.template_key);
+        setStatus("Translation approved.");
+      } catch (e) {
+        setStatus(e.message, true);
+      }
+    });
+
+    $("rejectBtn").addEventListener("click", async () => {
+      if (!state.selectedTranslation) return;
+      try {
+        await apiFetch(`/api/v1/translations/${state.selectedTranslation.id}/reject`, {
+          method: "POST",
+          body: JSON.stringify({ actor: "web_ui" }),
+        });
+        await loadTranslations(state.selectedTemplate.template_key);
+        setStatus("Translation rejected.");
+      } catch (e) {
+        setStatus(e.message, true);
+      }
+    });
+  </script>
+</body>
+</html>

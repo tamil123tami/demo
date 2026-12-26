@@ -1,17 +1,21 @@
-"""FastAPI application entrypoint with single-load model lifespan and API key auth."""
+"""FastAPI application entrypoint with single-load model lifespan, API key auth, and UI."""
 
 from __future__ import annotations
 
 import os
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import Depends, FastAPI
+from fastapi.responses import HTMLResponse
 
-from app.api import router
+from app.api import router as api_router
 from app.core import require_api_key
 from app.database import create_db_engine, create_session_factory, init_db
 from app.translation.base import TranslationProvider
 from app.translation.indictrans2 import IndicTrans2Provider
+
+_UI_HTML_PATH = Path(__file__).resolve().parent / "ui" / "index.html"
 
 
 def create_app(
@@ -19,8 +23,8 @@ def create_app(
     provider: TranslationProvider | None = None,
 ) -> FastAPI:
     """Build the TamilNotify FastAPI application.
-    Loads the translation provider once at startup via lifespan and protects every
-    endpoint using `TAMIL_NOTIFY_API_KEY`.
+    Loads the translation provider once at startup via lifespan, protects all API
+    endpoints using `TAMIL_NOTIFY_API_KEY`, and serves the plain HTML/JS preview UI at `/`.
     """
 
     @asynccontextmanager
@@ -45,9 +49,14 @@ def create_app(
         version="0.1.0",
         description="API-first Tamil Notification Template Translation Engine",
         lifespan=lifespan,
-        dependencies=[Depends(require_api_key)],
     )
-    application.include_router(router)
+
+    @application.get("/", response_class=HTMLResponse, include_in_schema=False)
+    def serve_preview_ui() -> HTMLResponse:
+        # Static HTML/JS shell only; user enters API key in browser, never embedded in code.
+        return HTMLResponse(content=_UI_HTML_PATH.read_text(encoding="utf-8"))
+
+    application.include_router(api_router, dependencies=[Depends(require_api_key)])
     return application
 
 
