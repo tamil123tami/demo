@@ -5,9 +5,10 @@ from __future__ import annotations
 import re
 from collections import Counter
 from dataclasses import dataclass, field
-from typing import Callable, Literal
+from typing import TYPE_CHECKING, Callable, Literal
 
-from app.translation.base import TranslationProvider
+if TYPE_CHECKING:
+    from app.translation.base import TranslationProvider
 
 MaskStrategy = Literal["opaque", "hinted"]
 PlaceholderSyntax = Literal["curly", "double_curly", "dollar_curly", "python_percent"]
@@ -22,8 +23,14 @@ ALL_PLACEHOLDER_SYNTAXES: tuple[PlaceholderSyntax, ...] = (
 
 _IDENT_RE = re.compile(r"[a-zA-Z_][a-zA-Z0-9_]*")
 
-# Combined scanner ordering longest/most-specific delimiters first so `{var}` does
-# not match inside `{{var}}` or `${var}`.
+# Shared fragment & compiled scanner ordering longest/most-specific delimiters first so
+# `{var}` does not match inside `{{var}}` or `${var}`.
+ANY_PLACEHOLDER_SPAN_PATTERN = (
+    r"\$\{[^${}]*\}|\{\{[^{}]*\}\}|%\([^()]*\)s|\{[^{}]*\}"
+)
+URL_PATTERN = r"https?://[^\s<>\"{}|\\^`]+"
+EMAIL_PATTERN = r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
+
 MULTI_SYNTAX_PLACEHOLDER_RE = re.compile(
     r"\$\{([a-zA-Z_][a-zA-Z0-9_]*)\}"
     r"|\{\{([a-zA-Z_][a-zA-Z0-9_]*)\}\}"
@@ -37,6 +44,7 @@ _ANY_SYNTAX_TOKEN_RE = re.compile(
     r"|%\(([^()]*)\)s"
     r"|\{([^{}]*)\}"
 )
+_BROKEN_PERCENT_RE = re.compile(r"%\([^()]*\)(?!s)")
 
 _EXISTING_ID_TAG_RE = re.compile(r"[<\[]\s*(?:ID|ஐடி)\s*(\d+)\s*[>\]]", re.IGNORECASE)
 _ENTITY_ESTIMATE_RE = re.compile(
@@ -375,6 +383,9 @@ class PlaceholderEngine:
         if restored_text.count("{") != restored_text.count("}"):
             unexpected.append("unbalanced_braces")
 
+        for broken_pct in _BROKEN_PERCENT_RE.finditer(restored_text):
+            unexpected.append(broken_pct.group(0))
+
         for m in _ANY_SYNTAX_TOKEN_RE.finditer(restored_text):
             raw = m.group(0)
             if m.group(1) is not None:
@@ -419,11 +430,19 @@ class PlaceholderEngine:
                 if raw_tok not in unexpected:
                     unexpected.append(raw_tok)
 
-        unrestored_tags = [
-            m.group(0)
-            for m in _EXISTING_ID_TAG_RE.finditer(restored_text)
-            if int(m.group(1)) >= masked.start_id
-        ]
+        # Detect both leftover masking tags (`>= masked.start_id`) and any unexpected
+        # `<IDk>` / `<ஐடிk>` tags hallucinated or left behind by the translator beyond
+        # what existed in the original source text.
+        src_tag_counts = Counter(
+            (m.group(1) for m in _EXISTING_ID_TAG_RE.finditer(masked.source_text))
+        )
+        seen_tag_counts: Counter[str] = Counter()
+        unrestored_tags: list[str] = []
+        for m in _EXISTING_ID_TAG_RE.finditer(restored_text):
+            num_str = m.group(1)
+            seen_tag_counts[num_str] += 1
+            if int(num_str) >= masked.start_id or seen_tag_counts[num_str] > src_tag_counts[num_str]:
+                unrestored_tags.append(m.group(0))
 
         reordered = (
             not missing

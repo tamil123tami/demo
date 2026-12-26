@@ -52,16 +52,40 @@ class Project(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
 
 
+class ProjectApiKey(Base):
+    """Hashed per-project API credential supporting creation, rotation, and revocation."""
+
+    __tablename__ = "project_api_keys"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    project_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    user_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    name: Mapped[str] = mapped_column(String(128), nullable=False, default="default")
+    key_prefix: Mapped[str] = mapped_column(String(24), nullable=False, index=True)
+    key_hash: Mapped[str] = mapped_column(String(64), unique=True, nullable=False, index=True)
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, index=True)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
+
+
 class Template(Base):
     """Notification template storing current metadata and pointer to latest English version."""
 
     __tablename__ = "templates"
+    __table_args__ = (
+        UniqueConstraint("project_id", "template_key", name="uq_template_project_key"),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     project_id: Mapped[int | None] = mapped_column(
         Integer, ForeignKey("projects.id", ondelete="SET NULL"), nullable=True, index=True
     )
-    template_key: Mapped[str] = mapped_column(String(128), unique=True, nullable=False, index=True)
+    template_key: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     category: Mapped[str] = mapped_column(String(64), nullable=False, default="general", index=True)
     notification_type: Mapped[str] = mapped_column(String(64), nullable=False, default="general")
@@ -178,7 +202,12 @@ class GlossaryTerm(Base):
 
     __tablename__ = "glossary_terms"
     __table_args__ = (
-        UniqueConstraint("source_term_lower", "category", name="uq_glossary_term_category"),
+        UniqueConstraint(
+            "project_id",
+            "source_term_lower",
+            "category",
+            name="uq_glossary_project_term_category",
+        ),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
@@ -204,6 +233,9 @@ class TranslationJob(Base):
     __tablename__ = "translation_jobs"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    project_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("projects.id", ondelete="CASCADE"), nullable=True, index=True
+    )
     template_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("templates.id", ondelete="CASCADE"), nullable=False, index=True
     )

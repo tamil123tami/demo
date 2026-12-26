@@ -113,12 +113,34 @@ def test_projects_async_jobs_and_dashboard_stats_api(
 
 
 def test_alembic_initial_migration_matches_orm_tables_and_legacy_db_upgrades(tmp_path: Path) -> None:
-    mig_path = ROOT / "backend" / "alembic" / "versions" / "0001_initial_schema.py"
-    spec = importlib.util.spec_from_file_location("m0001", mig_path)
-    assert spec and spec.loader
-    mod = importlib.util.module_from_spec(spec)
-    # Inject a lightweight shim for `alembic.op` since alembic package is optional in local venv
+    from alembic import command
+    from alembic.config import Config
+
+    mig_dir = ROOT / "backend" / "alembic" / "versions"
+    mig_paths = sorted(p for p in mig_dir.glob("*.py") if not p.name.startswith("__"))
     recorded_tables: list[str] = []
+
+    class _FakeBatch:
+        def __enter__(self) -> _FakeBatch:
+            return self
+
+        def __exit__(self, *_args: Any) -> None:
+            return None
+
+        def add_column(self, *_args: Any, **_kwargs: Any) -> None:
+            return None
+
+        def create_index(self, *_args: Any, **_kwargs: Any) -> None:
+            return None
+
+        def create_foreign_key(self, *_args: Any, **_kwargs: Any) -> None:
+            return None
+
+        def drop_constraint(self, *_args: Any, **_kwargs: Any) -> None:
+            return None
+
+        def create_unique_constraint(self, *_args: Any, **_kwargs: Any) -> None:
+            return None
 
     class _FakeOp:
         @staticmethod
@@ -133,13 +155,27 @@ def test_alembic_initial_migration_matches_orm_tables_and_legacy_db_upgrades(tmp
         def drop_table(*_args: Any, **_kwargs: Any) -> None:
             return None
 
+        @staticmethod
+        def batch_alter_table(*_args: Any, **_kwargs: Any) -> _FakeBatch:
+            return _FakeBatch()
+
+    class _FakeContext:
+        @staticmethod
+        def is_offline_mode() -> bool:
+            return True
+
     fake_alembic = type(sys)("alembic")
     fake_alembic.op = _FakeOp  # type: ignore[attr-defined]
+    fake_alembic.context = _FakeContext  # type: ignore[attr-defined]
     orig_alembic = sys.modules.get("alembic")
     sys.modules["alembic"] = fake_alembic
     try:
-        spec.loader.exec_module(mod)
-        mod.upgrade()
+        for idx, mig_path in enumerate(mig_paths):
+            spec = importlib.util.spec_from_file_location(f"m_mig_{idx}", mig_path)
+            assert spec and spec.loader
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            mod.upgrade()
     finally:
         if orig_alembic is not None:
             sys.modules["alembic"] = orig_alembic
@@ -147,6 +183,17 @@ def test_alembic_initial_migration_matches_orm_tables_and_legacy_db_upgrades(tmp
             sys.modules.pop("alembic", None)
 
     assert set(recorded_tables) == set(Base.metadata.tables.keys())
+
+    # Real Alembic online upgrade test on a fresh SQLite DB
+    alembic_db = tmp_path / "alembic_online.db"
+    cfg = Config(str(ROOT / "alembic.ini"))
+    cfg.set_main_option("script_location", str(ROOT / "backend" / "alembic"))
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setenv("DATABASE_URL", f"sqlite:///{alembic_db}")
+        command.upgrade(cfg, "head")
+    alembic_engine = create_db_engine(f"sqlite:///{alembic_db}")
+    assert set(Base.metadata.tables.keys()) <= set(inspect(alembic_engine).get_table_names())
+    alembic_engine.dispose()
 
     # Legacy SQLite DB upgrade test
     legacy = tmp_path / "legacy_p5.db"

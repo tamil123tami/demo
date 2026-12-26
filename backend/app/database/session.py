@@ -78,39 +78,60 @@ def init_db(engine: Engine, *, seed_defaults: bool = True) -> None:
         _ensure_column(engine, "templates", "project_id", "INTEGER")
     if "glossary_terms" in existing_tables:
         _ensure_column(engine, "glossary_terms", "project_id", "INTEGER")
+    if "translation_jobs" in existing_tables:
+        _ensure_column(engine, "translation_jobs", "project_id", "INTEGER")
     if "template_versions" in existing_tables:
         _ensure_column(engine, "template_versions", "subject", "TEXT NOT NULL DEFAULT ''")
     if "translations" in existing_tables:
         json_default = "'{}'" if engine.dialect.name == "sqlite" else "'{}'::json"
+        bool_false = "FALSE" if engine.dialect.name != "sqlite" else "0"
         _ensure_column(engine, "translations", "context_used", f"JSON NOT NULL DEFAULT {json_default}")
         _ensure_column(engine, "translations", "translated_subject", "TEXT NOT NULL DEFAULT ''")
-        _ensure_column(engine, "translations", "tm_hit", "BOOLEAN NOT NULL DEFAULT 0")
+        _ensure_column(engine, "translations", "tm_hit", f"BOOLEAN NOT NULL DEFAULT {bool_false}")
         _ensure_column(engine, "translations", "tm_similarity", "FLOAT")
         _ensure_column(engine, "translations", "tm_source_translation_id", "INTEGER")
 
-    if seed_defaults and (not had_glossary_table or not had_projects_table):
-        session_factory = create_session_factory(engine)
-        with session_factory() as session:
-            if not had_projects_table:
+    session_factory = create_session_factory(engine)
+    with session_factory() as session:
+        default_project = session.query(models.Project).filter_by(project_key="default").first()
+        if default_project is None and (seed_defaults or not had_projects_table):
+            default_project = models.Project(
+                project_key="default",
+                name="Default Workspace",
+                description="Default TamilNotify localization workspace.",
+            )
+            session.add(default_project)
+            session.flush()
+
+        if default_project is not None:
+            # Backfill legacy NULL project_id rows into the default workspace for isolation.
+            session.execute(
+                text("UPDATE templates SET project_id = :pid WHERE project_id IS NULL"),
+                {"pid": default_project.id},
+            )
+            session.execute(
+                text("UPDATE glossary_terms SET project_id = :pid WHERE project_id IS NULL"),
+                {"pid": default_project.id},
+            )
+            session.execute(
+                text("UPDATE translation_jobs SET project_id = :pid WHERE project_id IS NULL"),
+                {"pid": default_project.id},
+            )
+
+        if seed_defaults and not had_glossary_table:
+            target_pid = default_project.id if default_project is not None else None
+            for rule in DEFAULT_GLOSSARY_RULES:
+                term_clean = rule.source_term.strip()
                 session.add(
-                    models.Project(
-                        project_key="default",
-                        name="Default Workspace",
-                        description="Default TamilNotify localization workspace.",
+                    models.GlossaryTerm(
+                        project_id=target_pid,
+                        source_term=term_clean,
+                        source_term_lower=term_clean.lower(),
+                        category="global",
+                        allowed_tamil_stems=list(rule.allowed_tamil_stems),
+                        preferred_tamil=rule.allowed_tamil_stems[0] if rule.allowed_tamil_stems else None,
+                        note=rule.note,
+                        is_active=True,
                     )
                 )
-            if not had_glossary_table:
-                for rule in DEFAULT_GLOSSARY_RULES:
-                    term_clean = rule.source_term.strip()
-                    session.add(
-                        models.GlossaryTerm(
-                            source_term=term_clean,
-                            source_term_lower=term_clean.lower(),
-                            category="global",
-                            allowed_tamil_stems=list(rule.allowed_tamil_stems),
-                            preferred_tamil=rule.allowed_tamil_stems[0] if rule.allowed_tamil_stems else None,
-                            note=rule.note,
-                            is_active=True,
-                        )
-                    )
-            session.commit()
+        session.commit()

@@ -6,7 +6,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.database.models import GlossaryTerm
+from app.database.models import GlossaryTerm, Project
 from app.intelligence.glossary import GlossaryRule
 
 
@@ -27,10 +27,30 @@ def _clean_stems(stems: list[str] | tuple[str, ...]) -> list[str]:
 
 
 class GlossaryManager:
-    """Manages database-backed domain glossary terms."""
+    """Manages project-scoped database-backed domain glossary terms."""
 
-    def __init__(self, session: Session) -> None:
+    def __init__(self, session: Session, project_id: int | None = None) -> None:
         self.session = session
+        self.project_id = project_id
+
+    def _resolve_project_id(self) -> int | None:
+        if self.project_id is not None:
+            return self.project_id
+        default_proj = self.session.scalar(
+            select(Project).where(Project.project_key == "default")
+        )
+        return default_proj.id if default_proj is not None else None
+
+    def _revalidate_categories(self, categories: set[str], reason: str) -> None:
+        from app.templates.service import TemplateManager
+
+        TemplateManager(
+            self.session,
+            project_id=self._resolve_project_id(),
+        ).revalidate_for_glossary_categories(
+            categories,
+            reason=reason,
+        )
 
     def create_term(
         self,
@@ -41,6 +61,7 @@ class GlossaryManager:
         preferred_tamil: str | None = None,
         note: str = "",
         is_active: bool = True,
+        revalidate: bool = True,
     ) -> GlossaryTerm:
         term_clean = source_term.strip()
         if not term_clean:
@@ -48,8 +69,10 @@ class GlossaryManager:
         cat_clean = (category or "global").strip().lower() or "global"
         stems_clean = _clean_stems(allowed_tamil_stems)
         pref_clean = preferred_tamil.strip() if preferred_tamil and preferred_tamil.strip() else stems_clean[0]
+        pid = self._resolve_project_id()
 
         row = GlossaryTerm(
+            project_id=pid,
             source_term=term_clean,
             source_term_lower=term_clean.lower(),
             category=cat_clean,
@@ -61,18 +84,30 @@ class GlossaryManager:
         self.session.add(row)
         try:
             self.session.flush()
+            self.session.commit()
         except IntegrityError as exc:
             self.session.rollback()
             raise DuplicateGlossaryTermError(
                 f"Glossary term {term_clean!r} already exists for category {cat_clean!r}."
             ) from exc
+        except Exception:
+            self.session.rollback()
+            raise
 
-        self.session.commit()
         self.session.refresh(row)
+        if revalidate:
+            self._revalidate_categories(
+                {cat_clean},
+                reason=f"Glossary term '{row.source_term}' ({cat_clean}) created",
+            )
         return row
 
     def get_term(self, term_id: int) -> GlossaryTerm:
-        row = self.session.scalar(select(GlossaryTerm).where(GlossaryTerm.id == term_id))
+        pid = self._resolve_project_id()
+        stmt = select(GlossaryTerm).where(GlossaryTerm.id == term_id)
+        if pid is not None:
+            stmt = stmt.where(GlossaryTerm.project_id == pid)
+        row = self.session.scalar(stmt)
         if row is None:
             raise GlossaryTermNotFoundError(f"Glossary term {term_id} not found.")
         return row
@@ -84,7 +119,10 @@ class GlossaryManager:
         active_only: bool = False,
         query: str | None = None,
     ) -> list[GlossaryTerm]:
+        pid = self._resolve_project_id()
         stmt = select(GlossaryTerm)
+        if pid is not None:
+            stmt = stmt.where(GlossaryTerm.project_id == pid)
         if category:
             stmt = stmt.where(GlossaryTerm.category == category.strip().lower())
         if active_only:
@@ -111,8 +149,10 @@ class GlossaryManager:
         preferred_tamil: str | None = None,
         note: str | None = None,
         is_active: bool | None = None,
+        revalidate: bool = True,
     ) -> GlossaryTerm:
         row = self.get_term(term_id)
+        old_category = row.category
         if source_term is not None:
             term_clean = source_term.strip()
             if not term_clean:
@@ -140,27 +180,37 @@ class GlossaryManager:
 
         self.session.commit()
         self.session.refresh(row)
+        if revalidate:
+            self._revalidate_categories(
+                {old_category, row.category},
+                reason=f"Glossary term '{row.source_term}' updated",
+            )
         return row
 
-    def delete_term(self, term_id: int) -> None:
+    def delete_term(self, term_id: int, *, revalidate: bool = True) -> None:
         row = self.get_term(term_id)
+        old_category = row.category
+        old_term = row.source_term
         self.session.delete(row)
         self.session.commit()
+        if revalidate:
+            self._revalidate_categories(
+                {old_category},
+                reason=f"Glossary term '{old_term}' ({old_category}) deleted",
+            )
 
     def get_rules_for_category(self, category: str = "general") -> list[GlossaryRule]:
-        """Return active rules for `'global'` plus `category` (category overrides global)."""
+        """Return project-scoped active rules for `'global'` plus `category` (category overrides global)."""
         cat_clean = (category or "general").strip().lower() or "general"
         target_categories = ["global"] if cat_clean == "global" else ["global", cat_clean]
-        rows = list(
-            self.session.scalars(
-                select(GlossaryTerm)
-                .where(
-                    GlossaryTerm.is_active.is_(True),
-                    GlossaryTerm.category.in_(target_categories),
-                )
-                .order_by(GlossaryTerm.id.asc())
-            ).all()
+        pid = self._resolve_project_id()
+        stmt = select(GlossaryTerm).where(
+            GlossaryTerm.is_active.is_(True),
+            GlossaryTerm.category.in_(target_categories),
         )
+        if pid is not None:
+            stmt = stmt.where(GlossaryTerm.project_id == pid)
+        rows = list(self.session.scalars(stmt.order_by(GlossaryTerm.id.asc())).all())
 
         # Apply global rules first, then category-specific overrides.
         ordered_rows = [r for r in rows if r.category == "global"] + [

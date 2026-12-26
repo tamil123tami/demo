@@ -11,8 +11,9 @@ from typing import Literal
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.database.models import Template, TemplateVersion, Translation
-from app.placeholders import MULTI_SYNTAX_PLACEHOLDER_RE
+from app.database.models import Project, Template, TemplateVersion, Translation
+from app.intelligence.glossary import extract_static_codes
+from app.placeholders import MULTI_SYNTAX_PLACEHOLDER_RE, strip_placeholders
 
 DEFAULT_TM_THRESHOLD = 0.85
 
@@ -143,16 +144,42 @@ def _extract_raw_tokens(text: str) -> Counter[str]:
     return Counter(m.group(0) for m in MULTI_SYNTAX_PLACEHOLDER_RE.finditer(text))
 
 
-class TranslationMemory:
-    """Searches approved historical translations for exact or fuzzy English source matches."""
+def _brand_occurrences(text: str, brand_names: list[str] | tuple[str, ...]) -> Counter[str]:
+    counts: Counter[str] = Counter()
+    cleaned = strip_placeholders(text, " ")
+    for brand in brand_names:
+        if brand:
+            matches = re.findall(rf"(?<![A-Za-z0-9_]){re.escape(brand)}(?![A-Za-z0-9_])", cleaned)
+            if matches:
+                counts[brand] = len(matches)
+    return counts
 
-    def __init__(self, session: Session, default_threshold: float = DEFAULT_TM_THRESHOLD) -> None:
+
+class TranslationMemory:
+    """Searches project-scoped approved historical translations for exact or fuzzy English source matches."""
+
+    def __init__(
+        self,
+        session: Session,
+        default_threshold: float = DEFAULT_TM_THRESHOLD,
+        project_id: int | None = None,
+    ) -> None:
         self.session = session
         self.default_threshold = default_threshold
+        self.project_id = project_id
+
+    def _resolve_project_id(self) -> int | None:
+        if self.project_id is not None:
+            return self.project_id
+        default_proj = self.session.scalar(
+            select(Project).where(Project.project_key == "default")
+        )
+        return default_proj.id if default_proj is not None else None
 
     def _load_approved_candidates(
         self, target_language: str
     ) -> list[tuple[Translation, Template, TemplateVersion]]:
+        pid = self._resolve_project_id()
         stmt = (
             select(Translation, Template, TemplateVersion)
             .join(Template, Translation.template_id == Template.id)
@@ -166,8 +193,10 @@ class TranslationMemory:
                 Translation.status == "approved",
                 Translation.validation_passed.is_(True),
             )
-            .order_by(Translation.id.desc())
         )
+        if pid is not None:
+            stmt = stmt.where(Template.project_id == pid)
+        stmt = stmt.order_by(Translation.id.desc())
         return list(self.session.execute(stmt).all())
 
     def search(
@@ -178,6 +207,7 @@ class TranslationMemory:
         target_language: str = "ta",
         category: str | None = None,
         channel: str | None = None,
+        brand_names: list[str] | tuple[str, ...] | None = None,
         min_similarity: float = 0.6,
         limit: int = 5,
     ) -> list[TranslationMemoryMatch]:
@@ -186,6 +216,8 @@ class TranslationMemory:
         norm_subj = _normalize_text(source_subject)
         req_body_tokens = _extract_raw_tokens(source_content)
         req_subj_tokens = _extract_raw_tokens(source_subject)
+        req_body_codes = Counter(extract_static_codes(source_content))
+        req_subj_codes = Counter(extract_static_codes(source_subject))
 
         candidates = self._load_approved_candidates(target_language)
         matches: list[TranslationMemoryMatch] = []
@@ -198,6 +230,18 @@ class TranslationMemory:
                 if _extract_raw_tokens(ver.subject) != req_subj_tokens:
                     continue
                 if bool(norm_subj) != bool(_normalize_text(ver.subject)):
+                    continue
+
+            # Never reuse across differing static codes or differing protected brand entities.
+            if Counter(extract_static_codes(ver.content)) != req_body_codes:
+                continue
+            if Counter(extract_static_codes(ver.subject)) != req_subj_codes:
+                continue
+            combined_brands = tuple(dict.fromkeys([*(brand_names or ()), *(tpl.brand_names or ())]))
+            if combined_brands:
+                if _brand_occurrences(source_content, combined_brands) != _brand_occurrences(ver.content, combined_brands):
+                    continue
+                if _brand_occurrences(source_subject, combined_brands) != _brand_occurrences(ver.subject, combined_brands):
                     continue
 
             cand_body = _normalize_text(ver.content)
@@ -264,6 +308,7 @@ class TranslationMemory:
         target_language: str = "ta",
         category: str | None = None,
         channel: str | None = None,
+        brand_names: list[str] | tuple[str, ...] | None = None,
         threshold: float | None = None,
     ) -> TranslationMemoryMatch | None:
         """Find the best exact or fuzzy (>= threshold) TM match, if any."""
@@ -276,6 +321,7 @@ class TranslationMemory:
             target_language=target_language,
             category=category,
             channel=channel,
+            brand_names=brand_names,
             min_similarity=eff_threshold,
             limit=1,
         )

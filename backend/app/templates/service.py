@@ -11,6 +11,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.database.models import (
+    Project,
     Template,
     TemplateVersion,
     Translation,
@@ -24,15 +25,14 @@ from app.intelligence import (
     NotificationContext,
     TranslationMemory,
     normalize_tone,
-    translate_with_brand_protection,
 )
 from app.placeholders import (
     ALL_PLACEHOLDER_SYNTAXES,
     PlaceholderEngine,
-    PlaceholderValidationError,
 )
 from app.translation.base import TranslationProvider
-from app.validation import TranslationValidator, ValidationIssue
+from app.translation.pipeline import TranslationPipeline
+from app.validation import TranslationValidator, ValidationIssue, ValidationReport
 
 Channel = Literal["sms", "push", "email"]
 VALID_CHANNELS = ("sms", "push", "email")
@@ -64,7 +64,7 @@ def _serialize_issues(issues: list[ValidationIssue]) -> list[dict]:
 
 
 class TemplateManager:
-    """Service layer managing versioned templates and validated translations."""
+    """Service layer managing project-scoped versioned templates and validated translations."""
 
     def __init__(
         self,
@@ -72,8 +72,10 @@ class TemplateManager:
         placeholder_engine: PlaceholderEngine | None = None,
         validator: TranslationValidator | None = None,
         context_analyzer: ContextAnalyzer | None = None,
+        project_id: int | None = None,
     ) -> None:
         self.session = session
+        self.project_id = project_id
         self.placeholder_engine = placeholder_engine or PlaceholderEngine(
             supported_syntaxes=ALL_PLACEHOLDER_SYNTAXES
         )
@@ -81,8 +83,22 @@ class TemplateManager:
             placeholder_engine=self.placeholder_engine
         )
         self.context_analyzer = context_analyzer or ContextAnalyzer()
-        self.glossary_manager = GlossaryManager(session)
-        self.translation_memory = TranslationMemory(session)
+        resolved_pid = self._resolve_project_id()
+        self.glossary_manager = GlossaryManager(session, project_id=resolved_pid)
+        self.translation_memory = TranslationMemory(session, project_id=resolved_pid)
+        self.pipeline = TranslationPipeline(
+            placeholder_engine=self.placeholder_engine,
+            context_analyzer=self.context_analyzer,
+            validator=self.validator,
+        )
+
+    def _resolve_project_id(self) -> int | None:
+        if self.project_id is not None:
+            return self.project_id
+        default_proj = self.session.scalar(
+            select(Project).where(Project.project_key == "default")
+        )
+        return default_proj.id if default_proj is not None else None
 
     @staticmethod
     def _validate_channel(channel: str) -> str:
@@ -116,7 +132,9 @@ class TemplateManager:
         self.placeholder_engine.parse(content)
         content_hash = _hash_content(content, clean_subject)
 
+        pid = self._resolve_project_id()
         template = Template(
+            project_id=pid,
             template_key=template_key,
             name=name,
             category=clean_category,
@@ -149,17 +167,24 @@ class TemplateManager:
             content_hash=content_hash,
         )
         self.session.add(version)
-        self.session.commit()
+        try:
+            self.session.commit()
+        except Exception:
+            self.session.rollback()
+            raise
         self.session.refresh(template)
         return template
 
     def get_template(self, identifier: int | str) -> Template:
-        """Fetch a template by numeric primary key or string `template_key`."""
+        """Fetch a project-scoped template by numeric primary key or string `template_key`."""
+        pid = self._resolve_project_id()
         stmt = (
             select(Template).where(Template.id == identifier)
             if isinstance(identifier, int)
             else select(Template).where(Template.template_key == identifier)
         )
+        if pid is not None:
+            stmt = stmt.where(Template.project_id == pid)
         template = self.session.scalar(stmt)
         if template is None:
             raise TemplateNotFoundError(f"Template {identifier!r} not found.")
@@ -256,41 +281,152 @@ class TemplateManager:
                 ).all()
             )
             for tr in existing_translations:
-                ver_row = self._get_version_row(template.id, tr.source_version)
-                analyzed = self._analyze_context_for_template(template, ver_row.content)
-                report = self.validator.validate(
-                    ver_row.content,
-                    tr.translated_content,
-                    brand_names=template.brand_names,
-                    channel=tr.channel,  # type: ignore[arg-type]
-                    sample_vars=template.sample_vars or None,
-                    glossary_rules=analyzed.glossary_rules,
-                    context=analyzed.to_provider_context(),
-                    source_subject=ver_row.subject,
-                    translated_subject=tr.translated_subject,
-                )
-                tr.validation_passed = report.passed
-                tr.validation_errors = _serialize_issues(report.errors)
-                tr.validation_warnings = _serialize_issues(report.warnings)
-                tr.context_used = analyzed.to_provider_context()
-                tr.status = "pending_review"
-                self.session.add(
-                    TranslationReview(
-                        translation_id=tr.id,
-                        action="revalidate",
-                        notes="Brand names updated; returned to pending_review",
-                    )
+                self._revalidate_translation_row(
+                    template,
+                    tr,
+                    notes="Brand names updated; returned to pending_review",
+                    force_demote=True,
                 )
 
-        self.session.commit()
+        try:
+            self.session.commit()
+        except Exception:
+            self.session.rollback()
+            raise
         self.session.refresh(template)
         return template
+
+    def _revalidate_translation_row(
+        self,
+        template: Template,
+        tr: Translation,
+        *,
+        notes: str,
+        actor: str | None = None,
+        force_demote: bool = False,
+        demote_on_glossary_or_regression: bool = False,
+    ) -> bool:
+        """Re-run deterministic validation on an existing translation row and log audit history."""
+        ver_row = self._get_version_row(template.id, tr.source_version)
+        analyzed = self._analyze_context_for_template(template, ver_row.content)
+        context_payload = analyzed.to_provider_context()
+        report = self.validator.validate(
+            ver_row.content,
+            tr.translated_content,
+            brand_names=template.brand_names,
+            channel=tr.channel,  # type: ignore[arg-type]
+            sample_vars=template.sample_vars or None,
+            glossary_rules=analyzed.glossary_rules,
+            context=context_payload,
+            source_subject=ver_row.subject,
+            translated_subject=tr.translated_subject,
+        )
+        new_errors = _serialize_issues(report.errors)
+        new_warnings = _serialize_issues(report.warnings)
+        old_errors = list(tr.validation_errors or [])
+        old_warnings = list(tr.validation_warnings or [])
+        changed = (
+            report.passed != tr.validation_passed
+            or new_errors != old_errors
+            or new_warnings != old_warnings
+        )
+
+        has_glossary_issue = any(
+            w.code == "missing_glossary_term" for w in report.warnings
+        )
+        has_new_issue = any(e not in old_errors for e in new_errors) or any(
+            w not in old_warnings for w in new_warnings
+        )
+        should_demote = force_demote or (
+            demote_on_glossary_or_regression
+            and tr.status == "approved"
+            and (not report.passed or has_glossary_issue or has_new_issue)
+        )
+
+        if not changed and not should_demote:
+            return False
+
+        tr.validation_passed = report.passed
+        tr.validation_errors = new_errors
+        tr.validation_warnings = new_warnings
+        tr.context_used = context_payload
+
+        review_note = notes
+        if should_demote:
+            tr.status = "pending_review"
+            if not force_demote:
+                review_note = f"{notes}; demoted from approved to pending_review"
+
+        self.session.add(
+            TranslationReview(
+                translation_id=tr.id,
+                action="revalidate",
+                actor=actor,
+                notes=review_note,
+            )
+        )
+        return True
+
+    def revalidate_for_glossary_categories(
+        self,
+        categories: set[str] | list[str] | tuple[str, ...],
+        *,
+        reason: str = "Glossary updated",
+        actor: str | None = None,
+    ) -> int:
+        """Revalidate affected translations after glossary create/update/delete.
+        Demotes any `approved` translation that fails updated rules back to `pending_review`
+        while preserving `TemplateVersion` history and logging `TranslationReview` entries.
+        """
+        norm_cats = {c.strip().lower() for c in categories if c and c.strip()}
+        if not norm_cats:
+            return 0
+
+        pid = self._resolve_project_id()
+        stmt = select(Template)
+        if pid is not None:
+            stmt = stmt.where(Template.project_id == pid)
+        if "global" not in norm_cats:
+            stmt = stmt.where(Template.category.in_(sorted(norm_cats)))
+        templates = list(self.session.scalars(stmt.order_by(Template.id.asc())).all())
+
+        updated_count = 0
+        try:
+            for tpl in templates:
+                rows = list(
+                    self.session.scalars(
+                        select(Translation).where(
+                            Translation.template_id == tpl.id,
+                            Translation.status != "superseded",
+                        )
+                    ).all()
+                )
+                for tr in rows:
+                    if self._revalidate_translation_row(
+                        tpl,
+                        tr,
+                        notes=reason,
+                        actor=actor,
+                        demote_on_glossary_or_regression=True,
+                    ):
+                        updated_count += 1
+
+            if updated_count > 0:
+                self.session.commit()
+        except Exception:
+            self.session.rollback()
+            raise
+        return updated_count
 
     def delete_template(self, identifier: int | str) -> None:
         """Delete a template along with its versions, translations, and review history."""
         template = self.get_template(identifier)
-        self.session.delete(template)
-        self.session.commit()
+        try:
+            self.session.delete(template)
+            self.session.commit()
+        except Exception:
+            self.session.rollback()
+            raise
 
     def list_templates(
         self,
@@ -300,8 +436,11 @@ class TemplateManager:
         channel: Channel | None = None,
         stale_only: bool = False,
     ) -> list[Template]:
-        """List and search templates by text query, category, channel, or stale status."""
+        """List and search project-scoped templates by query, category, channel, or stale status."""
+        pid = self._resolve_project_id()
         stmt = select(Template)
+        if pid is not None:
+            stmt = stmt.where(Template.project_id == pid)
         if query:
             pattern = f"%{query.strip()}%"
             stmt = stmt.where(
@@ -358,6 +497,49 @@ class TemplateManager:
             default_description=template.context_description,
         )
 
+    def _persist_translation(
+        self,
+        *,
+        template: Template,
+        effective_version: int,
+        effective_channel: str,
+        target_language: str,
+        translated_subject: str,
+        translated_content: str,
+        model_name: str,
+        report: ValidationReport,
+        context_payload: dict[str, Any],
+        tm_hit: bool = False,
+        tm_similarity: float | None = None,
+        tm_source_translation_id: int | None = None,
+    ) -> Translation:
+        translation = Translation(
+            template_id=template.id,
+            source_version=effective_version,
+            target_language=target_language,
+            channel=effective_channel,
+            translated_subject=translated_subject,
+            translated_content=translated_content,
+            model_name=model_name,
+            status="pending_review",
+            is_stale=effective_version < template.current_version,
+            validation_passed=report.passed,
+            validation_errors=_serialize_issues(report.errors),
+            validation_warnings=_serialize_issues(report.warnings),
+            context_used=context_payload,
+            tm_hit=tm_hit,
+            tm_similarity=tm_similarity,
+            tm_source_translation_id=tm_source_translation_id,
+        )
+        self.session.add(translation)
+        try:
+            self.session.commit()
+        except Exception:
+            self.session.rollback()
+            raise
+        self.session.refresh(translation)
+        return translation
+
     def add_translation(
         self,
         identifier: int | str,
@@ -395,28 +577,20 @@ class TemplateManager:
             translated_subject=translated_subject,
         )
 
-        translation = Translation(
-            template_id=template.id,
-            source_version=effective_version,
+        return self._persist_translation(
+            template=template,
+            effective_version=effective_version,
+            effective_channel=effective_channel,
             target_language=target_language,
-            channel=effective_channel,
             translated_subject=translated_subject,
             translated_content=translated_content,
             model_name=model_name,
-            status="pending_review",
-            is_stale=effective_version < template.current_version,
-            validation_passed=report.passed,
-            validation_errors=_serialize_issues(report.errors),
-            validation_warnings=_serialize_issues(report.warnings),
-            context_used=context_payload,
+            report=report,
+            context_payload=context_payload,
             tm_hit=tm_hit,
             tm_similarity=tm_similarity,
             tm_source_translation_id=tm_source_translation_id,
         )
-        self.session.add(translation)
-        self.session.commit()
-        self.session.refresh(translation)
-        return translation
 
     def translate_and_save(
         self,
@@ -430,9 +604,11 @@ class TemplateManager:
         context: NotificationContext | dict[str, Any] | None = None,
         use_tm: bool = True,
         tm_threshold: float = DEFAULT_TM_THRESHOLD,
+        fallback_provider: TranslationProvider | None = None,
     ) -> Translation:
-        """Translate current English template with TM reuse (when eligible) or provider
-        inference with brand/static-code protection, validate, and save as `pending_review`.
+        """Translate current English template with TM reuse (when eligible) or the
+        9-stage TranslationPipeline (with optional fallback), validate, and save as
+        `pending_review`.
         """
         template = self.get_template(identifier)
         effective_channel = self._validate_channel(channel or template.channel)
@@ -446,6 +622,7 @@ class TemplateManager:
                 target_language=target_language,
                 category=analyzed.category,
                 channel=effective_channel,
+                brand_names=template.brand_names,
                 threshold=tm_threshold,
             )
             if tm_match is not None:
@@ -469,59 +646,103 @@ class TemplateManager:
                     tm_source_translation_id=tm_match.source_translation_id,
                 )
 
-        try:
-            protected = translate_with_brand_protection(
-                template.content,
-                provider,
-                brand_names=template.brand_names,
-                engine=self.placeholder_engine,
-                strategy=strategy,
-                context=context_payload,
-            )
-            translated_text = protected.translated_text
-        except PlaceholderValidationError as exc:
-            if raise_on_placeholder_error:
-                raise
-            # Persist failed output so reviewers see the exact validation errors.
-            translated_text = exc.result.restored_text
-
-        translated_subject = ""
-        if template.subject.strip():
-            try:
-                subj_protected = translate_with_brand_protection(
-                    template.subject,
-                    provider,
-                    brand_names=template.brand_names,
-                    engine=self.placeholder_engine,
-                    strategy=strategy,
-                    context=context_payload,
-                )
-                translated_subject = subj_protected.translated_text
-            except PlaceholderValidationError as exc:
-                if raise_on_placeholder_error:
-                    raise
-                translated_subject = exc.result.restored_text
-
-        model_name = getattr(provider, "model_name", provider.__class__.__name__)
-        return self.add_translation(
-            template.id,
-            translated_text,
-            translated_subject=translated_subject,
-            target_language=target_language,
+        db_rules = self.glossary_manager.get_rules_for_category(analyzed.category)
+        pipe_res = self.pipeline.run(
+            template.content,
+            provider,
+            source_subject=template.subject,
             channel=effective_channel,  # type: ignore[arg-type]
-            model_name=model_name,
-            source_version=template.current_version,
+            brand_names=template.brand_names,
+            sample_vars=template.sample_vars or None,
             context=context,
+            db_rules=db_rules,
+            default_category=template.category,
+            default_notification_type=template.notification_type,
+            default_tone=template.tone,
+            default_description=template.context_description,
+            strategy=strategy,  # type: ignore[arg-type]
+            tgt_lang="tam_Taml" if target_language == "ta" else target_language,
+            strict_placeholders=raise_on_placeholder_error,
+            fallback_provider=fallback_provider,
+        )
+        final_ctx = pipe_res.analyzed_context.to_provider_context()
+        if pipe_res.used_fallback:
+            final_ctx["used_fallback"] = True
+            if pipe_res.primary_error:
+                final_ctx["primary_error"] = pipe_res.primary_error
+
+        return self._persist_translation(
+            template=template,
+            effective_version=template.current_version,
+            effective_channel=effective_channel,
+            target_language=target_language,
+            translated_subject=pipe_res.translated_subject,
+            translated_content=pipe_res.translated_text,
+            model_name=pipe_res.model_name,
+            report=pipe_res.validation_report,
+            context_payload=final_ctx,
         )
 
     def get_translation(self, translation_id: int) -> Translation:
-        """Fetch a translation by ID."""
-        translation = self.session.scalar(
-            select(Translation).where(Translation.id == translation_id)
+        """Fetch a project-scoped translation by ID."""
+        pid = self._resolve_project_id()
+        stmt = (
+            select(Translation)
+            .join(Template, Translation.template_id == Template.id)
+            .where(Translation.id == translation_id)
         )
+        if pid is not None:
+            stmt = stmt.where(Template.project_id == pid)
+        translation = self.session.scalar(stmt)
         if translation is None:
             raise TranslationNotFoundError(f"Translation {translation_id} not found.")
         return translation
+
+    def revalidate_translation(
+        self,
+        translation_id: int,
+        *,
+        actor: str | None = None,
+        notes: str = "Manual validation requested",
+    ) -> tuple[Translation, ValidationReport]:
+        """Re-run deterministic validation on a persisted translation row."""
+        translation = self.get_translation(translation_id)
+        template = self.get_template(translation.template_id)
+        ver_row = self._get_version_row(template.id, translation.source_version)
+        analyzed = self._analyze_context_for_template(template, ver_row.content)
+        context_payload = analyzed.to_provider_context()
+        report = self.validator.validate(
+            ver_row.content,
+            translation.translated_content,
+            brand_names=template.brand_names,
+            channel=translation.channel,  # type: ignore[arg-type]
+            sample_vars=template.sample_vars or None,
+            glossary_rules=analyzed.glossary_rules,
+            context=context_payload,
+            source_subject=ver_row.subject,
+            translated_subject=translation.translated_subject,
+        )
+        translation.validation_passed = report.passed
+        translation.validation_errors = _serialize_issues(report.errors)
+        translation.validation_warnings = _serialize_issues(report.warnings)
+        translation.context_used = context_payload
+        if translation.status == "approved" and not report.passed:
+            translation.status = "pending_review"
+        self.session.add(
+            TranslationReview(
+                translation_id=translation.id,
+                action="validate",
+                actor=actor,
+                notes=notes,
+            )
+        )
+        try:
+            self.session.commit()
+        except Exception:
+            self.session.rollback()
+            raise
+        self.session.refresh(translation)
+        return translation, report
 
     def list_translations(
         self,
@@ -590,7 +811,11 @@ class TemplateManager:
                 notes=notes,
             )
         )
-        self.session.commit()
+        try:
+            self.session.commit()
+        except Exception:
+            self.session.rollback()
+            raise
         self.session.refresh(translation)
         return translation
 
@@ -652,7 +877,11 @@ class TemplateManager:
                 notes=notes,
             )
         )
-        self.session.commit()
+        try:
+            self.session.commit()
+        except Exception:
+            self.session.rollback()
+            raise
         self.session.refresh(translation)
         return translation
 
@@ -677,7 +906,11 @@ class TemplateManager:
                 notes=notes,
             )
         )
-        self.session.commit()
+        try:
+            self.session.commit()
+        except Exception:
+            self.session.rollback()
+            raise
         self.session.refresh(translation)
         return translation
 

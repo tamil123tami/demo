@@ -5,6 +5,7 @@ from __future__ import annotations
 from .models import (
     GlossaryTerm,
     Project,
+    ProjectApiKey,
     Template,
     TemplateVersion,
     Translation,
@@ -26,6 +27,7 @@ __all__ = [
     "Base",
     "GlossaryTerm",
     "Project",
+    "ProjectApiKey",
     "Template",
     "TemplateVersion",
     "Translation",

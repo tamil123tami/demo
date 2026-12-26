@@ -4,10 +4,17 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from app.placeholders import PlaceholderEngine, PlaceholderValidationResult
-from app.translation.base import TranslationProvider
+from app.placeholders.parser import (
+    ANY_PLACEHOLDER_SPAN_PATTERN,
+    EMAIL_PATTERN,
+    URL_PATTERN,
+)
+
+if TYPE_CHECKING:
+    from app.translation.base import TranslationProvider
 
 
 @dataclass(frozen=True)
@@ -43,11 +50,10 @@ DEFAULT_BRAND_NAMES: tuple[str, ...] = ("PayFlow",)
 # Matches static alphanumeric codes such as `TXN99812`, `ORD-5520`, `REF_01`.
 # Requires at least one uppercase ASCII letter AND at least one digit, only uppercase/digits/`-`/`_`.
 STATIC_CODE_RE = re.compile(
-    r"(?<![A-Za-z0-9_{./:])(?=[A-Z0-9_-]*[A-Z])(?=[A-Z0-9_-]*\d)[A-Z0-9][A-Z0-9_-]{2,}(?![A-Za-z0-9_}])"
+    r"(?<![A-Za-z0-9_{./:])(?=[A-Z0-9_-]*[A-Z])(?=[A-Z0-9_-]*\d)[A-Z0-9][A-Z0-9_-]+[A-Z0-9](?![A-Za-z0-9_}])"
 )
-_ANY_PLACEHOLDER_SPAN = r"\$\{[^${}]*\}|\{\{[^{}]*\}\}|%\([^()]*\)s|\{[^{}]*\}"
 _URL_EMAIL_PLACEHOLDER_RE = re.compile(
-    rf"{_ANY_PLACEHOLDER_SPAN}|https?://[^\s<>\"{{}}|\\^`]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{{2,}}"
+    rf"{ANY_PLACEHOLDER_SPAN_PATTERN}|{URL_PATTERN}|{EMAIL_PATTERN}"
 )
 
 # Small required glossary from Module 3 covering the 3 known 200M/1B vocabulary gaps.
@@ -122,19 +128,15 @@ def extract_static_codes(text: str) -> list[str]:
     return STATIC_CODE_RE.findall(scrubbed)
 
 
-def translate_with_brand_protection(
+def mask_protected_literals(
     text: str,
-    provider: TranslationProvider,
     brand_names: tuple[str, ...] | list[str] = DEFAULT_BRAND_NAMES,
-    engine: PlaceholderEngine | None = None,
-    strategy: str = "opaque",
+    *,
     protect_static_codes: bool = True,
-    context: dict[str, Any] | None = None,
-) -> BrandProtectedTranslation:
-    """Mask `{var_name}` placeholders, brand names (like `PayFlow`), and static
-    alphanumeric codes (like `TXN99812`) before translation, then restore all unchanged.
+) -> tuple[str, dict[str, str], list[str]]:
+    """Replace protected brand names and static codes with temporary synthetic
+    `{__lit_k__}` tokens, leaving existing placeholders, URLs, and emails untouched.
     """
-    placeholder_engine = engine or PlaceholderEngine()
     protected_brands: list[str] = []
     token_map: dict[str, str] = {}
 
@@ -145,7 +147,7 @@ def translate_with_brand_protection(
     if protected_literals:
         lit_alt = "|".join(re.escape(lit) for lit in protected_literals)
         scan_re = re.compile(
-            rf"({_ANY_PLACEHOLDER_SPAN}|https?://[^\s<>\"{{}}|\\^`]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{{2,}})|(?<![A-Za-z0-9_])({lit_alt})(?![A-Za-z0-9_])"
+            rf"({ANY_PLACEHOLDER_SPAN_PATTERN}|{URL_PATTERN}|{EMAIL_PATTERN})|(?<![A-Za-z0-9_])({lit_alt})(?![A-Za-z0-9_])"
         )
 
         def _replace(m: re.Match[str]) -> str:
@@ -163,17 +165,49 @@ def translate_with_brand_protection(
 
         temp_text = scan_re.sub(_replace, text)
 
-    val_res = placeholder_engine.translate_template(
-        temp_text,
-        provider,
-        strategy=strategy,  # type: ignore[arg-type]
-        strict=True,
-        context=context,
+    return temp_text, token_map, protected_brands
+
+
+def restore_protected_literals(text: str, token_map: dict[str, str]) -> str:
+    """Restore `{__lit_k__}` tokens back to original brand names and static codes."""
+    out = text
+    for tok, literal in token_map.items():
+        out = out.replace(f"{{{tok}}}", literal)
+    return out
+
+
+def translate_with_brand_protection(
+    text: str,
+    provider: TranslationProvider,
+    brand_names: tuple[str, ...] | list[str] = DEFAULT_BRAND_NAMES,
+    engine: PlaceholderEngine | None = None,
+    strategy: str = "opaque",
+    protect_static_codes: bool = True,
+    context: dict[str, Any] | None = None,
+) -> BrandProtectedTranslation:
+    """Mask `{var_name}` placeholders, brand names (like `PayFlow`), and static
+    alphanumeric codes (like `TXN99812`) before translation, then restore all unchanged.
+    """
+    placeholder_engine = engine or PlaceholderEngine()
+    temp_text, token_map, protected_brands = mask_protected_literals(
+        text,
+        brand_names=brand_names,
+        protect_static_codes=protect_static_codes,
     )
 
-    final_text = val_res.restored_text
-    for tok, literal in token_map.items():
-        final_text = final_text.replace(f"{{{tok}}}", literal)
+    try:
+        val_res = placeholder_engine.translate_template(
+            temp_text,
+            provider,
+            strategy=strategy,  # type: ignore[arg-type]
+            strict=True,
+            context=context,
+        )
+    except PlaceholderValidationError as exc:
+        exc.result.restored_text = restore_protected_literals(exc.result.restored_text, token_map)
+        raise
+
+    final_text = restore_protected_literals(val_res.restored_text, token_map)
 
     return BrandProtectedTranslation(
         source_text=text,

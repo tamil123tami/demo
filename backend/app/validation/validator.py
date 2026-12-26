@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 import math
 import re
 from dataclasses import dataclass, field
@@ -21,6 +22,7 @@ from app.placeholders import (
     replace_placeholders,
     strip_placeholders,
 )
+from app.placeholders.parser import EMAIL_PATTERN, URL_PATTERN
 
 SMS_SINGLE_UNICODE_LIMIT = 70
 SMS_CONCAT_UNICODE_LIMIT = 67
@@ -31,8 +33,8 @@ EMAIL_BODY_LIMIT = 2000
 
 _TAMIL_CHAR_RE = re.compile(r"[\u0B80-\u0BFF]")
 _PLACEHOLDER_RE = MULTI_SYNTAX_PLACEHOLDER_RE
-_URL_RE = re.compile(r"https?://[^\s<>\"{}|\\^`]+")
-_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+_URL_RE = re.compile(URL_PATTERN)
+_EMAIL_RE = re.compile(EMAIL_PATTERN)
 _NUMBER_RE = re.compile(r"(?<![A-Za-z0-9_])\d+(?:,\d+)*(?:\.\d+)?(?![A-Za-z0-9_])")
 _TIME_RE = re.compile(r"\b(?P<hour>\d{1,2}):(?P<minute>\d{2})(?:\s*(?:AM|PM))?\b", flags=re.IGNORECASE)
 _NUMERIC_DATE_RE = re.compile(r"\b(\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-/]\d{1,2}[-/]\d{2,4})\b")
@@ -116,12 +118,181 @@ def calculate_unicode_sms_parts(text: str) -> int:
 
 
 def _strip_dynamic_spans(text: str) -> str:
-    """Remove placeholders, URLs, emails, and `hh:mm` time strings before scanning static numbers."""
+    """Remove placeholders, URLs, emails, static codes, and `hh:mm` time strings before scanning numbers."""
     s = strip_placeholders(text, " ")
     s = _URL_RE.sub(" ", s)
     s = _EMAIL_RE.sub(" ", s)
     s = _TIME_RE.sub(" ", s)
+    for code in sorted(set(extract_static_codes(s)), key=len, reverse=True):
+        s = re.sub(rf"(?<![A-Za-z0-9_]){re.escape(code)}(?![A-Za-z0-9_])", " ", s)
     return s
+
+
+def _strip_static_number_pair(source_en: str, translated_ta: str) -> tuple[str, str]:
+    """Normalize source ordinal date suffixes and on-the-hour Tamil time renderings before
+    counting static numbers so e.g. `8:00 PM` -> `8 மணிக்கு` or `Dec 1st` -> `டிசம்பர் 1`
+    do not produce false positives, while all other numeric duplicates/mutations are caught.
+    """
+    src_norm = _TEXT_DATE_MD_RE.sub(
+        lambda m: f"{m.group('month')} {int(m.group('day'))}"
+        + (f" {m.group('year')}" if m.group("year") else ""),
+        source_en,
+    )
+    src_norm = _TEXT_DATE_DM_RE.sub(
+        lambda m: f"{int(m.group('day'))} {m.group('month')}"
+        + (f" {m.group('year')}" if m.group("year") else ""),
+        src_norm,
+    )
+    on_hour_matches = [
+        str(int(m.group("hour")))
+        for m in _TIME_RE.finditer(_URL_RE.sub(" ", _EMAIL_RE.sub(" ", src_norm)))
+        if m.group("minute") == "00"
+    ]
+    src_static = _strip_dynamic_spans(src_norm)
+    tgt_static = _strip_dynamic_spans(translated_ta)
+    for hour_str in on_hour_matches:
+        tgt_static = re.sub(
+            rf"(?<!\d){re.escape(hour_str)}\s*மணி(?:க்கு|யளவில்|க்குள்)?",
+            " ",
+            tgt_static,
+            count=1,
+        )
+    return src_static, tgt_static
+
+
+def _check_number_parity(
+    source_en: str,
+    translated_ta: str,
+    errors: list[ValidationIssue],
+    *,
+    code_prefix: str = "",
+) -> None:
+    """Compare exact number multiplicity between source and target."""
+    src_static, tgt_static = _strip_static_number_pair(source_en, translated_ta)
+    src_counts = Counter(_NUMBER_RE.findall(src_static))
+    tgt_counts = Counter(_NUMBER_RE.findall(tgt_static))
+
+    for num, expected_cnt in src_counts.items():
+        actual_cnt = tgt_counts.get(num, 0)
+        if actual_cnt < expected_cnt:
+            errors.append(
+                ValidationIssue(
+                    code=f"{code_prefix}missing_or_altered_number",
+                    severity="error",
+                    message=(
+                        f"Number '{num}' missing or altered in translation "
+                        f"(expected {expected_cnt}, found {actual_cnt})."
+                    ),
+                    details={
+                        "number": num,
+                        "expected_count": expected_cnt,
+                        "actual_count": actual_cnt,
+                    },
+                )
+            )
+
+    for num, actual_cnt in tgt_counts.items():
+        expected_cnt = src_counts.get(num, 0)
+        if actual_cnt > expected_cnt:
+            errors.append(
+                ValidationIssue(
+                    code=f"{code_prefix}duplicated_or_extra_number",
+                    severity="error",
+                    message=(
+                        f"Unexpected or duplicated number '{num}' in translation "
+                        f"(expected {expected_cnt}, found {actual_cnt})."
+                    ),
+                    details={
+                        "number": num,
+                        "expected_count": expected_cnt,
+                        "actual_count": actual_cnt,
+                    },
+                )
+            )
+
+
+def _strip_entity_noise(text: str) -> str:
+    s = strip_placeholders(text, " ")
+    s = _URL_RE.sub(" ", s)
+    s = _EMAIL_RE.sub(" ", s)
+    return s
+
+
+def _check_protected_entities(
+    source_en: str,
+    translated_ta: str,
+    brand_names: tuple[str, ...] | list[str],
+    errors: list[ValidationIssue],
+    *,
+    is_subject: bool = False,
+) -> None:
+    """Verify exact occurrence parity for brand names and static alphanumeric codes."""
+    src_clean = _strip_entity_noise(source_en)
+    tgt_clean = _strip_entity_noise(translated_ta)
+    prefix = "subject_" if is_subject else ""
+    label = " in subject/title" if is_subject else ""
+
+    for brand in brand_names:
+        if not brand:
+            continue
+        pat = re.compile(rf"(?<![A-Za-z0-9_]){re.escape(brand)}(?![A-Za-z0-9_])")
+        src_cnt = len(pat.findall(src_clean))
+        tgt_cnt = len(pat.findall(tgt_clean))
+        if tgt_cnt < src_cnt:
+            errors.append(
+                ValidationIssue(
+                    code=f"{prefix}brand_name_altered",
+                    severity="error",
+                    message=(
+                        f"Brand name '{brand}' missing or altered{label} "
+                        f"(expected {src_cnt}, found {tgt_cnt})."
+                    ),
+                    details={"brand": brand, "expected_count": src_cnt, "actual_count": tgt_cnt},
+                )
+            )
+        elif tgt_cnt > src_cnt:
+            errors.append(
+                ValidationIssue(
+                    code=f"{prefix}duplicated_or_extra_brand",
+                    severity="error",
+                    message=(
+                        f"Brand name '{brand}' duplicated or unexpected{label} "
+                        f"(expected {src_cnt}, found {tgt_cnt})."
+                    ),
+                    details={"brand": brand, "expected_count": src_cnt, "actual_count": tgt_cnt},
+                )
+            )
+
+    src_codes = Counter(extract_static_codes(source_en))
+    tgt_codes = Counter(extract_static_codes(translated_ta))
+    for code, expected_cnt in src_codes.items():
+        actual_cnt = tgt_codes.get(code, 0)
+        if actual_cnt < expected_cnt:
+            errors.append(
+                ValidationIssue(
+                    code=f"{prefix}static_code_altered",
+                    severity="error",
+                    message=(
+                        f"Static code '{code}' missing or transliterated{label} "
+                        f"(expected {expected_cnt}, found {actual_cnt})."
+                    ),
+                    details={"code": code, "expected_count": expected_cnt, "actual_count": actual_cnt},
+                )
+            )
+    for code, actual_cnt in tgt_codes.items():
+        expected_cnt = src_codes.get(code, 0)
+        if actual_cnt > expected_cnt:
+            errors.append(
+                ValidationIssue(
+                    code=f"{prefix}duplicated_or_extra_static_code",
+                    severity="error",
+                    message=(
+                        f"Static code '{code}' duplicated or unexpected{label} "
+                        f"(expected {expected_cnt}, found {actual_cnt})."
+                    ),
+                    details={"code": code, "expected_count": expected_cnt, "actual_count": actual_cnt},
+                )
+            )
 
 
 _TAMIL_INFORMAL_PRONOUN_RE = re.compile(
@@ -283,19 +454,8 @@ class TranslationValidator:
                     )
                 )
 
-        # 6. Static numbers (outside placeholders, URLs, emails)
-        src_static = _strip_dynamic_spans(source_en)
-        tgt_static = _strip_dynamic_spans(translated_ta)
-        for num in _NUMBER_RE.findall(src_static):
-            if num not in tgt_static:
-                errors.append(
-                    ValidationIssue(
-                        code="missing_or_altered_number",
-                        severity="error",
-                        message=f"Number '{num}' missing or altered in translation.",
-                        details={"number": num},
-                    )
-                )
+        # 6. Static numbers (multiplicity + Indian comma/decimal parity)
+        _check_number_parity(source_en, translated_ta, errors)
 
         # 7. Currency symbols
         for sym, alt_words in _CURRENCY_TAMIL_WORDS.items():
@@ -319,29 +479,10 @@ class TranslationValidator:
                         )
                     )
 
-        # 8. Brand names unchanged
-        for brand in brand_names:
-            if re.search(rf"\b{re.escape(brand)}\b", src_no_ph) and brand not in translated_ta:
-                errors.append(
-                    ValidationIssue(
-                        code="brand_name_altered",
-                        severity="error",
-                        message=f"Brand name '{brand}' was altered or transliterated.",
-                        details={"brand": brand},
-                    )
-                )
-
-        # 8b. Static alphanumeric codes (e.g. TXN99812, ORD-5520) unchanged
-        for code in extract_static_codes(source_en):
-            if code not in translated_ta:
-                errors.append(
-                    ValidationIssue(
-                        code="static_code_altered",
-                        severity="error",
-                        message=f"Static code '{code}' missing or transliterated in translation.",
-                        details={"code": code},
-                    )
-                )
+        # 8. Brand names and static alphanumeric codes (exact count & token boundary parity)
+        _check_protected_entities(
+            source_en, translated_ta, brand_names, errors, is_subject=False
+        )
 
         # 9. Line breaks
         src_nl = source_en.count("\n")
@@ -497,26 +638,19 @@ class TranslationValidator:
                             },
                         )
                     )
-                for brand in brand_names:
-                    if re.search(rf"\b{re.escape(brand)}\b", subj_no_ph) and brand not in translated_subject:
-                        errors.append(
-                            ValidationIssue(
-                                code="subject_brand_name_altered",
-                                severity="error",
-                                message=f"Brand name '{brand}' was altered in subject/title.",
-                                details={"brand": brand},
-                            )
-                        )
-                for code in extract_static_codes(source_subject):
-                    if code not in translated_subject:
-                        errors.append(
-                            ValidationIssue(
-                                code="subject_static_code_altered",
-                                severity="error",
-                                message=f"Static code '{code}' missing or altered in subject/title.",
-                                details={"code": code},
-                            )
-                        )
+                _check_protected_entities(
+                    source_subject,
+                    translated_subject,
+                    brand_names,
+                    errors,
+                    is_subject=True,
+                )
+                _check_number_parity(
+                    source_subject,
+                    translated_subject,
+                    errors,
+                    code_prefix="subject_",
+                )
 
         # 11. Required glossary terms (flag only; never auto-replace)
         effective_glossary = (
@@ -535,8 +669,9 @@ class TranslationValidator:
                 )
             )
 
-        # 12. Formal tone check (warn if casual second-person Tamil pronouns appear)
+        # 12. Tone & context ambiguity review triggers (kept separate from deterministic pass)
         tone = "neutral"
+        ambiguous_count = 0
         if context is not None:
             ctx_obj = coerce_notification_context(context)
             tone = ctx_obj.tone
@@ -552,6 +687,26 @@ class TranslationValidator:
                                 f"'{informal_match.group(1)}' was detected (prefer நீங்கள்/உங்கள்)."
                             ),
                             details={"tone": tone, "found": informal_match.group(1)},
+                        )
+                    )
+            if isinstance(context, dict):
+                unresolved = [
+                    item
+                    for item in context.get("ambiguous_terms", [])
+                    if isinstance(item, dict) and item.get("needs_disambiguation")
+                ]
+                if unresolved:
+                    ambiguous_count = len(unresolved)
+                    warnings.append(
+                        ValidationIssue(
+                            code="ambiguous_context",
+                            severity="warning",
+                            message=(
+                                "Source contains ambiguous terms under 'general' context ("
+                                + ", ".join(str(u.get("term", "")) for u in unresolved)
+                                + "); human review recommended."
+                            ),
+                            details={"terms": unresolved},
                         )
                     )
 
@@ -570,6 +725,10 @@ class TranslationValidator:
                 "source_line_breaks": src_nl,
                 "target_line_breaks": tgt_nl,
                 "placeholders_reordered": ph_res.reordered,
+                "ambiguous_terms_flagged": ambiguous_count,
+                "linguistic_quality_verified": False,
+                "requires_human_review": True,
+                "questionable_for_review": bool(errors or warnings),
             },
         )
 
