@@ -1,15 +1,43 @@
 name: tests
-on: [push, pull_request]
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
 jobs:
-  test:
+  backend:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install "transformers>=4.45,<5" sentencepiece sacremoses accelerate IndicTransToolkit "sqlalchemy>=2.0.30" "fastapi>=0.115" "uvicorn>=0.32" "pytest>=8" "httpx>=0.27"
-      - run: python -m pytest backend/tests -v
+          cache: "pip"
+          cache-dependency-path: pyproject.toml
+      - name: Install CPU PyTorch
+        run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Install TamilNotify backend, Alembic, SDK/CLI, dev, and eval dependencies
+        run: pip install -e ".[dev,eval]"
+      - name: Run backend, SDK/CLI, migration, and evaluation tests
+        run: python -m pytest backend/tests -v
         env:
           PYTHONPATH: backend
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install frontend dependencies from lockfile
+        run: npm ci --prefix frontend
+      - name: Typecheck frontend
+        run: npm --prefix frontend run typecheck
+      - name: Run frontend Vitest suite
+        run: npm --prefix frontend test
+      - name: Build production frontend bundle
+        run: npm --prefix frontend run build
